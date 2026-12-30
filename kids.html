@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cathy 和 Sequoia 環遊世界</title>
+<meta name="claude:search" content="Cathy 和 Sequoia 環遊世界是給小朋友玩的繁體中文小遊戲。小朋友和機器人波波一起轉地圖，飛到世界各地認識新朋友，猜猜那裡十個人有幾個人有電、會上網、上中學，再做一個幫助朋友的選擇，就能拿到那個地方的貼紙。數字來自世界銀行的真實統計。畫面明亮可愛，有會動的人物和音樂。類型：兒童教育遊戲、地理問答、貼紙收集。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: one big friendly card on a bright outdoor backdrop; everything is large and tappable. Single bright theme. */
+  color-scheme:light;
+  --sky1:#8fd3ff; --sky2:#e9f8ff; --ink:#27375a; --dim:#62708f; --card:#ffffff; --sun:#ffd24a; --pink:#ff7fa6; --mint:#36c9a3; --blue:#3d8bff; --line:#dbe6f5;
+  --f-display:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; --f-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky1),var(--sky2) 62%,#bff0c4 62%,#8fdc9a);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.6;overflow:hidden;font-weight:500}
+.bgcloud{position:fixed;background:#fff;border-radius:999px;opacity:.85;animation:cl 40s linear infinite}
+.bgcloud::before,.bgcloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.bgcloud::before{width:55%;height:160%;left:12%;top:-70%}.bgcloud::after{width:45%;height:130%;right:14%;top:-45%}
+@keyframes cl{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#app{position:relative;height:100%;overflow-y:auto;display:flex;justify-content:center;padding:14px 16px 28px}
+.col{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 10px 0 rgba(39,55,90,.12),0 18px 40px rgba(39,55,90,.18);display:flex;flex-direction:column;gap:14px;animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+h1,h2{font-family:var(--f-display);font-weight:900;margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:40px;color:#fff;text-shadow:0 3px 0 #2f6fd0,0 6px 14px rgba(39,55,90,.3);letter-spacing:.04em}
+h2{font-size:26px}
+p{margin:0}
+.dim{color:var(--dim)} .small{font-size:15px}
+button{font:inherit;font-weight:700;color:var(--ink);background:#eef4ff;border:0;border-radius:18px;padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #c9d8f0;transition:transform .08s,box-shadow .08s}
+button:hover{background:#e2ecff}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9d8f0}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button.big{background:var(--sun);box-shadow:0 6px 0 #d9a514;font-size:26px;font-weight:900;padding:16px 28px;border-radius:24px}
+button.big:hover{background:#ffdc6b} button.big:active{box-shadow:0 1px 0 #d9a514}
+button.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #d9547f} button.pink:hover{background:#ff93b4}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .between{justify-content:space-between} .center{justify-content:center;text-align:center}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 3px 0 rgba(39,55,90,.12)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top .row{flex-wrap:nowrap;gap:6px}.top button{padding:9px 13px;font-size:15px;border-radius:14px;white-space:nowrap}.top .pill{white-space:nowrap}
+.art{border-radius:20px;overflow:hidden;line-height:0}
+.art-svg{width:100%;height:auto;display:block;aspect-ratio:320/130}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opts button{font-size:26px;font-weight:900;padding:16px 6px}
+.opts.words{grid-template-columns:1fr}.opts.words button{font-size:19px;text-align:left;padding:14px 18px}
+button.right{background:#c9f5e6;box-shadow:0 5px 0 #7fd9bd} button.wrong{background:#ffe1e8;box-shadow:0 5px 0 #f3a9bb;opacity:.75}
+.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:330px;padding-top:12px}
+.ten i{aspect-ratio:28/36;border-radius:45% 45% 30% 30%;background:#e3eaf5;position:relative;display:block}
+.ten i::before{content:"";position:absolute;left:18%;top:-30%;width:64%;aspect-ratio:1;border-radius:50%;background:inherit}
+.ten i.on{background:var(--c,#3d8bff);animation:hop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hop{from{transform:translateY(12px) scale(.6)}}
+.cmp{display:grid;grid-template-columns:1fr;gap:4px;padding-top:4px}.cmp b{margin-top:8px}
+.bubble{background:#fff7d6;border-radius:18px;padding:12px 16px;position:relative;font-weight:700}
+.spin{font-size:34px;font-weight:900;text-align:center;min-height:1.5em}
+#map{width:100%;display:block;border-radius:20px;background:#dff3ff}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.st{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:900;line-height:1.15;padding:8px;color:#fff;border:5px solid #fff;box-shadow:0 4px 0 rgba(39,55,90,.15);overflow:hidden;overflow-wrap:anywhere}
+.st .ani{width:50%;display:block;line-height:0;margin-bottom:2px}.st.new .ani{width:56%}
+.st.off{background:#e3eaf5!important;color:#b3c0d6;font-size:24px}
+.st.new{animation:spinin .8s cubic-bezier(.2,1.5,.4,1) both;width:170px;font-size:19px;margin:0 auto}
+@keyframes spinin{from{transform:rotate(-200deg) scale(.1)}}
+.bar{height:14px;border-radius:7px;background:#e3eaf5;overflow:hidden}.bar b{display:block;height:100%;border-radius:7px}
+.buddy{width:250px;max-width:72%;margin:0 auto;display:block}
+.a-bob{animation:a-bob 2.2s ease-in-out infinite}.a-float{animation:a-flt 2.8s ease-in-out infinite}
+.a-pulse{animation:a-pls 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center!important}
+.a-spin{animation:a-spn 14s linear infinite}.a-drift{animation:a-drf 9s ease-in-out infinite alternate}
+.a-blink{animation:a-blk 2.6s ease-in-out infinite}.a-rain{animation:a-rn .5s linear infinite}.a-sway{animation:a-swy 3s ease-in-out infinite}
+@keyframes a-bob{50%{transform:translateY(-3px)}}@keyframes a-flt{50%{transform:translateY(-7px)}}@keyframes a-pls{50%{transform:scale(1.1);opacity:.85}}
+@keyframes a-spn{to{transform:rotate(360deg)}}@keyframes a-drf{to{transform:translateX(14px)}}@keyframes a-blk{50%{opacity:.5}}
+@keyframes a-rn{to{transform:translate(-8px,24px)}}@keyframes a-swy{50%{transform:rotate(4deg)}}
+@media (max-width:420px){.top .pill{padding:5px 9px;font-size:14px}.top button{padding:8px 9px;font-size:14px}#app{padding:10px 10px 24px}.card{padding:14px}h1{font-size:32px}h2{font-size:22px}body{font-size:17px}.opts button{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.heroimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="bgcloud" style="width:150px;height:44px;top:9%;animation-duration:52s"></div>
+<div class="bgcloud" style="width:100px;height:30px;top:24%;animation-duration:38s;animation-delay:-18s"></div>
+<div class="bgcloud" style="width:180px;height:50px;top:40%;animation-duration:64s;animation-delay:-40s"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app"><div class="col" id="ui"></div></div>
+<script src="wb-data.js"></script>
+<script src="art.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),R=Math.random,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---- real numbers: World Bank Open Data, downloaded 2026-12-30 ---- */
+const dn=(()=>{try{return new Intl.DisplayNames(['zh-Hant'],{type:'region',style:'short'})}catch(e){return null}})();
+const REG={EAS:['東亞和太平洋','#ff7fa6'],ECS:['歐洲和中亞','#3d8bff'],LCN:['拉丁美洲','#36c9a3'],MEA:['中東和北非','#f2a03d'],NAC:['北美洲','#9a6bff'],SAS:['南亞','#ff8a4a'],SSF:['非洲','#e0a800']};
+const C=WB.map(r=>{const c={a2:r[0],reg:r[1],lat:r[2],lng:r[3],pop:r[4],le:(r[6]+r[7])/2,sec:Math.min(r[11],100),urb:r[13],tfr:r[14],net:r[16],elec:r[17]};try{c.name=(dn&&dn.of(c.a2))||c.a2}catch(e){c.name=c.a2}return c});
+const ANI={EAS:'panda',ECS:'bear',LCN:'frog',MEA:'cat',NAC:'raccoon',SAS:'tiger',SSF:'lion'},SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
+const sticker=(c,cls='')=>`<div class="st ${cls}" style="background:${REG[c.reg][1]}"><span class="ani">${ART.animal(ANI[c.reg])}</span>${c.name}</div>`;
+const BY={};C.forEach(c=>BY[c.a2]=c);const HOME=BY.TW;
+/* ---- saved progress (this device only) ---- */
+const KEY='bobo-world.v1';let save={stars:0,hearts:0,st:{},sound:true};
+try{const m=JSON.parse(localStorage.getItem(KEY));if(m&&m.st)save=Object.assign(save,m)}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+/* ---- sound ---- */
+const AU={ctx:null,step:0,next:0,
+ // A little band: marimba melody, soft bass, warm pad, shaker and a gentle kick, with a short echo and room.
+ init(){if(this.ctx)return;const X=window.AudioContext||window.webkitAudioContext;if(!X)return;const c=this.ctx=new X();
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.connect(c.destination);
+  this.out=c.createGain();this.out.gain.value=save.sound?.9:0;this.out.connect(comp);
+  const len=c.sampleRate*1.4,buf=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let k=0;k<len;k++)d[k]=(R()*2-1)*Math.pow(1-k/len,3)}
+  const rv=c.createConvolver(),rg=c.createGain();rv.buffer=buf;rg.gain.value=.28;rv.connect(rg);rg.connect(this.out);
+  const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),eg=c.createGain();dl.delayTime.value=.33;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;eg.gain.value=.3;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(eg);eg.connect(this.out);
+  this.send=c.createGain();this.send.connect(rv);this.send.connect(dl);
+  const nb=c.createBuffer(1,c.sampleRate*.1,c.sampleRate),nd=nb.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=R()*2-1;this.noise=nb;
+  this.next=c.currentTime+.1;setInterval(()=>this.sched(),100);document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})},
+ env(t,a,d,v){const g=this.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g},
+ osc(type,f,t,d,g,wet=0,pan=0){const c=this.ctx,o=c.createOscillator();o.type=type;o.frequency.value=f;o.connect(g);let dst=this.out;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;p.connect(this.out);dst=p}g.connect(dst);if(wet){const s=c.createGain();s.gain.value=wet;g.connect(s);s.connect(this.send)}o.start(t);o.stop(t+d+.1);return o},
+ hz:m=>440*Math.pow(2,(m-69)/12),
+ // marimba: a round fundamental plus a bright fourth partial that dies away at once
+ mar(m,t,v=.1,pan=0){if(!this.ctx)return;const f=this.hz(m);this.osc('sine',f,t,.7,this.env(t,.004,.6,v),.5,pan);this.osc('sine',f*4,t,.12,this.env(t,.002,.09,v*.3),.3,pan);this.osc('triangle',f*2,t,.3,this.env(t,.003,.22,v*.12),.3,pan)},
+ bass(m,t,d){const c=this.ctx,g=this.env(t,.012,d,.16),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;const o=c.createOscillator();o.type='triangle';o.frequency.value=this.hz(m);o.connect(lp);lp.connect(g);g.connect(this.out);o.start(t);o.stop(t+d+.1)},
+ pad(ms,t,d){const c=this.ctx;for(const m of ms)for(const det of[-5,6]){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.016,t+d*.3);g.gain.linearRampToValueAtTime(0,t+d*1.1);const o=this.osc('sine',this.hz(m),t,d*1.1,g,.6);o.detune.value=det}},
+ shake(t,v){const c=this.ctx,s=c.createBufferSource(),hp=c.createBiquadFilter(),g=this.env(t,.002,.05,v);s.buffer=this.noise;hp.type='highpass';hp.frequency.value=6500;s.connect(hp);hp.connect(g);g.connect(this.out);s.start(t)},
+ kick(t){const c=this.ctx,o=c.createOscillator(),g=this.env(t,.003,.16,.2);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.3)},
+ A:[76,0,79,0,81,79,76,0, 74,0,79,0,83,81,79,0, 84,0,81,0,79,76,81,0, 81,79,77,76,74,0,72,0],
+ B:[77,0,81,84,0,81,77,0, 79,0,83,86,0,83,79,0, 76,0,79,83,0,79,76,0, 81,0,79,76,74,76,72,0],
+ CH:{A:[[36,[60,64,67]],[43,[59,62,67]],[45,[60,64,69]],[41,[60,65,69]]],B:[[41,[60,65,69]],[43,[59,62,67]],[40,[59,64,67]],[45,[60,64,69]]]},
+ sched(){const c=this.ctx;if(!c||c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;this.plan(c.currentTime+.3)},
+ plan(until){while(this.next<until){const s=this.step%128,sec=Math.floor(s/32)===2?'B':'A',q=s%32,bar=Math.floor(q/8),ph=q%8,t=this.next,ch=this.CH[sec][bar],swing=ph%2?.018:0;
+   const n=this[sec][q];if(n)this.mar(n,t+swing,ph===0?.12:.095,ph%2?.25:-.25);
+   if(ph===0){this.pad(ch[1],t,1.9);this.bass(ch[0],t,.5);this.kick(t)}if(ph===4){this.bass(ch[0]+7,t,.3);this.kick(t)}if(ph===6)this.bass(ch[0],t,.25);
+   if(ph%2&&Math.floor(s/32)>0)this.mar(ch[1][[0,1,2,1][(ph-1)/2]]-0,t+swing,.028,ph>4?.4:-.4);
+   if(ph%2)this.shake(t+swing,ph===3||ph===7?.05:.028);
+   this.next+=.23;this.step++}},
+ now(){return this.ctx?this.ctx.currentTime:0},
+ tick(){this.mar(84+Math.floor(R()*5)*2,this.now(),.06)},
+ yes(){const t=this.now();[72,76,79,84].forEach((m,k)=>this.mar(m,t+k*.08,.13))},
+ no(){const t=this.now();[67,64].forEach((m,k)=>this.mar(m,t+k*.16,.1))},
+ win(){const t=this.now();[72,76,79,84,79,84,88].forEach((m,k)=>this.mar(m,t+k*.1,.13,k%2?.3:-.3))},
+ setSound(on){save.sound=on;store();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.05)}
+};
+function say(text){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));u.lang='zh-TW';u.rate=.9;u.pitch=1.2;s.speak(u)}catch(e){}}
+const canSay=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
+/* ---- confetti ---- */
+const FX={cv:$('#fx'),p:[],run:false,
+ burst(n=70){const cv=this.cv,d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;this.d=d;for(let i=0;i<n;i++)this.p.push({x:cv.clientWidth/2+(R()-.5)*200,y:cv.clientHeight*.4,vx:(R()-.5)*9,vy:-4-R()*8,r:5+R()*6,rot:R()*6,c:pick(['#ffd24a','#ff7fa6','#36c9a3','#3d8bff','#9a6bff','#ff8a4a']),life:1});if(!this.run){this.run=true;requestAnimationFrame(()=>this.frame())}},
+ frame(){const x=this.cv.getContext('2d');x.setTransform(this.d,0,0,this.d,0,0);x.clearRect(0,0,this.cv.clientWidth,this.cv.clientHeight);for(const p of this.p){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.rot+=.15;p.life-=.008;x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);x.restore()}this.p=this.p.filter(p=>p.life>0&&p.y<this.cv.clientHeight+20);if(this.p.length)requestAnimationFrame(()=>this.frame());else this.run=false}
+};
+/* ---- the map ---- */
+function drawMap(cv,hi){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=Math.round(w*.46);cv.style.height=h+'px';cv.width=w*d;cv.height=h*d;const x=cv.getContext('2d');x.scale(d,d);const k=w/560;
+ const pos=c=>[(c.lng+180)/360*w,(78-c.lat)/138*h];
+ for(const c of C){const[px,py]=pos(c),r=(2.2+Math.sqrt(c.pop/1e7)*.75)*k,got=save.st[c.a2];x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=REG[c.reg][1];x.globalAlpha=got?1:.38;x.fill();x.globalAlpha=1}
+ if(hi){const[px,py]=pos(hi);x.beginPath();x.arc(px,py,13*k,0,7);x.fillStyle='rgba(255,210,74,.55)';x.fill();x.beginPath();x.moveTo(px,py);x.bezierCurveTo(px-12*k,py-16*k,px-9*k,py-30*k,px,py-30*k);x.bezierCurveTo(px+9*k,py-30*k,px+12*k,py-16*k,px,py);x.fillStyle='#ff5a7a';x.fill();x.beginPath();x.arc(px,py-21*k,4*k,0,7);x.fillStyle='#fff';x.fill()}}
+/* ---- Bobo, who collects a new accessory every few stars ---- */
+const GEAR=[[6,'蝴蝶結'],[14,'小帽子'],[24,'圍巾'],[36,'翅膀'],[50,'皇冠'],[70,'火箭背包']];
+function fly(cv,a,b,done){const t0=performance.now(),dur=1500;let fin=false;const end=()=>{if(!fin){fin=true;done()}};setTimeout(end,dur+1200);
+ (function f(now){if(!cv.isConnected||fin)return;const u=Math.min(1,Math.max(0,(now-t0)/dur)),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;drawMap(cv,b);const x=cv.getContext('2d'),w=cv.clientWidth,hh=Math.round(w*.46),P=c=>[(c.lng+180)/360*w,(78-c.lat)/138*hh],[x0,y0]=P(a),[x1,y1]=P(b),mx=(x0+x1)/2,my=Math.min(y0,y1)-Math.hypot(x1-x0,y1-y0)*.3-10,q=(p0,p1,p2,t)=>(1-t)*(1-t)*p0+2*(1-t)*t*p1+t*t*p2;
+  x.setLineDash([5,6]);x.strokeStyle='#ff5a7a';x.lineWidth=2.5;x.beginPath();x.moveTo(x0,y0);for(let t=0;t<=e;t+=.02)x.lineTo(q(x0,mx,x1,t),q(y0,my,y1,t));x.stroke();x.setLineDash([]);
+  const e0=Math.max(0,e-.03),px=q(x0,mx,x1,e),py=q(y0,my,y1,e),ang=Math.atan2(py-q(y0,my,y1,e0),px-q(x0,mx,x1,e0));x.save();x.translate(px,py);x.rotate(ang);x.scale(1.3,1.3);x.fillStyle='#fff';x.strokeStyle='#27375a';x.lineWidth=1.3;x.lineJoin='round';x.beginPath();x.moveTo(2,0);x.lineTo(-5,-11);x.lineTo(-1,-11);x.lineTo(7,-1);x.moveTo(2,0);x.lineTo(-5,11);x.lineTo(-1,11);x.lineTo(7,1);x.fill();x.stroke();x.beginPath();x.moveTo(14,0);x.lineTo(-8,-4);x.lineTo(-5,0);x.lineTo(-8,4);x.closePath();x.fill();x.stroke();x.restore();
+  if(u<1)requestAnimationFrame(f);else setTimeout(end,450)})(t0)}
+function buddy(mood){const n=save.stars,g=i=>n>=GEAR[i][0];
+ return `<svg class="buddy" viewBox="0 0 200 190" role="img" aria-label="機器人波波">
+ ${g(5)?'<g class="a-float"><rect x="28" y="92" width="18" height="46" rx="9" fill="#ff8a4a"/><path d="M30 138 q7 22 14 0Z" fill="#ffd24a" class="a-blink"/><rect x="154" y="92" width="18" height="46" rx="9" fill="#ff8a4a"/><path d="M156 138 q7 22 14 0Z" fill="#ffd24a" class="a-blink"/></g>':''}
+ ${g(3)?'<g class="a-float"><path d="M52 104 q-44 -26 -40 22 q22 6 40 -10Z" fill="#bfe9ff" stroke="#fff" stroke-width="3"/><path d="M148 104 q44 -26 40 22 q-22 6 -40 -10Z" fill="#bfe9ff" stroke="#fff" stroke-width="3"/></g>':''}
+ <g transform="translate(100 172) scale(2.1)">${ART.robot('b',0,0,1,'#5fd0ff',mood)}</g>
+ <g class="a-float">
+ ${g(2)?'<path d="M62 132 q38 16 76 0 v12 q-38 16 -76 0Z" fill="#ff7fa6"/><rect x="118" y="140" width="14" height="30" rx="6" fill="#ff7fa6"/>':''}
+ ${g(0)?'<path d="M100 150 l-18 -10 v20Z M100 150 l18 -10 v20Z" fill="#ffd24a"/><circle cx="100" cy="150" r="5" fill="#f2a03d"/>':''}
+ ${g(4)?'<path d="M72 52 l8 -24 l10 14 l10 -18 l10 18 l10 -14 l8 24Z" fill="#ffd24a" stroke="#f2a03d" stroke-width="2"/>':g(1)?'<path d="M66 56 q34 -30 68 0Z" fill="#3d8bff"/><rect x="60" y="54" width="92" height="9" rx="4.5" fill="#2f6fd0"/>':''}
+ </g></svg>`}
+/* ---- guessing questions built from real statistics ---- */
+const QS=[
+ {k:'elec',art:['village','bulb'],q:c=>`在${c.name}，10 個人裡面，有幾個人家裡有電？`,tell:(c,n)=>`${c.name}大約每 10 個人有 ${n} 個人家裡有電。（真實數字：${Math.round(c.elec)}%）`,bobo:(c,n)=>n>=9?'有電，晚上才能開燈看書，波波也才能充電！':'沒有電的地方，晚上很暗，波波也沒辦法充電。'},
+ {k:'net',art:['home','phone'],q:c=>`在${c.name}，10 個人裡面，有幾個人會上網？`,tell:(c,n)=>`${c.name}大約每 10 個人有 ${n} 個人會上網。（真實數字：${Math.round(c.net)}%）`,bobo:(c,n)=>n>=8?'這裡很多人可以上網找答案、看影片。':'這裡還有很多人沒辦法上網，也就遇不到像波波這樣的 AI 朋友。'},
+ {k:'sec',art:['school','book'],q:c=>`在${c.name}，10 個大哥哥大姊姊裡面，有幾個在念中學？`,tell:(c,n)=>`${c.name}大約每 10 個大孩子有 ${n} 個在念中學。（真實數字：約 ${Math.round(c.sec)}%）`,bobo:(c,n)=>n>=9?'幾乎每個人都能一直上學，真好！':'有些大孩子要幫家裡工作，沒辦法去學校。'},
+ {k:'urb',art:['city','house'],q:c=>`在${c.name}，10 個人裡面，有幾個人住在城市？`,tell:(c,n)=>`${c.name}大約每 10 個人有 ${n} 個住在城市，其他人住在鄉下。（真實數字：${Math.round(c.urb)}%）`,bobo:(c,n)=>n>=6?'城市有很多高樓和車子。':'鄉下有田地、動物，還有很大的天空。'},
+];
+function makeQ(c){const q=pick(QS),n=clamp(Math.round(c[q.k]/10),0,10);const others=shuffle([n-4,n-3,n-2,n+2,n+3,n+4].filter(v=>v>=0&&v<=10)).slice(0,2);return{q,n,opts:shuffle([n,...others]),home:clamp(Math.round(HOME[q.k]/10),0,10)}}
+/* ---- one kind choice per trip; every answer is fine, the kindest ones earn more hearts ---- */
+const KIND=[
+ {bg:'school',prop:'book',q:'新朋友忘了帶鉛筆，快要哭了。',o:[['把我的鉛筆分他一枝',2,'新朋友笑了，說要畫一張圖送你！'],['跟他一起用同一枝',2,'你們輪流寫，寫得慢，但是很好玩。'],['請老師幫忙',1,'老師找到一枝鉛筆給他。']]},
+ {bg:'park',prop:'dog',q:'路邊有一隻小狗，看起來肚子很餓。',o:[['分牠一點我的點心',2,'小狗搖著尾巴，一路跟著你。'],['找大人一起幫牠',2,'大人幫小狗找到了新家。'],['跟牠說說話',1,'小狗歪著頭聽你說話。']]},
+ {bg:'farm',prop:'sprout',q:'新朋友家的小菜園需要澆水，可是水桶好重。',o:[['一起抬水桶',2,'兩個人一起抬，一下子就到了！'],['請波波幫忙',1,'波波嗶嗶叫，幫忙提了水。'],['幫忙拔雜草',2,'菜園變得乾乾淨淨。']]},
+ {bg:'home',prop:'gift',q:'新朋友的弟弟一直哭，因為玩具壞掉了。',o:[['和波波一起把它修好',2,'玩具又會動了！弟弟不哭了。'],['把我的玩具借他玩',2,'弟弟抱著玩具，對你笑。'],['唱歌給他聽',1,'弟弟聽著聽著就睡著了。']]},
+ {bg:'street',prop:'umbrella',q:'下大雨了！一位老奶奶沒有帶傘。',o:[['和她一起撐我的傘',2,'老奶奶說，你是個好孩子。'],['陪她在屋簷下等雨停',2,'老奶奶講了一個很好聽的故事。'],['跑去找大人拿傘',1,'大人帶著傘來接老奶奶。']]},
+ {bg:'stage',prop:'mic',q:'新朋友要上台唱歌，他好緊張。',o:[['在台下大聲幫他加油',2,'他看到你，就不緊張了。'],['陪他一起上台',2,'你們一起唱，全班都拍手！'],['先陪他練習一次',2,'練習過後，他唱得好棒。']]},
+ {bg:'village',prop:'panel',q:'村子晚上沒有電燈，小朋友沒辦法看書。',o:[['和波波一起裝太陽能板',2,'太陽把電存起來，晚上燈亮了！'],['把手電筒留給他們',2,'小朋友圍著手電筒一起看書。'],['白天多陪他們看書',1,'你們在大樹下看了好多書。']]},
+ {bg:'beach',prop:'fish',q:'新朋友教你釣魚，可是你們只釣到一條小小的魚。',o:[['把小魚放回水裡',2,'小魚搖搖尾巴，游走了。'],['一起畫下小魚的樣子',1,'你們畫了一條彩色的魚。'],['謝謝新朋友教我',2,'新朋友說，下次再一起來！']]},
+ {bg:'market',prop:'coin',q:'市場裡，新朋友的錢不夠買一顆水果給妹妹。',o:[['把我的零錢分他一點',2,'妹妹吃到水果，笑得好開心。'],['一起幫老闆搬箱子換水果',2,'老闆送了你們兩顆大水果！'],['把我的點心分給妹妹',2,'妹妹說，這是她吃過最好吃的點心。']]},
+ {bg:'festival',prop:'cake',q:'今天是新朋友的生日，可是他的蛋糕不小心掉在地上了。',o:[['大家一起唱生日歌給他聽',2,'他說，這是最棒的生日。'],['和波波一起再做一個',2,'新蛋糕歪歪的，可是很好吃。'],['畫一張蛋糕卡片送他',1,'他把卡片收進抽屜裡。']]},
+ {bg:'park',prop:'bike',q:'新朋友還不會騎腳踏車，摔了一跤。',o:[['扶他起來，再試一次',2,'這一次，他騎了好遠！'],['幫他扶著後座',2,'你放手的時候，他都沒有發現。'],['先陪他休息一下',1,'你們坐在樹下喝水。']]},
+ {bg:'airport',prop:'letter',q:'要回家了。新朋友有點捨不得你。',o:[['寫一封信給他',2,'他把信放在枕頭旁邊。'],['約好下次再來',2,'你們打了勾勾。'],['送他一張我畫的圖',2,'他把圖貼在牆上。']]},
+ {bg:'school',prop:'chip',q:'新朋友第一次看到會說話的 AI，覺得很神奇。',o:[['教他怎麼問波波問題',2,'他問波波：星星為什麼會亮？'],['一起問波波一個問題',2,'你們學到了一件新的事。'],['告訴他，不懂的也可以問大人',1,'他說，那我兩個都問！']]},
+];
+/* ---- screens ---- */
+const ui=$('#ui');let T=null;
+const stCount=()=>Object.keys(save.st).length;
+const topBar=(back)=>`<div class="top"><div class="row"><span class="pill" title="星星">★ ${save.stars}</span><span class="pill" title="愛心" style="color:#e0457a">♥ ${save.hearts}</span><span class="pill">貼紙 ${stCount()}</span></div><div class="row">${back?'<button type="button" id="home">回家</button>':''}<button type="button" id="snd">${save.sound?'聲音 開':'聲音 關'}</button></div></div>`;
+function wire(){const s=$('#snd');if(s)s.onclick=()=>{AU.init();AU.setSound(!save.sound);s.textContent=save.sound?'聲音 開':'聲音 關'};const h=$('#home');if(h)h.onclick=home}
+function home(){T=null;const next=GEAR.find(g=>save.stars<g[0]);
+ ui.innerHTML=`${topBar()}<h1>Cathy 和 Sequoia 環遊世界</h1>
+ <div class="card"><img class="heroimg" src="img/kids.jpg" alt=""><div>${buddy()}</div>
+ <div class="bubble center">嗨！我是波波。我們一起去認識世界各地的朋友吧！</div>
+ <div class="row center"><button class="big" id="go" type="button">出發！</button></div>
+ ${next?`<p class="small dim center">再拿到 ${next[0]-save.stars} 顆星星，波波就有「${next[1]}」。</p>`:'<p class="small dim center">波波已經拿到全部的裝扮了！</p>'}
+ <div class="row center"><button type="button" id="album">我的貼紙簿</button><button type="button" id="grown">給大人看的說明</button></div></div>`;
+ wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown}
+function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.length?pool:C;
+ // lean toward places with more people, but give every place a real chance
+ const tot=src.reduce((s,c)=>s+Math.sqrt(c.pop),0);const draw=()=>{let x=R()*tot;for(const c of src){x-=Math.sqrt(c.pop);if(x<=0)return c}return src[0]};const dest=draw();
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">波波要飛去哪裡呢？</h2><canvas id="map"></canvas><div class="spin" id="where" aria-live="polite">…</div></div>`;wire();
+ let i=0;const hops=16;(function hop(){if(!$('#map'))return;const last=i===hops,c=last?dest:pick(C);drawMap($('#map'),c);$('#where').textContent=c.name;AU.tick();if(last){AU.yes();$('#where').textContent='飛往 '+c.name+'！';return dest===HOME?setTimeout(()=>arrive(dest),1100):fly($('#map'),HOME,dest,()=>arrive(dest))}i++;setTimeout(hop,70+Math.pow(i/hops,3)*380)})()}
+function arrive(c){if(!$('#map'))return;T={c,stars:0,hearts:0,qs:[makeQ(c)],step:0,skin:pick(SKINS[c.reg]),girl:R()<.5};let q2=makeQ(c),g=0;while(q2.q===T.qs[0].q&&g++<9)q2=makeQ(c);T.qs.push(q2);
+ const bg=c.urb>60?'city':'village',line=`我們到${c.name}了！它在${REG[c.reg][0]}。這裡住著 ${people(c.pop)} 人。`;
+ ui.innerHTML=`${topBar(true)}<div class="card"><div class="art">${ART.scene(bg,'balloon','child',{other:'robot',wave:true,skin:T.skin,long:T.girl,mood:'good',tint:'#5fd0ff'})}</div><h2>${c.name}</h2><div class="bubble">${line}<br>有一位小朋友跑過來跟我們打招呼！</div>
+ <div class="row between">${canSay?'<button type="button" id="say">唸給我聽</button>':'<span></span>'}<button class="big" id="next" type="button">認識新朋友</button></div></div>`;wire();
+ if(canSay)$('#say').onclick=()=>say(line+'有一位小朋友跑過來跟我們打招呼！');$('#next').onclick=()=>quiz(0)}
+const people=p=>p>=1e8?(p/1e8).toFixed(1).replace('.0','')+' 億':p>=1e4?Math.round(p/1e4).toLocaleString('en-US')+' 萬':Math.round(p).toLocaleString('en-US');
+const ten=(n,c)=>`<div class="ten" style="--c:${c}">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}" style="animation-delay:${i*.05}s"></i>`).join('')}</div>`;
+function quiz(i){const c=T.c,Q=T.qs[i],text=Q.q.q(c);
+ const qart=m=>ART.scene(Q.q.art[0],Q.q.art[1],'child',{other:'robot',skin:T.skin,long:T.girl,mood:m,tint:'#5fd0ff'});
+ ui.innerHTML=`${topBar(true)}<div class="card"><div class="art" id="qart">${qart('')}</div><p class="small dim">猜猜看 ${i+1} / 2</p><h2>${text}</h2>
+ <div class="opts">${Q.opts.map(v=>`<button type="button" data-v="${v}">${v} 個</button>`).join('')}</div>
+ <div id="after">${canSay?'<button type="button" id="say">唸給我聽</button>':''}</div></div>`;wire();if(canSay)$('#say').onclick=()=>say(text);
+ ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v,ok=v===Q.n;ui.querySelectorAll('[data-v]').forEach(x=>{x.disabled=true;x.classList.add(+x.dataset.v===Q.n?'right':'wrong')});
+  if(ok){T.stars+=2;AU.yes();FX.burst(40);$('#qart').innerHTML=qart('good')}else{T.stars+=1;AU.no()}
+  const tell=Q.q.tell(c,Q.n),bobo=Q.q.bobo(c,Q.n);
+  $('#after').innerHTML=`<div class="bubble">${ok?'答對了！★★':'差一點點！沒關係，還是給你 ★'}<br>${tell}</div>
+  <div class="cmp"><b>${c.name}</b>${ten(Q.n,REG[c.reg][1])}<b>${HOME.name}</b>${ten(Q.home,'#9aa9c4')}</div>
+  <div class="bubble" style="background:#e4f6ff">波波說：${bobo}</div>
+  <div class="row between">${canSay?'<button type="button" id="say2">唸給我聽</button>':'<span></span>'}<button class="big" id="next" type="button">下一個</button></div>`;
+  if(canSay)$('#say2').onclick=()=>say(tell+bobo);$('#next').onclick=()=>i===0?quiz(1):kind();$('#next').focus()})}
+function kind(){const k=pick(KIND);
+ const kart=m=>ART.scene(k.bg,k.prop,'child',{other:'child',otherSkin:T.skin,mood:m});
+ ui.innerHTML=`${topBar(true)}<div class="card"><div class="art" id="kart">${kart('')}</div><h2>${k.q}</h2><p class="dim">你想怎麼做呢？</p>
+ <div class="opts words">${k.o.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="after">${canSay?'<button type="button" id="say">唸給我聽</button>':''}</div></div>`;wire();
+ if(canSay)$('#say').onclick=()=>say(k.q+'你想怎麼做呢？'+k.o.map(o=>o[0]).join('。'));
+ ui.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=k.o[+b.dataset.i];T.hearts+=o[1];AU.yes();FX.burst(30);$('#kart').innerHTML=kart('good');ui.querySelectorAll('[data-i]').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('wrong');else x.classList.add('right')});
+  $('#after').innerHTML=`<div class="bubble">${o[2]} <span style="color:#e0457a">${'♥'.repeat(o[1])}</span></div><div class="row" style="justify-content:flex-end"><button class="big" id="next" type="button">拿貼紙！</button></div>`;$('#next').onclick=reward;$('#next').focus()})}
+function reward(){const c=T.c,before=GEAR.filter(g=>save.stars>=g[0]).length;save.stars+=T.stars;save.hearts+=T.hearts;save.st[c.a2]=1;store();const now=GEAR.filter(g=>save.stars>=g[0]).length;AU.win();FX.burst(110);
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">拿到${c.name}的貼紙了！</h2>${sticker(c,'new')}<div class="art">${ART.scene('festival','trophy','child',{other:'child',otherSkin:T.skin,mood:'good'})}</div>
+ <p class="center">這一趟拿到 <b>★ ${T.stars}</b> 和 <b style="color:#e0457a">♥ ${T.hearts}</b></p>
+ ${now>before?`<div class="bubble center">波波有新裝扮了：「${GEAR[now-1][1]}」！<div>${buddy('good')}</div></div>`:''}
+ <div class="row center"><button class="big" id="again" type="button">再去一個地方</button><button type="button" id="album">看貼紙簿</button></div></div>`;wire();
+ $('#again').onclick=spin;$('#album').onclick=album;$('#again').focus()}
+function album(){T=null;const by={};C.forEach(c=>(by[c.reg]=by[c.reg]||[]).push(c));
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2>我的貼紙簿</h2><p class="dim">已經去過 ${stCount()} 個地方，全世界有 ${C.length} 個地方可以去。</p>
+ ${Object.keys(REG).map(r=>{const list=by[r]||[],got=list.filter(c=>save.st[c.a2]);return`<div><div class="row between"><b>${REG[r][0]}</b><span class="dim small">${got.length} / ${list.length}</span></div><div class="bar"><b style="width:${got.length/list.length*100}%;background:${REG[r][1]}"></b></div>
+ <div class="stickers" style="margin-top:10px">${got.map(c=>sticker(c)).join('')}${got.length<list.length?'<div class="st off">？</div>':''}</div></div>`}).join('')}
+ <div class="row center"><button class="big" id="go" type="button">出發！</button></div></div>`;wire();$('#go').onclick=()=>{AU.init();spin()}}
+function grown(){ui.innerHTML=`${topBar(true)}<div class="card"><h2>給大人看的說明</h2>
+ <p>這是給大約 5 到 10 歲孩子玩的小遊戲。每一趟會飛到一個國家或地區，猜兩題「10 個人裡有幾個」，再做一個幫助朋友的選擇，最後得到一張貼紙。</p>
+ <p>題目的數字來自世界銀行公開資料（World Bank Open Data），2026-12-30 下載，各指標取最近一年：電力普及率、網路使用率、中學粗入學率、都市人口比例、總人口。為了讓孩子好懂，答案四捨五入成「10 個裡有幾個」，並附上原始百分比。台灣不在世界銀行資料裡，用的是官方統計的概略值。</p>
+ <p>遊戲不會出現死亡、戰爭等內容。選擇題沒有錯的答案，只是比較體貼的做法會多一顆愛心。答錯猜謎也會得到星星。</p>
+ <p>「唸給我聽」使用裝置內建的語音，有些裝置可能沒有聲音。進度只存在這台裝置的瀏覽器裡。</p>
+ <p class="small dim">想讓大孩子或大人玩完整的人生模擬，可以玩「生於 2027」。</p></div>`;wire()}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save}));
+const boot=d=>{if(d&&d.save&&d.save.st&&Object.keys(d.save.st).length>=stCount())save=Object.assign(save,d.save);home()};
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
+</script>
+</body>
+</html>

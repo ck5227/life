@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cathy and Sequoia's World Trip</title>
+<meta name="claude:search" content="Cathy and Sequoia's World Trip is a small game for children. Spin the map with Bobo the robot, fly to a country, meet a new friend, guess how many people out of ten have electricity, use the internet, go to secondary school or live in a city, then make one kind choice and collect that place's sticker. The numbers are real World Bank statistics. Bright, cute pictures with moving characters and music. Kind: children's educational game, geography quiz, sticker collecting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: one big friendly card on a bright outdoor backdrop; everything is large and tappable. Single bright theme. */
+  color-scheme:light;
+  --sky1:#8fd3ff; --sky2:#e9f8ff; --ink:#27375a; --dim:#62708f; --card:#ffffff; --sun:#ffd24a; --pink:#ff7fa6; --mint:#36c9a3; --blue:#3d8bff; --line:#dbe6f5;
+  --f-display:"Baloo 2","Trebuchet MS",sans-serif; --f-body:"Nunito","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky1),var(--sky2) 62%,#bff0c4 62%,#8fdc9a);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.6;overflow:hidden;font-weight:500}
+.bgcloud{position:fixed;background:#fff;border-radius:999px;opacity:.85;animation:cl 40s linear infinite}
+.bgcloud::before,.bgcloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.bgcloud::before{width:55%;height:160%;left:12%;top:-70%}.bgcloud::after{width:45%;height:130%;right:14%;top:-45%}
+@keyframes cl{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#app{position:relative;height:100%;overflow-y:auto;display:flex;justify-content:center;padding:14px 16px 28px}
+.col{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 10px 0 rgba(39,55,90,.12),0 18px 40px rgba(39,55,90,.18);display:flex;flex-direction:column;gap:14px;animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+h1,h2{font-family:var(--f-display);font-weight:900;margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:40px;color:#fff;text-shadow:0 3px 0 #2f6fd0,0 6px 14px rgba(39,55,90,.3);letter-spacing:.04em}
+h2{font-size:26px}
+p{margin:0}
+.dim{color:var(--dim)} .small{font-size:15px}
+button{font:inherit;font-weight:700;color:var(--ink);background:#eef4ff;border:0;border-radius:18px;padding:14px 18px;cursor:pointer;box-shadow:0 5px 0 #c9d8f0;transition:transform .08s,box-shadow .08s}
+button:hover{background:#e2ecff}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9d8f0}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+button.big{background:var(--sun);box-shadow:0 6px 0 #d9a514;font-size:26px;font-weight:900;padding:16px 28px;border-radius:24px}
+button.big:hover{background:#ffdc6b} button.big:active{box-shadow:0 1px 0 #d9a514}
+button.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #d9547f} button.pink:hover{background:#ff93b4}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center} .between{justify-content:space-between} .center{justify-content:center;text-align:center}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 3px 0 rgba(39,55,90,.12)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top .row{flex-wrap:nowrap;gap:6px}.top button{padding:9px 13px;font-size:15px;border-radius:14px;white-space:nowrap}.top .pill{white-space:nowrap}
+.art{border-radius:20px;overflow:hidden;line-height:0}
+.art-svg{width:100%;height:auto;display:block;aspect-ratio:320/130}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opts button{font-size:26px;font-weight:900;padding:16px 6px}
+.opts.words{grid-template-columns:1fr}.opts.words button{font-size:19px;text-align:left;padding:14px 18px}
+button.right{background:#c9f5e6;box-shadow:0 5px 0 #7fd9bd} button.wrong{background:#ffe1e8;box-shadow:0 5px 0 #f3a9bb;opacity:.75}
+.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:330px;padding-top:12px}
+.ten i{aspect-ratio:28/36;border-radius:45% 45% 30% 30%;background:#e3eaf5;position:relative;display:block}
+.ten i::before{content:"";position:absolute;left:18%;top:-30%;width:64%;aspect-ratio:1;border-radius:50%;background:inherit}
+.ten i.on{background:var(--c,#3d8bff);animation:hop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes hop{from{transform:translateY(12px) scale(.6)}}
+.cmp{display:grid;grid-template-columns:1fr;gap:4px;padding-top:4px}.cmp b{margin-top:8px}
+.bubble{background:#fff7d6;border-radius:18px;padding:12px 16px;position:relative;font-weight:700}
+.spin{font-size:34px;font-weight:900;text-align:center;min-height:1.5em}
+#map{width:100%;display:block;border-radius:20px;background:#dff3ff}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.st{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:900;line-height:1.15;padding:8px;color:#fff;border:5px solid #fff;box-shadow:0 4px 0 rgba(39,55,90,.15);overflow:hidden;overflow-wrap:anywhere}
+.st .ani{width:50%;display:block;line-height:0;margin-bottom:2px}.st.new .ani{width:56%}
+.st.off{background:#e3eaf5!important;color:#b3c0d6;font-size:24px}
+.st.new{animation:spinin .8s cubic-bezier(.2,1.5,.4,1) both;width:170px;font-size:19px;margin:0 auto}
+@keyframes spinin{from{transform:rotate(-200deg) scale(.1)}}
+.bar{height:14px;border-radius:7px;background:#e3eaf5;overflow:hidden}.bar b{display:block;height:100%;border-radius:7px}
+.buddy{width:250px;max-width:72%;margin:0 auto;display:block}
+.a-bob{animation:a-bob 2.2s ease-in-out infinite}.a-float{animation:a-flt 2.8s ease-in-out infinite}
+.a-pulse{animation:a-pls 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center!important}
+.a-spin{animation:a-spn 14s linear infinite}.a-drift{animation:a-drf 9s ease-in-out infinite alternate}
+.a-blink{animation:a-blk 2.6s ease-in-out infinite}.a-rain{animation:a-rn .5s linear infinite}.a-sway{animation:a-swy 3s ease-in-out infinite}
+@keyframes a-bob{50%{transform:translateY(-3px)}}@keyframes a-flt{50%{transform:translateY(-7px)}}@keyframes a-pls{50%{transform:scale(1.1);opacity:.85}}
+@keyframes a-spn{to{transform:rotate(360deg)}}@keyframes a-drf{to{transform:translateX(14px)}}@keyframes a-blk{50%{opacity:.5}}
+@keyframes a-rn{to{transform:translate(-8px,24px)}}@keyframes a-swy{50%{transform:rotate(4deg)}}
+@media (max-width:420px){.top .pill{padding:5px 9px;font-size:14px}.top button{padding:8px 9px;font-size:14px}#app{padding:10px 10px 24px}.card{padding:14px}h1{font-size:32px}h2{font-size:22px}body{font-size:17px}.opts button{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.heroimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="bgcloud" style="width:150px;height:44px;top:9%;animation-duration:52s"></div>
+<div class="bgcloud" style="width:100px;height:30px;top:24%;animation-duration:38s;animation-delay:-18s"></div>
+<div class="bgcloud" style="width:180px;height:50px;top:40%;animation-duration:64s;animation-delay:-40s"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app"><div class="col" id="ui"></div></div>
+<script src="wb-data.js"></script>
+<script src="art.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),R=Math.random,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=a=>a[Math.floor(R()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---- real numbers: World Bank Open Data, downloaded 2026-12-30 ---- */
+const dn=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region',style:'short'})}catch(e){return null}})();
+const REG={EAS:['East Asia and the Pacific','#ff7fa6'],ECS:['Europe and Central Asia','#3d8bff'],LCN:['Latin America','#36c9a3'],MEA:['the Middle East and North Africa','#f2a03d'],NAC:['North America','#9a6bff'],SAS:['South Asia','#ff8a4a'],SSF:['Africa','#e0a800']};
+const C=WB.map(r=>{const c={a2:r[0],reg:r[1],lat:r[2],lng:r[3],pop:r[4],le:(r[6]+r[7])/2,sec:Math.min(r[11],100),urb:r[13],tfr:r[14],net:r[16],elec:r[17]};try{c.name=(dn&&dn.of(c.a2))||c.a2}catch(e){c.name=c.a2}return c});
+const ANI={EAS:'panda',ECS:'bear',LCN:'frog',MEA:'cat',NAC:'raccoon',SAS:'tiger',SSF:'lion'},SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
+const sticker=(c,cls='')=>`<div class="st ${cls}" style="background:${REG[c.reg][1]}"><span class="ani">${ART.animal(ANI[c.reg])}</span>${c.name}</div>`;
+const BY={};C.forEach(c=>BY[c.a2]=c);
+// In English the comparison row is the whole world: a population-weighted average of every place in the table.
+const HOME=(()=>{const w={name:'The whole world',lat:74,lng:-172},K=['elec','net','sec','urb'];let tp=0;K.forEach(k=>w[k]=0);C.forEach(c=>{tp+=c.pop;K.forEach(k=>w[k]+=c[k]*c.pop)});K.forEach(k=>w[k]/=tp);return w})();
+/* ---- saved progress (this device only) ---- */
+const KEY='bobo-world.en.v1';let save={stars:0,hearts:0,st:{},sound:true};
+try{const m=JSON.parse(localStorage.getItem(KEY));if(m&&m.st)save=Object.assign(save,m)}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+/* ---- sound ---- */
+const AU={ctx:null,step:0,next:0,
+ // A little band: marimba melody, soft bass, warm pad, shaker and a gentle kick, with a short echo and room.
+ init(){if(this.ctx)return;const X=window.AudioContext||window.webkitAudioContext;if(!X)return;const c=this.ctx=new X();
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.connect(c.destination);
+  this.out=c.createGain();this.out.gain.value=save.sound?.9:0;this.out.connect(comp);
+  const len=c.sampleRate*1.4,buf=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let k=0;k<len;k++)d[k]=(R()*2-1)*Math.pow(1-k/len,3)}
+  const rv=c.createConvolver(),rg=c.createGain();rv.buffer=buf;rg.gain.value=.28;rv.connect(rg);rg.connect(this.out);
+  const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),eg=c.createGain();dl.delayTime.value=.33;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;eg.gain.value=.3;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(eg);eg.connect(this.out);
+  this.send=c.createGain();this.send.connect(rv);this.send.connect(dl);
+  const nb=c.createBuffer(1,c.sampleRate*.1,c.sampleRate),nd=nb.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=R()*2-1;this.noise=nb;
+  this.next=c.currentTime+.1;setInterval(()=>this.sched(),100);document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})},
+ env(t,a,d,v){const g=this.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g},
+ osc(type,f,t,d,g,wet=0,pan=0){const c=this.ctx,o=c.createOscillator();o.type=type;o.frequency.value=f;o.connect(g);let dst=this.out;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;p.connect(this.out);dst=p}g.connect(dst);if(wet){const s=c.createGain();s.gain.value=wet;g.connect(s);s.connect(this.send)}o.start(t);o.stop(t+d+.1);return o},
+ hz:m=>440*Math.pow(2,(m-69)/12),
+ // marimba: a round fundamental plus a bright fourth partial that dies away at once
+ mar(m,t,v=.1,pan=0){if(!this.ctx)return;const f=this.hz(m);this.osc('sine',f,t,.7,this.env(t,.004,.6,v),.5,pan);this.osc('sine',f*4,t,.12,this.env(t,.002,.09,v*.3),.3,pan);this.osc('triangle',f*2,t,.3,this.env(t,.003,.22,v*.12),.3,pan)},
+ bass(m,t,d){const c=this.ctx,g=this.env(t,.012,d,.16),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;const o=c.createOscillator();o.type='triangle';o.frequency.value=this.hz(m);o.connect(lp);lp.connect(g);g.connect(this.out);o.start(t);o.stop(t+d+.1)},
+ pad(ms,t,d){const c=this.ctx;for(const m of ms)for(const det of[-5,6]){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.016,t+d*.3);g.gain.linearRampToValueAtTime(0,t+d*1.1);const o=this.osc('sine',this.hz(m),t,d*1.1,g,.6);o.detune.value=det}},
+ shake(t,v){const c=this.ctx,s=c.createBufferSource(),hp=c.createBiquadFilter(),g=this.env(t,.002,.05,v);s.buffer=this.noise;hp.type='highpass';hp.frequency.value=6500;s.connect(hp);hp.connect(g);g.connect(this.out);s.start(t)},
+ kick(t){const c=this.ctx,o=c.createOscillator(),g=this.env(t,.003,.16,.2);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.3)},
+ A:[76,0,79,0,81,79,76,0, 74,0,79,0,83,81,79,0, 84,0,81,0,79,76,81,0, 81,79,77,76,74,0,72,0],
+ B:[77,0,81,84,0,81,77,0, 79,0,83,86,0,83,79,0, 76,0,79,83,0,79,76,0, 81,0,79,76,74,76,72,0],
+ CH:{A:[[36,[60,64,67]],[43,[59,62,67]],[45,[60,64,69]],[41,[60,65,69]]],B:[[41,[60,65,69]],[43,[59,62,67]],[40,[59,64,67]],[45,[60,64,69]]]},
+ sched(){const c=this.ctx;if(!c||c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;this.plan(c.currentTime+.3)},
+ plan(until){while(this.next<until){const s=this.step%128,sec=Math.floor(s/32)===2?'B':'A',q=s%32,bar=Math.floor(q/8),ph=q%8,t=this.next,ch=this.CH[sec][bar],swing=ph%2?.018:0;
+   const n=this[sec][q];if(n)this.mar(n,t+swing,ph===0?.12:.095,ph%2?.25:-.25);
+   if(ph===0){this.pad(ch[1],t,1.9);this.bass(ch[0],t,.5);this.kick(t)}if(ph===4){this.bass(ch[0]+7,t,.3);this.kick(t)}if(ph===6)this.bass(ch[0],t,.25);
+   if(ph%2&&Math.floor(s/32)>0)this.mar(ch[1][[0,1,2,1][(ph-1)/2]]-0,t+swing,.028,ph>4?.4:-.4);
+   if(ph%2)this.shake(t+swing,ph===3||ph===7?.05:.028);
+   this.next+=.23;this.step++}},
+ now(){return this.ctx?this.ctx.currentTime:0},
+ tick(){this.mar(84+Math.floor(R()*5)*2,this.now(),.06)},
+ yes(){const t=this.now();[72,76,79,84].forEach((m,k)=>this.mar(m,t+k*.08,.13))},
+ no(){const t=this.now();[67,64].forEach((m,k)=>this.mar(m,t+k*.16,.1))},
+ win(){const t=this.now();[72,76,79,84,79,84,88].forEach((m,k)=>this.mar(m,t+k*.1,.13,k%2?.3:-.3))},
+ setSound(on){save.sound=on;store();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.05)}
+};
+function say(text){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));u.lang='en-US';u.rate=.92;u.pitch=1.15;s.speak(u)}catch(e){}}
+const canSay=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
+/* ---- confetti ---- */
+const FX={cv:$('#fx'),p:[],run:false,
+ burst(n=70){const cv=this.cv,d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;this.d=d;for(let i=0;i<n;i++)this.p.push({x:cv.clientWidth/2+(R()-.5)*200,y:cv.clientHeight*.4,vx:(R()-.5)*9,vy:-4-R()*8,r:5+R()*6,rot:R()*6,c:pick(['#ffd24a','#ff7fa6','#36c9a3','#3d8bff','#9a6bff','#ff8a4a']),life:1});if(!this.run){this.run=true;requestAnimationFrame(()=>this.frame())}},
+ frame(){const x=this.cv.getContext('2d');x.setTransform(this.d,0,0,this.d,0,0);x.clearRect(0,0,this.cv.clientWidth,this.cv.clientHeight);for(const p of this.p){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.rot+=.15;p.life-=.008;x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);x.restore()}this.p=this.p.filter(p=>p.life>0&&p.y<this.cv.clientHeight+20);if(this.p.length)requestAnimationFrame(()=>this.frame());else this.run=false}
+};
+/* ---- the map ---- */
+function drawMap(cv,hi){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=Math.round(w*.46);cv.style.height=h+'px';cv.width=w*d;cv.height=h*d;const x=cv.getContext('2d');x.scale(d,d);const k=w/560;
+ const pos=c=>[(c.lng+180)/360*w,(78-c.lat)/138*h];
+ for(const c of C){const[px,py]=pos(c),r=(2.2+Math.sqrt(c.pop/1e7)*.75)*k,got=save.st[c.a2];x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=REG[c.reg][1];x.globalAlpha=got?1:.38;x.fill();x.globalAlpha=1}
+ if(hi){const[px,py]=pos(hi);x.beginPath();x.arc(px,py,13*k,0,7);x.fillStyle='rgba(255,210,74,.55)';x.fill();x.beginPath();x.moveTo(px,py);x.bezierCurveTo(px-12*k,py-16*k,px-9*k,py-30*k,px,py-30*k);x.bezierCurveTo(px+9*k,py-30*k,px+12*k,py-16*k,px,py);x.fillStyle='#ff5a7a';x.fill();x.beginPath();x.arc(px,py-21*k,4*k,0,7);x.fillStyle='#fff';x.fill()}}
+/* ---- Bobo, who collects a new accessory every few stars ---- */
+const GEAR=[[6,'a bow tie'],[14,'a little hat'],[24,'a scarf'],[36,'wings'],[50,'a crown'],[70,'a rocket pack']];
+function fly(cv,a,b,done){const t0=performance.now(),dur=1500;let fin=false;const end=()=>{if(!fin){fin=true;done()}};setTimeout(end,dur+1200);
+ (function f(now){if(!cv.isConnected||fin)return;const u=Math.min(1,Math.max(0,(now-t0)/dur)),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;drawMap(cv,b);const x=cv.getContext('2d'),w=cv.clientWidth,hh=Math.round(w*.46),P=c=>[(c.lng+180)/360*w,(78-c.lat)/138*hh],[x0,y0]=P(a),[x1,y1]=P(b),mx=(x0+x1)/2,my=Math.min(y0,y1)-Math.hypot(x1-x0,y1-y0)*.3-10,q=(p0,p1,p2,t)=>(1-t)*(1-t)*p0+2*(1-t)*t*p1+t*t*p2;
+  x.setLineDash([5,6]);x.strokeStyle='#ff5a7a';x.lineWidth=2.5;x.beginPath();x.moveTo(x0,y0);for(let t=0;t<=e;t+=.02)x.lineTo(q(x0,mx,x1,t),q(y0,my,y1,t));x.stroke();x.setLineDash([]);
+  const e0=Math.max(0,e-.03),px=q(x0,mx,x1,e),py=q(y0,my,y1,e),ang=Math.atan2(py-q(y0,my,y1,e0),px-q(x0,mx,x1,e0));x.save();x.translate(px,py);x.rotate(ang);x.scale(1.3,1.3);x.fillStyle='#fff';x.strokeStyle='#27375a';x.lineWidth=1.3;x.lineJoin='round';x.beginPath();x.moveTo(2,0);x.lineTo(-5,-11);x.lineTo(-1,-11);x.lineTo(7,-1);x.moveTo(2,0);x.lineTo(-5,11);x.lineTo(-1,11);x.lineTo(7,1);x.fill();x.stroke();x.beginPath();x.moveTo(14,0);x.lineTo(-8,-4);x.lineTo(-5,0);x.lineTo(-8,4);x.closePath();x.fill();x.stroke();x.restore();
+  if(u<1)requestAnimationFrame(f);else setTimeout(end,450)})(t0)}
+function buddy(mood){const n=save.stars,g=i=>n>=GEAR[i][0];
+ return `<svg class="buddy" viewBox="0 0 200 190" role="img" aria-label="Bobo the robot">
+ ${g(5)?'<g class="a-float"><rect x="28" y="92" width="18" height="46" rx="9" fill="#ff8a4a"/><path d="M30 138 q7 22 14 0Z" fill="#ffd24a" class="a-blink"/><rect x="154" y="92" width="18" height="46" rx="9" fill="#ff8a4a"/><path d="M156 138 q7 22 14 0Z" fill="#ffd24a" class="a-blink"/></g>':''}
+ ${g(3)?'<g class="a-float"><path d="M52 104 q-44 -26 -40 22 q22 6 40 -10Z" fill="#bfe9ff" stroke="#fff" stroke-width="3"/><path d="M148 104 q44 -26 40 22 q-22 6 -40 -10Z" fill="#bfe9ff" stroke="#fff" stroke-width="3"/></g>':''}
+ <g transform="translate(100 172) scale(2.1)">${ART.robot('b',0,0,1,'#5fd0ff',mood)}</g>
+ <g class="a-float">
+ ${g(2)?'<path d="M62 132 q38 16 76 0 v12 q-38 16 -76 0Z" fill="#ff7fa6"/><rect x="118" y="140" width="14" height="30" rx="6" fill="#ff7fa6"/>':''}
+ ${g(0)?'<path d="M100 150 l-18 -10 v20Z M100 150 l18 -10 v20Z" fill="#ffd24a"/><circle cx="100" cy="150" r="5" fill="#f2a03d"/>':''}
+ ${g(4)?'<path d="M72 52 l8 -24 l10 14 l10 -18 l10 18 l10 -14 l8 24Z" fill="#ffd24a" stroke="#f2a03d" stroke-width="2"/>':g(1)?'<path d="M66 56 q34 -30 68 0Z" fill="#3d8bff"/><rect x="60" y="54" width="92" height="9" rx="4.5" fill="#2f6fd0"/>':''}
+ </g></svg>`}
+/* ---- guessing questions built from real statistics ---- */
+const QS=[
+ {k:'elec',art:['village','bulb'],q:c=>`In ${c.name}, out of 10 people, how many have electricity at home?`,tell:(c,n)=>`In ${c.name}, about ${n} out of 10 people have electricity at home. (Real number: ${Math.round(c.elec)}%)`,bobo:(c,n)=>n>=9?'With electricity you can read at night. And Bobo can charge up!':'Without electricity, nights are very dark. Bobo could not charge up there.'},
+ {k:'net',art:['home','phone'],q:c=>`In ${c.name}, out of 10 people, how many use the internet?`,tell:(c,n)=>`In ${c.name}, about ${n} out of 10 people use the internet. (Real number: ${Math.round(c.net)}%)`,bobo:(c,n)=>n>=8?'Lots of people here can go online to find answers and watch videos.':'Many people here cannot get online yet, so they never meet an AI friend like Bobo.'},
+ {k:'sec',art:['school','book'],q:c=>`In ${c.name}, out of 10 big kids, how many go to secondary school?`,tell:(c,n)=>`In ${c.name}, about ${n} out of 10 big kids go to secondary school. (Real number: about ${Math.round(c.sec)}%)`,bobo:(c,n)=>n>=9?'Almost everyone gets to keep going to school. How nice!':'Some big kids have to work to help their families, so they cannot go to school.'},
+ {k:'urb',art:['city','house'],q:c=>`In ${c.name}, out of 10 people, how many live in a city?`,tell:(c,n)=>`In ${c.name}, about ${n} out of 10 people live in a city. The others live in the countryside. (Real number: ${Math.round(c.urb)}%)`,bobo:(c,n)=>n>=6?'Cities have lots of tall buildings and cars.':'The countryside has fields, animals and a very big sky.'},
+];
+function makeQ(c){const q=pick(QS),n=clamp(Math.round(c[q.k]/10),0,10);const others=shuffle([n-4,n-3,n-2,n+2,n+3,n+4].filter(v=>v>=0&&v<=10)).slice(0,2);return{q,n,opts:shuffle([n,...others]),home:clamp(Math.round(HOME[q.k]/10),0,10)}}
+/* ---- one kind choice per trip; every answer is fine, the kindest ones earn more hearts ---- */
+const KIND=[
+ {bg:'school',prop:'book',q:'Your new friend forgot a pencil and is about to cry.',o:[['Give them one of my pencils',2,'Your friend smiles and says they will draw you a picture!'],['Share one pencil together',2,'You take turns. It is slow, but it is fun.'],['Ask the teacher for help',1,'The teacher finds a pencil for your friend.']]},
+ {bg:'park',prop:'dog',q:'There is a little dog by the road. It looks very hungry.',o:[['Share a bit of my snack',2,'The dog wags its tail and follows you all the way.'],['Find a grown-up to help it',2,'The grown-up finds the dog a new home.'],['Talk to it gently',1,'The dog tilts its head and listens.']]},
+ {bg:'farm',prop:'sprout',q:'Your friend\'s little garden needs water, but the bucket is so heavy.',o:[['Carry the bucket together',2,'With two of you, it is there in no time!'],['Ask Bobo to help',1,'Bobo beeps and carries the water.'],['Help pull the weeds',2,'The garden looks neat and tidy.']]},
+ {bg:'home',prop:'gift',q:'Your friend\'s little brother is crying because his toy broke.',o:[['Fix it together with Bobo',2,'The toy works again! He stops crying.'],['Lend him my toy',2,'He hugs the toy and smiles at you.'],['Sing him a song',1,'He listens, and soon he falls asleep.']]},
+ {bg:'street',prop:'umbrella',q:'It is raining hard! An old lady has no umbrella.',o:[['Share my umbrella with her',2,'She says you are a kind child.'],['Wait with her until the rain stops',2,'She tells you a wonderful story.'],['Run to get a grown-up with an umbrella',1,'A grown-up comes with an umbrella for her.']]},
+ {bg:'stage',prop:'mic',q:'Your friend has to sing on stage and feels very nervous.',o:[['Cheer loudly from the front row',2,'They see you and feel brave.'],['Go on stage with them',2,'You sing together and everyone claps!'],['Practise once together first',2,'After practising, they sing beautifully.']]},
+ {bg:'village',prop:'panel',q:'The village has no lights at night, so the children cannot read.',o:[['Set up a solar panel with Bobo',2,'The sun stores up power, and at night the light comes on!'],['Leave them my flashlight',2,'The children read together around the flashlight.'],['Read with them in the daytime',1,'You read lots of books under a big tree.']]},
+ {bg:'beach',prop:'fish',q:'Your friend teaches you to fish, but you only catch one tiny fish.',o:[['Put the little fish back',2,'The fish flicks its tail and swims away.'],['Draw a picture of the fish together',1,'You draw a fish in every colour.'],['Thank my friend for teaching me',2,'Your friend says, let\'s come again!']]},
+ {bg:'market',prop:'coin',q:'At the market, your friend does not have enough money to buy fruit for their little sister.',o:[['Share some of my coins',2,'The little sister eats the fruit with a big smile.'],['Help the seller carry boxes for some fruit',2,'The seller gives you two big fruits!'],['Share my snack with her',2,'She says it is the best snack she has ever had.']]},
+ {bg:'festival',prop:'cake',q:'It is your friend\'s birthday, but the cake fell on the floor.',o:[['Sing happy birthday all together',2,'They say it is the best birthday ever.'],['Bake a new one with Bobo',2,'The new cake is wobbly, but it tastes great.'],['Draw a cake card for them',1,'They keep the card safe in a drawer.']]},
+ {bg:'park',prop:'bike',q:'Your friend is learning to ride a bike and falls over.',o:[['Help them up and try again',2,'This time they ride a long way!'],['Hold the back of the seat',2,'When you let go, they do not even notice.'],['Take a rest together first',1,'You sit under a tree and drink some water.']]},
+ {bg:'airport',prop:'letter',q:'It is time to go home. Your friend is sad to see you leave.',o:[['Write them a letter',2,'They keep the letter by their pillow.'],['Promise to come back',2,'You make a pinky promise.'],['Give them a picture I drew',2,'They put the picture up on the wall.']]},
+ {bg:'school',prop:'chip',q:'Your friend has never seen a talking AI before and thinks it is amazing.',o:[['Show them how to ask Bobo a question',2,'They ask Bobo: why do stars shine?'],['Ask Bobo a question together',2,'You both learn something new.'],['Tell them they can also ask grown-ups',1,'They say, then I will ask both!']]},
+];
+/* ---- screens ---- */
+const ui=$('#ui');let T=null;
+const stCount=()=>Object.keys(save.st).length;
+const topBar=(back)=>`<div class="top"><div class="row"><span class="pill" title="Stars">★ ${save.stars}</span><span class="pill" title="Hearts" style="color:#e0457a">♥ ${save.hearts}</span><span class="pill">Stickers ${stCount()}</span></div><div class="row">${back?'<button type="button" id="home">Home</button>':''}<button type="button" id="snd">${save.sound?'Sound on':'Sound off'}</button></div></div>`;
+function wire(){const s=$('#snd');if(s)s.onclick=()=>{AU.init();AU.setSound(!save.sound);s.textContent=save.sound?'Sound on':'Sound off'};const h=$('#home');if(h)h.onclick=home}
+function home(){T=null;const next=GEAR.find(g=>save.stars<g[0]);
+ ui.innerHTML=`${topBar()}<h1>Cathy and Sequoia's World Trip</h1>
+ <div class="card"><img class="heroimg" src="img/kids.jpg" alt=""><div>${buddy()}</div>
+ <div class="bubble center">Hi! I'm Bobo. Let's go and meet friends all around the world!</div>
+ <div class="row center"><button class="big" id="go" type="button">Let's go!</button></div>
+ ${next?`<p class="small dim center">${next[0]-save.stars} more star${next[0]-save.stars===1?'':'s'} and Bobo gets ${next[1]}.</p>`:'<p class="small dim center">Bobo has every outfit now!</p>'}
+ <div class="row center"><button type="button" id="album">My sticker book</button><button type="button" id="grown">For grown-ups</button></div></div>`;
+ wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown}
+function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.length?pool:C;
+ // lean toward places with more people, but give every place a real chance
+ const tot=src.reduce((s,c)=>s+Math.sqrt(c.pop),0);const draw=()=>{let x=R()*tot;for(const c of src){x-=Math.sqrt(c.pop);if(x<=0)return c}return src[0]};const dest=draw();
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">Where will Bobo fly?</h2><canvas id="map"></canvas><div class="spin" id="where" aria-live="polite">…</div></div>`;wire();
+ let i=0;const hops=16;(function hop(){if(!$('#map'))return;const last=i===hops,c=last?dest:pick(C);drawMap($('#map'),c);$('#where').textContent=c.name;AU.tick();if(last){AU.yes();$('#where').textContent='Off to '+c.name+'!';return dest===HOME?setTimeout(()=>arrive(dest),1100):fly($('#map'),HOME,dest,()=>arrive(dest))}i++;setTimeout(hop,70+Math.pow(i/hops,3)*380)})()}
+function arrive(c){if(!$('#map'))return;T={c,stars:0,hearts:0,qs:[makeQ(c)],step:0,skin:pick(SKINS[c.reg]),girl:R()<.5};let q2=makeQ(c),g=0;while(q2.q===T.qs[0].q&&g++<9)q2=makeQ(c);T.qs.push(q2);
+ const bg=c.urb>60?'city':'village',line=`We made it to ${c.name}! It is in ${REG[c.reg][0]}. About ${people(c.pop)} people live here.`;
+ ui.innerHTML=`${topBar(true)}<div class="card"><div class="art">${ART.scene(bg,'balloon','child',{other:'robot',wave:true,skin:T.skin,long:T.girl,mood:'good',tint:'#5fd0ff'})}</div><h2>${c.name}</h2><div class="bubble">${line}<br>A child runs over to say hello!</div>
+ <div class="row between">${canSay?'<button type="button" id="say">Read to me</button>':'<span></span>'}<button class="big" id="next" type="button">Meet a friend</button></div></div>`;wire();
+ if(canSay)$('#say').onclick=()=>say(line+' A child runs over to say hello!');$('#next').onclick=()=>quiz(0)}
+const people=p=>p>=1e9?(p/1e9).toFixed(1).replace('.0','')+' billion':p>=1e6?(p/1e6).toFixed(p<1e7?1:0).replace('.0','')+' million':Math.round(p/1e3).toLocaleString('en-US')+' thousand';
+const ten=(n,c)=>`<div class="ten" style="--c:${c}">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}" style="animation-delay:${i*.05}s"></i>`).join('')}</div>`;
+function quiz(i){const c=T.c,Q=T.qs[i],text=Q.q.q(c);
+ const qart=m=>ART.scene(Q.q.art[0],Q.q.art[1],'child',{other:'robot',skin:T.skin,long:T.girl,mood:m,tint:'#5fd0ff'});
+ ui.innerHTML=`${topBar(true)}<div class="card"><div class="art" id="qart">${qart('')}</div><p class="small dim">Guess ${i+1} of 2</p><h2>${text}</h2>
+ <div class="opts">${Q.opts.map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div>
+ <div id="after">${canSay?'<button type="button" id="say">Read to me</button>':''}</div></div>`;wire();if(canSay)$('#say').onclick=()=>say(text);
+ ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v,ok=v===Q.n;ui.querySelectorAll('[data-v]').forEach(x=>{x.disabled=true;x.classList.add(+x.dataset.v===Q.n?'right':'wrong')});
+  if(ok){T.stars+=2;AU.yes();FX.burst(40);$('#qart').innerHTML=qart('good')}else{T.stars+=1;AU.no()}
+  const tell=Q.q.tell(c,Q.n),bobo=Q.q.bobo(c,Q.n);
+  $('#after').innerHTML=`<div class="bubble">${ok?'You got it! ★★':'So close! Here is a ★ anyway.'}<br>${tell}</div>
+  <div class="cmp"><b>${c.name}</b>${ten(Q.n,REG[c.reg][1])}<b>${HOME.name}</b>${ten(Q.home,'#9aa9c4')}</div>
+  <div class="bubble" style="background:#e4f6ff">Bobo says: ${bobo}</div>
+  <div class="row between">${canSay?'<button type="button" id="say2">Read to me</button>':'<span></span>'}<button class="big" id="next" type="button">Next</button></div>`;
+  if(canSay)$('#say2').onclick=()=>say(tell+bobo);$('#next').onclick=()=>i===0?quiz(1):kind();$('#next').focus()})}
+function kind(){const k=pick(KIND);
+ const kart=m=>ART.scene(k.bg,k.prop,'child',{other:'child',otherSkin:T.skin,mood:m});
+ ui.innerHTML=`${topBar(true)}<div class="card"><div class="art" id="kart">${kart('')}</div><h2>${k.q}</h2><p class="dim">What would you like to do?</p>
+ <div class="opts words">${k.o.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="after">${canSay?'<button type="button" id="say">Read to me</button>':''}</div></div>`;wire();
+ if(canSay)$('#say').onclick=()=>say(k.q+' What would you like to do? '+k.o.map(o=>o[0]).join('. '));
+ ui.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=k.o[+b.dataset.i];T.hearts+=o[1];AU.yes();FX.burst(30);$('#kart').innerHTML=kart('good');ui.querySelectorAll('[data-i]').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('wrong');else x.classList.add('right')});
+  $('#after').innerHTML=`<div class="bubble">${o[2]} <span style="color:#e0457a">${'♥'.repeat(o[1])}</span></div><div class="row" style="justify-content:flex-end"><button class="big" id="next" type="button">Get the sticker!</button></div>`;$('#next').onclick=reward;$('#next').focus()})}
+function reward(){const c=T.c,before=GEAR.filter(g=>save.stars>=g[0]).length;save.stars+=T.stars;save.hearts+=T.hearts;save.st[c.a2]=1;store();const now=GEAR.filter(g=>save.stars>=g[0]).length;AU.win();FX.burst(110);
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">You got the ${c.name} sticker!</h2>${sticker(c,'new')}<div class="art">${ART.scene('festival','trophy','child',{other:'child',otherSkin:T.skin,mood:'good'})}</div>
+ <p class="center">This trip you earned <b>★ ${T.stars}</b> and <b style="color:#e0457a">♥ ${T.hearts}</b></p>
+ ${now>before?`<div class="bubble center">Bobo has something new: ${GEAR[now-1][1]}!<div>${buddy('good')}</div></div>`:''}
+ <div class="row center"><button class="big" id="again" type="button">Fly again</button><button type="button" id="album">Sticker book</button></div></div>`;wire();
+ $('#again').onclick=spin;$('#album').onclick=album;$('#again').focus()}
+function album(){T=null;const by={};C.forEach(c=>(by[c.reg]=by[c.reg]||[]).push(c));
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2>My sticker book</h2><p class="dim">You have visited ${stCount()} place${stCount()===1?'':'s'}. There are ${C.length} places in the world to visit.</p>
+ ${Object.keys(REG).map(r=>{const list=by[r]||[],got=list.filter(c=>save.st[c.a2]);return`<div><div class="row between"><b>${REG[r][0]}</b><span class="dim small">${got.length} / ${list.length}</span></div><div class="bar"><b style="width:${got.length/list.length*100}%;background:${REG[r][1]}"></b></div>
+ <div class="stickers" style="margin-top:10px">${got.map(c=>sticker(c)).join('')}${got.length<list.length?'<div class="st off">?</div>':''}</div></div>`}).join('')}
+ <div class="row center"><button class="big" id="go" type="button">Let's go!</button></div></div>`;wire();$('#go').onclick=()=>{AU.init();spin()}}
+function grown(){ui.innerHTML=`${topBar(true)}<div class="card"><h2>For grown-ups</h2>
+ <p>This is a small game for children of about 5 to 10. Each trip flies to one country or territory, asks two "how many out of 10" questions, offers one choice about helping a friend, and ends with a sticker.</p>
+ <p>The numbers come from World Bank Open Data, downloaded on 2026-12-30, using the latest year for each indicator: access to electricity, internet use, gross secondary enrolment, urban population share and total population. To keep it simple for children, answers are rounded to "how many out of 10", with the original percentage shown beside them. The comparison row, "The whole world", is a population-weighted average of every place in the table. Taiwan is not in the World Bank data, so approximate official figures are used for it.</p>
+ <p>Nothing about death or war appears in the game. The helping choices have no wrong answer; the more thoughtful ones simply earn an extra heart. A wrong guess still earns a star.</p>
+ <p>"Read to me" uses the device's built-in voice, which some devices do not have. Progress is saved only in this browser on this device.</p>
+ <p class="small dim">For older children and adults there is a full life simulation called "Born in 2027".</p></div>`;wire()}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save}));
+const boot=d=>{if(d&&d.save&&d.save.st&&Object.keys(d.save.st).length>=stCount())save=Object.assign(save,d.save);home()};
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
+</script>
+</body>
+</html>
