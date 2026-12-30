@@ -496,7 +496,7 @@ const EV=[
 {id:'city',a:[19,26],w:s=>!s.urban,q:s=>`In ${s.cur.the}, ${s.cur.urb}% of people live in cities. People from home say there is more work there and faster internet. They also say nobody there knows you.`,
  o:[{t:'Try your luck in the city',p:s=>.6,y:{x:'You found your feet in the city. When you missed home, you phoned.',f:{wealth:8,bond:-4,wis:3},do:s=>s.urban=true},n:{x:'Rent ate most of your pay. A year later you were back home.',f:{wealth:-3,joy:-3,wis:2}}},
   {t:'Stay where you are',y:{x:'You know every road here.',f:{bond:6,joy:3}}}]},
-{id:'job',a:[20,25],must:0,q:s=>'Time to decide how you will make a living.',
+{id:'job',pri:1,a:[20,25],must:0,q:s=>'Time to decide how you will make a living.',
  o:s=>[
   {t:'Become an AI engineer',w:s=>s.wis>=55,p:s=>clamp(.2+s.wis/160+aiNow()/300,.1,.92),y:{x:'One day, millions of people will use the code you wrote.',f:{wealth:14,wis:5},do:s=>{s.job='AI engineer';s.flags.eng=1}},n:{x:'There are no such jobs here. You took something else for now.',f:{joy:-3,wealth:3},do:s=>s.job='office worker'}},
   aiNow()<55?{t:'Label data for foreign AI',y:{x:`You tagged pictures all day, a few cents apiece. You couldn’t afford the models you were training.`,f:{wealth:5,joy:-3},do:s=>s.job='data labeller'}}:{t:'Find a steady job',y:{x:'In on time, out on time, paid at the end of the month.',f:{wealth:8,joy:1},do:s=>s.job='office worker'}},
@@ -505,11 +505,18 @@ const EV=[
 {id:'migrate',a:[22,34],w:s=>s.cur.gni<22000&&s.cur===s.c,q:s=>'There is a chance to work abroad. The agent’s fee isn’t cheap, and the visa may not come through.',
  o:[{t:'Take the gamble and go',p:s=>clamp(.2+s.wis/200+s.wealth/250-(s.sc.id==='conc'?.1:0),.05,.85),y:{x:s=>`With one suitcase, you landed in ${s.cur.the}.`,f:{wealth:12,bond:-8,joy:2},do:s=>{s.cur=pick(RICH);tables();s.flags.mig=1;s.urban=true;SK.aiT=aiNow()}},n:{x:'The visa was refused. The agent’s fee was gone too.',f:{wealth:-6,joy:-5}}},
   {t:'Stay',y:{x:'You let someone else have the chance.',f:{bond:3}}}]},
-{id:'marry',a:[24,34],q:()=>'You have been together a few years. One night they ask whether you ever think about the future.',
+{id:'marry',pri:1,a:[25,34],w:s=>!s.partner,q:()=>'You have been together a few years. One night they ask whether you ever think about the future.',
  o:[{t:'“Let’s get married”',p:s=>.45+s.bond/200,y:{x:'The wedding was simple. Everyone who came meant it.',f:{joy:10,bond:8},do:s=>s.partner=true},n:{x:'They were quiet for a long time. Later you parted.',f:{joy:-8}}},
   {t:'“I’m not ready yet”',y:{x:'You each walked on.',f:{joy:-2,wis:2}}}]},
-{id:'baby',a:[26,38],w:s=>s.partner,q:s=>`You talk about having children. In ${s.cur.the}, women have ${s.cur.tfr} children on average.`,
+{id:'meet2',a:[33,54],w:s=>!s.partner,q:()=>'Every Saturday you see the same person at the same breakfast place. Today they ask, “Is anyone sitting here?”',
+ o:[{t:'“No, please sit.”',p:s=>.45+s.bond/250,y:{x:'After that, the table was yours every Saturday.',f:{joy:9,bond:7},do:s=>s.partner=true},n:{x:'You had a lovely talk. A month later, they moved to another city.',f:{joy:-3,bond:3}}},
+  {t:'“I like eating alone.”',y:{x:'You ordered the usual, took your time, and finished a book.',f:{joy:4,wis:3}}}]},
+{id:'baby',pri:1,a:[27,38],w:s=>s.partner,q:s=>`You talk about having children. In ${s.cur.the}, women have ${s.cur.tfr} children on average.`,
  o:[{t:'Have one',y:{x:'The baby gripped your finger for the first time. You remembered that someone once waited for you like this.',f:{joy:8,bond:6,wealth:-5,hp:-2},do:s=>s.kids++}},{t:'Have several. A full house',w:s=>s.cur.tfr>2.2,y:{x:'Someone in the house was always crying, and someone was always laughing.',f:{joy:6,bond:10,wealth:-9,hp:-4},do:s=>s.kids+=3}},{t:'The two of us is enough',y:{x:'You kept your time for each other.',f:{joy:3,wealth:3}}}]},
+{id:'baby2',pri:1,a:[31,42],w:s=>s.partner&&s.kids===1,q:()=>'Over dinner your child asks, “Can I have a little brother or sister?” You and your partner look at each other.',
+ o:[{t:'Have another',y:{x:'Every day your eldest leaned over the crib and reported the news.',f:{joy:6,bond:7,wealth:-5,hp:-2},do:s=>s.kids++}},
+  {t:'Adopt a child who needs a home',y:{x:'The first night, the child slept holding their shoes. A year later, the shoes stood neatly by the door.',f:{deed:6,bond:8,wealth:-6},do:s=>s.kids++}},
+  {t:'Say that one is just right',y:{x:'Your child thinks it over. “Then can I have a dog?”',f:{joy:4,wealth:4}}}]},
 {id:'loan',a:[27,45],q:()=>'An old friend asks to borrow money. It is not a small sum. A relative is in hospital, they say.',
  o:[{t:'Lend it',p:s=>.55,y:{x:'A year later your friend paid you back, and brought a chicken as well.',f:{bond:8,deed:3}},n:{x:'The money didn’t come back. Neither did the friend.',f:{wealth:-6,bond:-3,deed:3}}},{t:'Decline, gently',y:{x:'You said money was tight for you too. After that you rarely spoke.',f:{bond:-4}}}]},
 {id:'automation',a:[30,48],w:s=>s.job&&s.job!=='craftsperson'&&s.job!=='care worker',q:s=>`${year()}. The company announces it is bringing in AI across the board. Half your department will go.`,
@@ -521,7 +528,7 @@ const EV=[
   {t:'Hang up and call back yourself',p:s=>.5+s.wis/250,y:{x:'Your family was eating dinner, perfectly well. You told every neighbour about it.',f:{wis:3,deed:2}},n:{x:'You panicked and dialled the wrong number. A whole night of fuss, but at least you sent nothing.',f:{joy:-2}}}]},
 {id:'invest',a:[32,55],q:()=>'Someone invites you to invest in a new AI company. Miss this, they say, and you’ll wait ten years for another.',
  o:[{t:'Put in all your savings',p:s=>.22+s.wis/400+(s.talent[1]==='wealth'?.12:0),y:{x:'The company went public. You never worried about money again.',f:{wealth:30,joy:6}},n:{x:'The company folded within a year. Nobody knows where the founder went.',f:{wealth:-16,joy:-8}}},
-  {t:'Put in a little, to see',p:s=>.45,y:{x:'You made a little. Just enough for a family trip.',f:{wealth:5,joy:3}},n:{x:'You lost a little. Call it tuition.',f:{wealth:-3,wis:2}}},{t:'Stay out of it',y:{x:'You slept soundly.',f:{joy:1}}}]},
+  {t:'Put in a little, to see',p:s=>.45,y:{x:'You made a little. Just enough for a family trip.',f:{wealth:5,joy:3}},n:{x:'You lost a little. Call it tuition.',f:{wealth:-3,wis:2}}},{t:'Stay out of it',y:{x:'You slept soundly.',f:{joy:3,hp:2}}}]},
 {id:'companion',a:[30,75],w:s=>s.bond<48&&acc()>30,q:()=>'You notice that the one you talk to most each day is an AI. It remembers everything about you and never finds you tiresome.',
  o:[{t:'That’s fine. It understands me',y:{x:'The nights were less quiet. Only the phone rang less and less.',f:{joy:6,bond:-6}}},{t:'Switch it off and make yourself go out',p:s=>.6,y:{x:'You went to a neighbourhood gathering and met a few people as awkward as you.',f:{bond:12,joy:4},do:s=>s.flags.unplug=1},n:{x:'You stood at the door for ten minutes, then walked home. At least you tried.',f:{joy:-2,wis:1},do:s=>s.flags.unplug=1}}]},
 {id:'vaccine',a:[1,4],q:s=>`The vaccination truck has come to the village. The queue is long and the sun is fierce. In ${s.cur.the||s.cur.name}, ${Math.round(s.cur.u5)} of every 1,000 children do not live to the age of 5.`,
@@ -537,7 +544,7 @@ const EV=[
  o:s=>[{t:'Bring her home and care for her yourself',p:s=>clamp(.35+care()/260+s.bond/300,.3,.9),y:{x:'Some afternoons she suddenly knew you, held your hand and talked about the old days.',f:{bond:9,deed:6,wealth:-4,joy:-1}},n:{x:'For three years you never slept a whole night. When she died, you fell ill too.',f:{hp:-9,deed:6,bond:4}}},
   {t:'Find a care home',p:s=>clamp(.15+care()/125+s.wealth/300,.12,.95),y:{x:'The people there were patient. You went every weekend and turned the pages of the same photo album with her.',f:{wealth:-7,bond:3}},n:{x:'The waiting list was two years long and you could not afford a carer. You got through it one day at a time.',f:{joy:-6,hp:-4,wealth:-3}}}]},
 {id:'donate',a:[18,60],rare:.5,q:()=>'A blood donation bus is parked at the corner. The loudspeaker says the blood bank is nearly empty.',
- o:[{t:'Step in and give blood',y:{x:'The needle stung a little. The nurse gave you a carton of milk and said this bag could save three people.',f:{deed:4,joy:2}}},{t:'In a hurry today. Next time',y:{x:'You walked past quickly. The loudspeaker faded behind you.',f:{}}}]},
+ o:[{t:'Step in and give blood',y:{x:'The needle stung a little. The nurse gave you a carton of milk and said this bag could save three people.',f:{deed:4,joy:2,hp:-2}}},{t:'In a hurry today. Next time',y:{x:'You walked past quickly. The loudspeaker faded behind you.',f:{wealth:2}}}]},
 {id:'fever',a:[2,8],q:s=>`In the middle of the night you are burning with fever. In ${s.cur.the||s.cur.name}, there are ${s.cur.phys} doctors for every 1,000 people.`,
  o:s=>[{t:'Your family carries you to a doctor that night',p:s=>clamp(.25+care()/120,.2,.97),y:{x:'The doctor looked you over and gave you an injection. By dawn the fever had broken.',f:{hp:4,bond:2}},n:{x:'The nearest clinic had no doctor on duty and no medicine. The fever lasted five days and left you thin.',f:{hp:-9}}},
   {t:'Stay home with cold cloths',p:s=>.5,y:{x:'Your mother sat up with you all night. In the morning you ate half a bowl of porridge.',f:{hp:1,bond:3}},n:{x:'The fever was slow to leave. Afterwards you were smaller than other children your age.',f:{hp:-6}}}]},
@@ -553,11 +560,11 @@ const EV=[
 {id:'parents',a:[40,55],q:()=>'A call from home. Your parents are failing, and someone has to look after them.',
  o:[{t:'Move back and care for them yourself',y:{x:'Those years were tiring. But everything that needed saying, you said.',f:{wealth:-7,bond:10,hp:-3,deed:5}}},{t:'Send money and hire help',y:{x:'You video-called every week. On screen they always said they were fine.',f:{wealth:-5,bond:2,deed:2}}},{t:'Send a care robot',w:s=>acc()>55,y:{x:'The robot never made a mistake. Your mother gave it your childhood nickname.',f:{wealth:-3,bond:-3,joy:-2}}}]},
 {id:'stranger',a:[35,70],q:()=>'Someone collapses in the street. A ring of people forms. They are all taking pictures.',
- o:[{t:'Push through and help',p:s=>.5+s.wis/300,y:{x:'You followed the steps on your phone. When the ambulance came, the person opened their eyes.',f:{joy:6,deed:6}},n:{x:'You did what you could. The family later wrote you a very long letter.',f:{joy:-3,deed:5}}},{t:'Call an ambulance',y:{x:'You stayed until it arrived.',f:{deed:2}}}]},
+ o:[{t:'Push through and help',p:s=>.5+s.wis/300,y:{x:'You followed the steps on your phone. When the ambulance came, the person opened their eyes.',f:{joy:6,deed:6}},n:{x:'You did what you could. The family later wrote you a very long letter.',f:{joy:-3,deed:5}}},{t:'Call an ambulance',y:{x:'You stayed until it arrived.',f:{deed:3,joy:2}}}]},
 {id:'vote',a:[36,72],q:s=>`${year()}: ${s.cur.the} must decide whether to take part of what AI earns and share it with the people it replaced.`,
  o:[{t:'For it. Go out and persuade the neighbours',y:{x:'You knocked on more than a hundred doors.',f:{bond:5,deed:4,wealth:-2}}},{t:'For it, but just vote',y:{x:'You dropped your ballot in the box.',f:{deed:1}}},{t:'Against it. I earned my money',y:{x:'You believe everyone should answer for themselves.',f:{wealth:3,bond:-2}}}]},
 {id:'teach',a:[45,78],w:s=>s.wis>=45,q:()=>'The children and the old people nearby aren’t good with AI and keep falling for fake news. Someone asks if you could teach them.',
- o:[{t:'Hold a class every week',y:{x:'The room was borrowed. The students ran from six to eighty.',f:{bond:8,joy:5,deed:6}}},{t:'Too busy. Next time',y:{x:'You said next time. There never was a next time.',f:{}}}]},
+ o:[{t:'Hold a class every week',y:{x:'The room was borrowed. The students ran from six to eighty.',f:{bond:8,joy:3,deed:6,hp:-4}}},{t:'Too busy. Next time',y:{x:'You said next time. There never was a next time.',f:{hp:3,wealth:2}}}]},
 {id:'habit',a:[48,62],q:()=>'There is more and more red ink on your health report.',
  o:[{t:'Start walking every day and eating properly',p:s=>.65,y:{x:'A year later the stairs no longer winded you. From then on your body aged more slowly than other people’s.',f:{hp:10,joy:3},do:s=>s.flags.fit=1},n:{x:'You kept it up for two weeks.',f:{hp:1}}},{t:'Life is short. Carry on as before',y:{x:'The midnight snacks were still delicious. But from then on your body aged faster than other people’s.',f:{joy:4,hp:-6},do:s=>s.flags.unfit=1}}]},
 {id:'kidask',a:[52,66],w:s=>s.kids>0,q:()=>'Your child wants to start a business and needs money. The money is your pension.',
@@ -578,7 +585,7 @@ const EV=[
 {id:'sibling',a:[5,10],w:s=>s.sib>0&&s.wealth<40,q:()=>'There is one egg left for dinner. Your little brothers and sisters are staring at it. You are hungry too.',
  o:[{t:'Give it to them',y:{x:'You said you weren’t hungry. Your mother looked at you and said nothing.',f:{bond:6,hp:-1,deed:2}}},{t:'Eat it yourself',y:{x:'The egg was delicious. The little ones cried a while and fell asleep.',f:{hp:2,bond:-3}}},{t:'Cut it up so everyone gets some',y:{x:'One bite each. But everybody laughed that night.',f:{bond:4,joy:2,deed:1}}}]},
 {id:'show',a:[7,12],w:s=>s.edu>=1,q:()=>'The school is putting on a show. The teacher asks who wants to go on stage. The whole class looks down.',
- o:[{t:'Raise your hand',p:s=>.5+s.bond/300,y:{x:'You sang off key, and got the loudest applause of all.',f:{joy:7,bond:5}},n:{x:'You forgot your lines and stood there for a full minute. Years later it still makes you blush.',f:{joy:-4,wis:2}}},{t:'Look down and wait for someone else',y:{x:'In the end it was the kid at the next desk. You clapped very hard from below.',f:{bond:1}}}]},
+ o:[{t:'Raise your hand',p:s=>.5+s.bond/300,y:{x:'You sang off key, and got the loudest applause of all.',f:{joy:7,bond:5}},n:{x:'You forgot your lines and stood there for a full minute. Years later it still makes you blush.',f:{joy:-4,wis:2}}},{t:'Look down and wait for someone else',y:{x:'In the end it was the kid at the next desk. You clapped very hard from below.',f:{bond:3}}}]},
 {id:'phone',a:[10,14],w:s=>acc()>30,q:()=>'You have your first phone. One video follows another. The algorithm seems to know what you want better than you do.',
  o:[{t:'Scroll until midnight',y:{x:'You learned many useless, interesting things. You also started wearing glasses.',f:{joy:5,hp:-4,wis:-1}}},{t:'Set yourself one hour a day',p:s=>.5+s.wis/200,y:{x:'Somehow, you managed it.',f:{wis:4,hp:1}},n:{x:'One hour became two, then the whole evening.',f:{joy:2,hp:-2}}},{t:'Use it to learn what you want to learn',y:{x:'From videos you learned to fix a bicycle, play the guitar, and code a little.',f:{wis:7}}}]},
 {id:'work15',a:[13,16],w:s=>s.edu<2,q:()=>'The factory is hiring and doesn’t ask your age. The machines are loud, but the pay is in cash.',
@@ -608,7 +615,7 @@ const EV=[
 {id:'kidschool',a:[34,50],w:s=>s.kids>0&&acc()>40,q:()=>'Your child’s school announces: from next term, AI teachers will take the main lessons. Human teachers will only do counselling.',
  o:[{t:'Agree. AI teaches more carefully',y:{x:'Your child’s marks improved. Classmates’ names came up less and less.',f:{wealth:2,bond:-2}}},{t:'Oppose it with other parents',p:s=>.35+s.bond/250,y:{x:'The school kept half the lessons with human teachers.',f:{bond:6,deed:4}},n:{x:'The petition failed. At least you met a crowd of very loud parents.',f:{bond:4,deed:2}}},{t:'Go along with it, and spend an extra hour together each night',y:{x:'You made a great many useless crafts together.',f:{bond:7,joy:4,hp:-1}}}]},
 {id:'neighbor',a:[28,72],q:()=>'A family from elsewhere moves in next door. Different accent, different habits. Unkind talk starts going round the street.',
- o:[{t:'Knock on their door with a plate of food',y:{x:'They sent back a dessert you had never tasted. Later the children of both houses played together every day.',f:{bond:7,joy:3,deed:4}}},{t:'Say a word for them when others gossip',y:{x:'It was a little awkward. But there was less gossip.',f:{deed:3,bond:-1}}},{t:'Not my business',y:{x:'A year later they moved away. You never learned their names.',f:{}}}]},
+ o:[{t:'Knock on their door with a plate of food',y:{x:'They sent back a dessert you had never tasted. Later the children of both houses played together every day.',f:{bond:7,joy:3,deed:4,wealth:-2}}},{t:'Say a word for them when others gossip',y:{x:'It was a little awkward. But there was less gossip.',f:{deed:5,bond:2}}},{t:'Not my business',y:{x:'A year later they moved away. You never learned their names.',f:{wealth:2}}}]},
 {id:'blackout',a:[10,65],w:s=>s.cur.elec<85,q:s=>`The power is out again. In ${s.cur.the}, only ${s.cur.elec}% of people have electricity. The food in the fridge won’t last the night.`,
  o:[{t:'Cook the food and invite the neighbours',y:{x:'The whole street ate by candlelight. Someone brought out a guitar.',f:{bond:8,joy:5,wealth:-1,deed:2}}},{t:'Save up for a solar panel',p:s=>.3+s.wealth/120,y:{x:'Yours became the only house nearby with light at night. The children all came to do their homework.',f:{wis:4,bond:4,wealth:-3,deed:3}},n:{x:'Not enough money yet. Save for another year.',f:{joy:-2}}},{t:'Go to bed early',y:{x:'On nights without light, there are a great many stars.',f:{hp:1}}}]},
 {id:'drought',a:[12,70],rare:.4,w:s=>['SSF','MEA','SAS'].includes(s.cur.reg)&&!s.urban,q:()=>'The rains have not come. The well is shallower every day, and the animals have begun to fall.',
@@ -620,11 +627,11 @@ const EV=[
 {id:'lotto',a:[20,70],rare:.3,q:()=>'The shopkeeper says nobody won the jackpot this round. It has rolled over, and it is very large.',
  o:[{t:'Buy a ticket',p:s=>.03,y:{x:'You checked the numbers three times. Your hands wouldn’t stop shaking. It was real.',f:{wealth:40,joy:12},do:s=>s.flags.jack=1},n:{x:'Not a single number.',f:{wealth:-1}}},{t:'Save the ticket money instead',y:{x:'A little makes a lot. Slowly.',f:{wealth:1,wis:1}}}]},
 {id:'grandkid',a:[58,85],w:s=>s.kids>0,q:()=>'Your grandchild comes to stay for a week. He only wants to play with his AI, and won’t put it down even to eat.',
- o:[{t:'Take him fishing. No devices',p:s=>.6,y:{x:'He caught a small fish and was so excited he forgot about going home.',f:{bond:9,joy:7}},n:{x:'He cried the whole way. On the way back he asked whether you’d go again.',f:{bond:4}}},{t:'Sit down and ask him to teach you',y:{x:'You couldn’t learn it at all. He couldn’t stop laughing.',f:{bond:7,joy:4,wis:1}}},{t:'Let him be',y:{x:'It was a quiet week.',f:{}}}]},
+ o:[{t:'Take him fishing. No devices',p:s=>.6,y:{x:'He caught a small fish and was so excited he forgot about going home.',f:{bond:9,joy:7}},n:{x:'He cried the whole way. On the way back he asked whether you’d go again.',f:{bond:4}}},{t:'Sit down and ask him to teach you',y:{x:'You couldn’t learn it at all. He couldn’t stop laughing.',f:{bond:7,joy:4,wis:1}}},{t:'Let him be',y:{x:'It was a quiet week.',f:{hp:4}}}]},
 {id:'longevity',a:[62,84],w:s=>acc()>60,q:s=>`${year()}. A therapy that slows ageing has been approved. It is expensive, and places are limited.`,
  o:[{t:'Spend your savings on it',w:s=>s.wealth>=40,p:s=>.7,y:{x:'Your knees stopped hurting. The doctor said you had perhaps ten more years.',f:{hp:22,wealth:-15}},n:{x:'The therapy did little for you.',f:{wealth:-15,joy:-4}}},{t:'Give your place to a young patient',y:{x:'That child later sent you a graduation photograph.',f:{deed:9,joy:5}}},{t:'Let nature take its course',y:{x:'You feel that things are precious because they end.',f:{joy:3,wis:2}}}]},
 {id:'memoir',a:[66,88],q:()=>'Someone suggests you write your life down. AI could tidy it up, even make it more moving than you would.',
- o:[{t:'Let AI polish it',w:s=>acc()>35,y:{x:'The book reads well. Your family says the person in it is braver than you.',f:{bond:4,joy:2}}},{t:'Write it yourself, typos and all',y:{x:'You wrote slowly. Some things, once written, turned out not to make you angry any more.',f:{joy:7,wis:3,bond:3}}},{t:'Don’t write. Tell it to whoever wants to hear',y:{x:'The version changed a little each time. The listeners never minded.',f:{bond:7,joy:3}}}]},
+ o:[{t:'Let AI polish it',w:s=>acc()>35,y:{x:'The book reads well. Your family says the person in it is braver than you.',f:{bond:4,joy:2,wealth:5}}},{t:'Write it yourself, typos and all',y:{x:'You wrote slowly. Some things, once written, turned out not to make you angry any more.',f:{joy:7,wis:3,bond:3}}},{t:'Don’t write. Tell it to whoever wants to hear',y:{x:'The version changed a little each time. The listeners never minded.',f:{bond:7,joy:3}}}]},
 /* ---- choices that come back years later ---- */
 {id:'futureme',a:[10,14],q:()=>`The teacher asks everyone to write a letter to themselves at 45. The school will keep it.`,
  o:[{t:`Write what you want to do when you grow up`,y:{x:`You fill two pages and add a drawing.`,f:{joy:3,wis:1},do:s=>s.flags.letter='dream'}},
@@ -672,11 +679,11 @@ const EV=[
   {t:`Talk them out of it`,y:{x:`They call you a killjoy. But it never happens.`,f:{bond:-2,deed:2,wis:2}}}]},
 {id:'prank2',pri:1,a:[30,44],w:s=>s.flags.prank,q:()=>`You are about to be promoted when a screening AI digs up an old fake news story and traces it to you. Back then, a parent had quit their job to stay home because of it.`,
  o:[{t:`Admit it and apologise to that parent`,p:s=>.5+s.bond/300,y:{x:`There is a long silence, then: “Thank you for coming.” You are promoted anyway.`,f:{deed:6,joy:4,wealth:5}},n:{x:`You lose the promotion. But at last you can sleep.`,f:{deed:6,wealth:-4,joy:2}}},
-  {t:`Say the account was hacked`,p:s=>.4,y:{x:`Nobody asks again. But you often think of it.`,f:{wealth:5,joy:-6}},n:{x:`The records do not match. You lose your job.`,f:{wealth:-12,bond:-6}}}]},
+  {t:`Say the account was hacked`,p:s=>.4,y:{x:`Nobody asks again. But you often think of it.`,f:{wealth:10,joy:-6}},n:{x:`The records do not match. You lose your job.`,f:{wealth:-12,bond:-6}}}]},
 {id:'mentor',a:[26,40],w:s=>s.job,q:()=>`The new trainee knows nothing and keeps making mistakes. Your manager leaves it to you: keep them or let them go?`,
  o:[{t:`Keep them, and teach them an extra hour a day`,y:{x:`Six months later, the trainee spots a mistake before you do.`,f:{deed:4,hp:-2,bond:4},do:s=>s.flags.mentor=1}},
   {t:`Let an AI assistant do the teaching`,w:()=>acc()>35,y:{x:`They learn fast, but never ask why.`,f:{wealth:2,wis:1}}},
-  {t:`Ask them to look for other work`,y:{x:`They say thank you, and pack without looking up.`,f:{wealth:2,joy:-3}}}]},
+  {t:`Ask them to look for other work`,y:{x:`They say thank you, and pack without looking up.`,f:{wealth:5,joy:-3}}}]},
 {id:'mentor2',pri:1,a:[60,78],w:s=>s.flags.mentor,q:()=>`You are in hospital for tests. The director walks in and smiles. It is the trainee who kept making mistakes, who later went into medicine.`,
  o:[{t:`Put yourself in their hands`,p:s=>.8,y:{x:`They catch a tiny shadow very early.`,f:{hp:16,joy:5}},n:{x:`The treatment is hard, but they come and sit with you every day.`,f:{hp:5,bond:7}}},
   {t:`Ask them to take in patients who cannot pay`,y:{x:`From that month, the hospital has ten free beds.`,f:{deed:9,joy:5}}}]},
@@ -693,7 +700,7 @@ const EV=[
   {t:`Delete the night shift and sleep`,y:{x:`Your marks are average, but you remember the cicadas that summer.`,f:{hp:4,joy:4,wis:2}}}]},
 {id:'eaTyphoon',a:[20,65],rare:.6,w:s=>s.cur.reg==='EAS',q:s=>`The typhoon of ${year()} is stronger than any before. The forecasting AI says landfall is at ten tonight. The old man downstairs refuses to leave.`,
  o:[{t:`Stay with him`,p:s=>.65+s.hp/500,y:{x:`You play board games by candlelight all night. He wins.`,f:{bond:6,deed:6}},n:{x:`A window breaks and cuts your hand, but you are both safe.`,f:{hp:-7,deed:6}}},
-  {t:`Carry him to the shelter`,y:{x:`He grumbles all the way, and only whispers thank you at the door.`,f:{hp:-2,deed:5,bond:3}}},
+  {t:`Carry him to the shelter`,y:{x:`He grumbles all the way, and only whispers thank you at the door.`,f:{hp:-2,deed:7,bond:5}}},
   {t:`Take your own family first`,y:{x:`You hurry back the next day. He is sitting outside and tells you to come earlier next time, for tea.`,f:{bond:2,joy:1}}}]},
 {id:'eaSchool',a:[38,60],w:s=>s.cur.reg==='EAS'&&s.cur.tfr<2,q:s=>`Your old school has six pupils left. In ${s.cur.name}, women have ${s.cur.tfr} children on average. The school will close next year.`,
  o:[{t:`Turn it into a place where old people and children learn together`,p:s=>.4+s.bond/250,y:{x:`On opening day, the oldest new pupil is eighty-nine.`,f:{deed:8,bond:8}},n:{x:`The funding falls through. You take the old school bell home.`,f:{deed:3,joy:-2}}},
@@ -704,9 +711,9 @@ const EV=[
   {t:`Let AI plan every hour`,w:()=>acc()>30,y:{x:`Everything goes smoothly, so smoothly that you cannot recall the details.`,f:{joy:4,wealth:-2}}},
   {t:`Work and save instead`,y:{x:`You save some money, and a little regret.`,f:{wealth:5,joy:-1}}}]},
 {id:'ecHeat',a:[28,72],rare:.6,w:s=>s.cur.reg==='ECS',q:()=>`It is a bitter winter and heating costs have tripled. The person living alone upstairs has not turned on a light for two days.`,
- o:[{t:`Knock and invite them down to share the warmth`,y:{x:`The whole building ends up taking turns to make soup until spring.`,f:{deed:6,bond:7}}},
+ o:[{t:`Knock and invite them down to share the warmth`,y:{x:`The whole building ends up taking turns to make soup until spring.`,f:{deed:6,bond:7,wealth:-3}}},
   {t:`Apply for a heat-pump grant for the building`,p:s=>.35+s.wis/220,y:{x:`Forty pages of forms. The next winter, the bills are halved.`,f:{wealth:5,deed:5}},n:{x:`One page is missing and it all comes back.`,f:{joy:-3,wis:2}}},
-  {t:`Put on another sweater`,y:{x:`When spring comes, you leave flowers at the door upstairs.`,f:{joy:-2}}}]},
+  {t:`Put on another sweater`,y:{x:`When spring comes, you leave flowers at the door upstairs.`,f:{wealth:4,joy:-2}}}]},
 {id:'ecRepair',a:[30,68],w:s=>s.cur.reg==='ECS',q:()=>`Your neighbourhood holds a repair day. A little girl brings a robot dog that no longer moves.`,
  o:[{t:`Sit down and take it apart, screw by screw`,p:s=>.4+s.wis/200,y:{x:`It wags its tail. The whole room claps.`,f:{joy:7,deed:3,wis:3}},n:{x:`It cannot be fixed. The girl says that’s fine, it can sleep a bit longer.`,f:{bond:3,wis:2}}},
   {t:`Teach her to do it herself`,y:{x:`A month later, she is fixing things for other people.`,f:{deed:4,bond:4}}}]},
@@ -717,7 +724,7 @@ const EV=[
   {t:`Skip the doctor and wrap it yourself`,y:{x:`From then on, your wrist tells you when it is going to rain.`,f:{hp:-9}}}]},
 {id:'naFire',a:[22,70],rare:.6,w:s=>s.cur.reg==='NAC',q:()=>`The sky is orange. The wildfire is a few miles away, and your phone tells you to leave within ten minutes.`,
  o:[{t:`Knock on the neighbours’ doors and go together`,y:{x:`Your car holds six people, two cats and a tortoise.`,f:{deed:6,bond:6,wealth:-3}}},
-  {t:`Grab the photo albums and papers`,y:{x:`The house is gone, but you still have the pictures.`,f:{wealth:-6,bond:3}}},
+  {t:`Grab the photo albums and papers`,y:{x:`The house is gone, but you still have the pictures.`,f:{wealth:-1,bond:3,joy:4}}},
   {t:`Stay and hose down the house`,p:s=>.4,y:{x:`The wind turns at the last minute.`,f:{joy:3}},n:{x:`Firefighters pull you out. You cough for months.`,f:{hp:-13,wealth:-6}}}]},
 {id:'naRoad',a:[20,55],w:s=>s.cur.reg==='NAC',q:()=>`Self-driving trucks have taken over the highway, and the roadside diners are closing one by one. The last one is looking for a new owner.`,
  o:[{t:`Take it over`,p:s=>.4+s.bond/300,y:{x:`There are no truckers now, but people drive for hours because a person pours the coffee.`,f:{joy:8,wealth:5,bond:5}},n:{x:`It lasts a year. On the last day, everyone gets free pie.`,f:{wealth:-8,bond:5}}},
@@ -732,7 +739,7 @@ const EV=[
   {t:`Sell cold drinks at the parade`,y:{x:`You earn good money and lose your voice.`,f:{wealth:4,joy:2}}}]},
 {id:'laCoop',a:[28,58],w:s=>s.cur.reg==='LCN'&&!s.urban,q:()=>`The buyers are paying very little for coffee beans. Your neighbours want to form a cooperative and sell abroad directly.`,
  o:[{t:`Be the first to sign`,p:s=>.4+s.bond/250,y:{x:`Three years later, your village’s name is printed on the bags.`,f:{wealth:10,bond:8,deed:4}},n:{x:`The first shipment is stuck at customs. You all eat beans for a year.`,f:{wealth:-6,bond:5}}},
-  {t:`Keep selling to the buyers`,y:{x:`It is not much, but it comes every month.`,f:{wealth:1}}}]},
+  {t:`Keep selling to the buyers`,y:{x:`It is not much, but it comes every month.`,f:{wealth:4}}}]},
 /* ---- Middle East and North Africa ---- */
 {id:'meTable',a:[10,70],w:s=>s.cur.reg==='MEA',q:()=>`At dusk the whole street sets out one long table where anyone may sit and eat. Next to you is a newcomer who does not speak your language.`,
  o:[{t:`Push the best dish towards them`,y:{x:`Food needs no translation.`,f:{bond:6,joy:5,deed:3}}},
@@ -849,7 +856,7 @@ function hud(){if(!$('#age'))return;if($('#age').textContent!=S.age){$('#age').c
  SK.tt=clamp(S.age/88,0,.97);SK.aiT=a;AU.ai=a/100;AU.stage=S.age<13?'child':S.age<36?'young':S.age<60?'mid':'old'}
 function schedule(){clearTimeout(timer);if(!S||S.dead||paused||pending)return;timer=setTimeout(()=>document.hidden?schedule():tick(),(quiet?620:1250)/speed)}
 let quiet=false;
-function fresh(pool){const m=meta.seen||{},w=pool.map(e=>1/Math.pow(1+(m[e.id]||0),3));let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
+function fresh(pool){const m=meta.seen||{},rc=meta.recent||[],w=pool.map(e=>(rc.includes(e.id)?.12:1)/Math.pow(1+(m[e.id]||0),3));let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
 function tick(){quiet=true;
  // survive this year? real life-table odds, shifted by health, AI medicine and upheaval
  const t=year()-2026,a=aiNow();const ag=Math.min(S.age,120);let q=(S.q50?lerp(S.q[ag],S.q50[ag],Math.min(1,t/24)):S.q[ag])*Math.exp((58-S.hp)/45);
@@ -863,7 +870,7 @@ function tick(){quiet=true;
  S.joy+=(50+Math.min(S.kids,3)*2+(S.partner?4:0)+(S.bond-50)*.25+(S.hp-50)*.12-S.joy)*.05;S.bond=clamp(S.bond+(S.partner?.05:S.age>30?-.35:0)-(S.bond>70?.45:0));
  if(S.focus&&S.age>=6){const k=S.focus;S[k]=clamp(S[k]+(S.talent[1]===k?.6:.4));if(k==='wealth')S.joy-=.15;if(k==='joy')S.wealth-=.1;if(k==='wis')S.bond-=.08}
  for(const k in STAT)S[k]=clamp(S[k]);S.joySum+=S.joy;for(const k in STAT)S.peak[k]=Math.max(S.peak[k]||0,S[k]);
- const news=NEWS[S.sc.id].find(n=>n[0]===year());if(news)log('World · '+news[1],'news');
+ if(S.age===60)S.w60=S.wealth;const news=NEWS[S.sc.id].find(n=>n[0]===year());if(news)log('World · '+news[1],'news');
  if(S.age===5)log(`You are five. In ${S.c.the}, about ${Math.round(S.c.u5)} of every 1,000 children do not live to see this day.`,'data');
  if(S.age===Math.round(S.le))log(`You have reached the life expectancy in ${S.c.the}${S.sex==='M'?' for men':' for women'}: ${S.le} years. Every year from here on is extra.`,'data');
  if(S.age===6&&!S.done.school){}
@@ -872,31 +879,60 @@ function tick(){quiet=true;
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
  let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>e.pri&&ok(e)):null);
- if(!ev&&R()<.34){const pool=EV.filter(e=>!e.must&&ok(e)&&(!e.rare||R()<e.rare));if(pool.length)ev=fresh(pool)}
+ const quietY=S.age-(S.lastAsk||0);if(!ev&&R()<(quietY>=6?1:quietY>=4?.6:.3)){let pool=EV.filter(e=>!e.must&&ok(e)&&(!e.rare||R()<e.rare));if(!pool.length&&quietY>=6)pool=EV.filter(e=>!e.must&&ok(e));if(pool.length)ev=fresh(pool)}
  if(ev)return ask(ev);
  if(R()<.55){const useAI=S.age>12&&ac>40&&R()<.25,[tx,f]=pick(useAI?AIFLAVOR:FLAVOR[st]);for(const k in f)S[k]=clamp(S[k]+f[k]);log(tx);hud()}
  schedule();
 }
 const ARTMAP={futureme:['school','letter'],futureme2:['home','letter','mid'],blame:['school','gear','child'],blame2:['street','heart','mid'],tree:['park','sprout'],tree2:['park','sprout','child'],fastloan:['home','phone'],fastloan2:['home','coin','mid'],recipe:['home','heart','old'],recipe2:['home','cake','child'],prank:['school','phone','teen'],prank2:['work','letter','robot'],mentor:['work','gear','young'],mentor2:['clinic','cross','mid'],smallsave:['home','coin'],smallsave2:['home','coin'],eaCram:['school','clock'],eaTyphoon:['street','rain','old'],eaSchool:['school','sprout','child'],ecRail:['airport','case'],ecHeat:['home','bulb','old'],ecRepair:['festival','gear','child'],naBill:['clinic','letter'],naFire:['street','car','mid'],naRoad:['street','car'],laScout:['park','trophy','mid'],laCarnival:['festival','guitar','young'],laCoop:['farm','sprout','mid'],meTable:['festival','cake','mid'],meWater:['beach','panel','mid'],mePoem:['village','book','old'],saRain:['village','rain','child'],saCricket:['street','trophy','teen'],saMatch:['home','heart','young'],ssMoney:['market','phone'],ssStory:['village','lantern','old'],ssClinic:['clinic','panel','mid'],nightbot:['work','lantern','robot'],chessbot:['park','chip','old'],lostchild:['airport','heart','child'],sabbat:['work','sprout'],
- school:['school','book'],tutor:['school','chip','robot'],bully:['park','heart','child'],wallet:['street','coin'],middle:['school','cap'],homework:['home','book','robot'],love:['park','heart','teen'],college:['hall','cap'],city:['airport','case'],job:['work','key'],migrate:['airport','globe'],marry:['festival','ring','young'],baby:['home','baby','young'],loan:['home','coin','mid'],automation:['work','gear','robot'],deepfake:['home','phone'],invest:['work','chart'],companion:['home','heart','robot'],vaccine:['clinic','cross','mid'],teledoc:['home','phone','robot'],braindrain:['airport','case'],caregiver:['home','heart','old'],donate:['clinic','heart'],fever:['clinic','cross','mid'],surgery:['clinic','pill'],chronic:['clinic','pill','old'],checkup:['clinic','cross'],parents:['home','heart','old'],stranger:['street','cross'],vote:['hall','ballot'],teach:['school','book','child'],habit:['park','bike'],kidask:['home','coin','young'],oldfriend:['clinic','heart','old'],retire:['beach','fish'],legacy:['water','letter'],last:['water','lantern','young'],flood:['street','rain'],dog:['park','dog'],sibling:['village','gift','child'],show:['stage','mic'],phone:['home','phone'],work15:['work','gear'],runaway:['street','case'],leak:['school','letter'],aiart:['home','brush'],match:['city','heart','robot'],gig:['street','rain'],house:['city','house'],startup:['server','rocket'],whistle:['work','letter'],data:['server','phone','robot'],cold:['home','heart','mid'],burnout:['beach','clock'],kidschool:['school','book','robot'],neighbor:['market','heart','mid'],blackout:['village','bulb'],drought:['farm','sprout'],crash:['street','car'],implant:['clinic','chip','robot'],lotto:['market','coin'],grandkid:['park','balloon','child'],longevity:['clinic','pill','robot'],memoir:['home','book'],
+ school:['school','book'],tutor:['school','chip','robot'],bully:['park','heart','child'],wallet:['street','coin'],middle:['school','cap'],homework:['home','book','robot'],love:['park','heart','teen'],college:['hall','cap'],city:['airport','case'],job:['work','key'],migrate:['airport','globe'],meet2:['market','cake','mid'],baby2:['home','heart','child'],marry:['festival','ring','young'],baby:['home','baby','young'],loan:['home','coin','mid'],automation:['work','gear','robot'],deepfake:['home','phone'],invest:['work','chart'],companion:['home','heart','robot'],vaccine:['clinic','cross','mid'],teledoc:['home','phone','robot'],braindrain:['airport','case'],caregiver:['home','heart','old'],donate:['clinic','heart'],fever:['clinic','cross','mid'],surgery:['clinic','pill'],chronic:['clinic','pill','old'],checkup:['clinic','cross'],parents:['home','heart','old'],stranger:['street','cross'],vote:['hall','ballot'],teach:['school','book','child'],habit:['park','bike'],kidask:['home','coin','young'],oldfriend:['clinic','heart','old'],retire:['beach','fish'],legacy:['water','letter'],last:['water','lantern','young'],flood:['street','rain'],dog:['park','dog'],sibling:['village','gift','child'],show:['stage','mic'],phone:['home','phone'],work15:['work','gear'],runaway:['street','case'],leak:['school','letter'],aiart:['home','brush'],match:['city','heart','robot'],gig:['street','rain'],house:['city','house'],startup:['server','rocket'],whistle:['work','letter'],data:['server','phone','robot'],cold:['home','heart','mid'],burnout:['beach','clock'],kidschool:['school','book','robot'],neighbor:['market','heart','mid'],blackout:['village','bulb'],drought:['farm','sprout'],crash:['street','car'],implant:['clinic','chip','robot'],lotto:['market','coin'],grandkid:['park','balloon','child'],longevity:['clinic','pill','robot'],memoir:['home','book'],
  rule0:['hall','ballot','robot'],rule1:['system','letter','robot'],rule2:['street','lantern','mid'],rule3:['system','ballot','robot'],ruleJob:['system','sprout','robot'],ruleLove:['home','heart','mid'],ruleKid:['system','cap','child'],ruleTriage:['clinic','cross','old'],ruleMood:['system','pill','robot'],ruleAsk:['system','star','robot'],ruleEnd:['system','lantern','robot']};
 const SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
 const skinOf=()=>{if(S.skin==null)S.skin=pick(SKINS[S.c.reg]||[1]);return S.skin};
 const lookOf=()=>S.look||(S.look=ART.look(S.c.reg,Math.floor(R()*60)));
 function artFor(ev,mood){const a=ARTMAP[ev.id]||['home'],sys=ev.id.startsWith('rule');if(!mood)AU.place(a[0],a[1]);return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],otherLong:a[2]===stageOf(S.age)?S.sex!=='F':true,long:S.sex==='F',mood,skin:skinOf(),...lookOf(),tint:sys?'#ff9ac4':undefined})}
 function ask(ev){S.done[ev.id]=1;(meta.seen=meta.seen||{})[ev.id]=(meta.seen[ev.id]||0)+1;ev.res=0;pending=ev;clearTimeout(timer);AU.click();
- const opts=(typeof ev.o==='function'?ev.o(S):ev.o).filter(o=>!o.w||o.w(S));pending.opts=opts;if((ARTMAP[ev.id]||[])[1]==='rain')SK.rainUntil=performance.now()+7000;
+ const opts=(typeof ev.o==='function'?ev.o(S):ev.o).filter(o=>!o.w||o.w(S));for(let i=opts.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}S.lastAsk=S.age;pending.opts=opts;if((ARTMAP[ev.id]||[])[1]==='rain')SK.rainUntil=performance.now()+7000;
  $('#cardSlot').innerHTML=`<div class="panel card stack" role="dialog" aria-label="A choice"><div class="art">${artFor(ev)}</div><p class="small dim">Age ${S.age} · ${year()}</p><p class="q">${ev.q(S)}</p><div class="choices">${opts.map((o,i)=>`<button type="button" data-i="${i}"><span><kbd>${i+1}</kbd>${o.t}</span>${o.p&&meta.own.eye?`<span class="odds">${Math.round(P(o.p(S))*100)}% chance</span>`:o.p?'<span class="odds">Down to luck</span>':''}</button>`).join('')}</div></div>`;
  $('#logPanel').style.display='none';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight='70px'}$('#cardSlot').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));$('#cardSlot button').focus()}
-function choose(i){const ev=pending,o=ev&&ev.opts&&ev.opts[i];if(!o||ev.res)return;const win=!o.p||R()<P(o.p(S)),r=win?o.y:o.n;if(o.st)S.st[o.st]++;if(r.do){r.do(S);(S.turns=S.turns||[]).push([S.age,o.t,!o.p||win])}
+function choose(i){const ev=pending,o=ev&&ev.opts&&ev.opts[i];if(!o||ev.res)return;const win=!o.p||R()<P(o.p(S)),r=win?o.y:o.n;if(o.st)S.st[o.st]++;if(o.p)win?S.win=(S.win||0)+1:S.lose=(S.lose||0)+1;if(r.do){r.do(S);(S.turns=S.turns||[]).push([S.age,o.t,!o.p||win])}
  const text=typeof r.x==='function'?r.x(S):r.x,chips=fx(r.f||{})+(r.do?'<span class="k">Turning point</span>':'');ev.res=1;if(o.p)win?AU.good():AU.bad();else if(!(r.f&&r.f.deed))AU.click();hud();
  if(o.p)SK.burst(win?'good':'bad');else if(r.f&&r.f.deed)SK.burst('good');
  $('#cardSlot').innerHTML=`<div class="panel card stack${o.p&&!win?' shake':''}"><div class="art ${o.p?(win?'good':'bad'):''}">${artFor(ev,o.p?(win?'good':'bad'):(r.f&&r.f.deed>0?'good':''))}</div><p class="small dim">You chose: ${o.t}</p><p class="q">${text}</p><div class="fx">${chips}</div><div class="row"><button type="button" class="primary" id="go">Continue</button></div></div>`;
  const done=()=>{log(text,o.p?(win?'good':'bad'):'');pending=null;$('#cardSlot').innerHTML='';$('#logPanel').style.display='';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight=''}schedule()};{let hit=false;const once=()=>{if(!hit){hit=true;done()}};$('#go').onclick=ev=>{ev.stopPropagation();once()};const t0=performance.now();$('#cardSlot .card').onclick=()=>{if(performance.now()-t0>450)once()}}$('#go').focus()}
+const JOBF='founder',JOBC='craftsperson',JOBH='care worker';
+/* ---- titles, rarest first: id, name, how to earn it, test ---- */
+const TITLES=[
+ ['brief','Brief Visit','Left before the age of 5',(a,avgJoy)=>a<5],
+ ['cut','Cut Short','Left between 5 and 17',(a,avgJoy)=>a<18],
+ ['cent','A Century','Lived to 100',(a,avgJoy)=>a>=100],
+ ['rags','Self-Made','Born poor, ended up rich',(a,avgJoy)=>S.startWealth<30&&S.wealth>=70&&a>=40],
+ ['late','Late Bloomer','Grew much richer after 60',(a,avgJoy)=>a>=66&&S.w60!=null&&S.wealth>=S.w60+15],
+ ['fall','Easy Come, Easy Go','Once rich, left with little',(a,avgJoy)=>(S.peak.wealth||0)>=80&&S.wealth<=45],
+ ['never','Never Gave Up','Lost at least 7 gambles',(a,avgJoy)=>(S.lose||0)>=7],
+ ['lucky','Born Lucky','7 or more gambles, 80% won',(a,avgJoy)=>(S.win||0)+(S.lose||0)>=7&&S.win/(S.win+(S.lose||0))>=.8],
+ ['hermit','Mountain Hermit','Moved beyond the signal',(a,avgJoy)=>S.flags.offgrid],
+ ['found','Trail Blazer','Started a company',(a,avgJoy)=>S.job===JOBF],
+ ['mach','Danced With Machines','Became an AI engineer',(a,avgJoy)=>S.flags.eng],
+ ['hands','Master Hands','A life in crafts',(a,avgJoy)=>S.job===JOBC],
+ ['heal','Healing Hands','A life in care work',(a,avgJoy)=>S.job===JOBH],
+ ['house','Full House','Raised 3 or more children',(a,avgJoy)=>S.kids>=3],
+ ['abroad','Home Abroad','Settled in another country',(a,avgJoy)=>S.flags.mig],
+ ['rich','Great Fortune','Ended with great wealth',(a,avgJoy)=>S.wealth>=85],
+ ['ever','Evergreen','Lived to 95',(a,avgJoy)=>a>=95],
+ ['joy','Easy Laughter','Happy all life long',(a,avgJoy)=>avgJoy>=80],
+ ['wise','Well Read','Ended very wise',(a,avgJoy)=>S.wis>=88],
+ ['kind','Kind Heart','Did 14 or more good deeds',(a,avgJoy)=>S.deeds>=14],
+ ['loved','Loved By All','Close to everyone around',(a,avgJoy)=>S.bond>=95],
+ ['poor','Honest Poverty','Lived a long life with little',(a,avgJoy)=>S.wealth<20],
+ ['alone','Walked Alone','Past 40 and still single',(a,avgJoy)=>a>=40&&!S.partner&&!S.kids],
+ ['plain','Ordinary and Whole','Lived an ordinary life',(a,avgJoy)=>true]];
+const backTitles=()=>{const had=meta.titles||(meta.titles={});meta.lives.forEach(l=>{const t=TITLES.find(t=>t[1]===l.title);if(t)had[t[0]]=1})};
 function causeOf(){const a=S.age,poor=S.cur.u5>30;if(a<5)return poor?'an infection that could have been treated':'a condition present from birth';if(a<40)return pick(poor?['malaria','a road accident','an infection that went untreated','a sudden illness that didn’t reach a hospital in time']:['a road accident','an accident','a sudden illness']);if(a<70)return pick(['heart disease','cancer','a stroke']);return pick(['heart disease','cancer','pneumonia','old age','old age'])}
 function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.lantern(1);
  const a=S.age,avgJoy=a?S.joySum/a:S.joy,cause=causeOf();
- let title=a<5?'Brief Visit':a<18?'Cut Short':(S.startWealth<30&&S.wealth>=70&&a>=40)?'Self-Made':S.deeds>=10?'Kind Heart':S.wealth>=85?'Great Fortune':S.wis>=88?'Well Read':S.flags.offgrid?'Mountain Hermit':S.flags.eng?'Danced With Machines':S.job==='founder'?'Trail Blazer':S.flags.mig?'Home Abroad':S.kids>=3?'Full House':a>=92?'Evergreen':S.bond>=95?'Loved By All':S.job==='craftsperson'?'Master Hands':S.job==='care worker'?'Healing Hands':avgJoy>=74?'Easy Laughter':S.wealth<20?'Honest Poverty':'Ordinary and Whole';
+ // of every title this life earned, prefer one not collected yet, then one not used lately
+ backTitles();const won=a<5?[TITLES[0]]:a<18?[TITLES[1]]:TITLES.slice(2).filter(t=>t[3](a,avgJoy)),had=meta.titles||(meta.titles={}),late=meta.lives.slice(0,4).map(l=>l.title),tt=won.find(t=>!had[t[0]]&&t[0]!=='plain')||won.find(t=>!late.includes(t[1]))||won[0],title=tt[1],newTitle=!had[tt[0]];had[tt[0]]=1;meta.recent=Object.keys(S.done);
  const got=[],A=id=>{if(!meta.ach[id]){meta.ach[id]=1;got.push(id)}};
  if(S.worldEnd)meta.endings[S.worldEnd]=1;const nEnd=Object.keys(meta.endings).length;if(nEnd>=3)A('ends3');if(nEnd>=6)A('ends6');
  if(!S.picked)meta.lit[S.c.a2]=(meta.lit[S.c.a2]||0)+1;meta.worlds[S.sc.id]=1;
@@ -906,7 +942,7 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
  const parts=[['Good deeds',S.karma],['Years',Math.floor(a/10)],['Peace of mind',avgJoy>=70?5:avgJoy>=50?2:0],['New achievements',got.length*5]];if(a<15)parts.push(['Amends for a short life',8]);
  {const sum=parts.reduce((s,p)=>s+p[1],0);if((S.autoN||0)*2>Object.keys(S.done).length)parts.push(['Auto-play (half merit)',-Math.floor(sum/2)])}const total=parts.reduce((s,p)=>s+p[1],0);meta.karma+=total;
  meta.count=(meta.count||meta.lives.length)+1;meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
- S.end={title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}const me=S;setTimeout(()=>{if(S===me)endScreen()},a<5?900:1500);
+ S.end={newTitle,title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}const me=S;setTimeout(()=>{if(S===me)endScreen()},a<5?900:1500);
 }
 
 /* ================= screens ================= */
@@ -1012,7 +1048,7 @@ function endScreen(){AU.farewell();const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S
  <div class="fact"><span class="small dim">The world path of this life</span><b style="color:${S.sc.color}">${S.sc.name}</b>${S.worldEnd?'':`<img class="endimg wide" src="img/world-${S.sc.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`}<span class="small dim">${S.sc.desc} ${cap(S.cur.the)} saw its AI resources go from ${Math.round(S.cur===c?a0:S.cur.ai)} to ${Math.round(a1)}.</span>${S.sc.id==='rule'?(S.worldEnd?`<b style="margin-top:6px">How the world ended: ${ENDINGS[S.worldEnd][0]}</b><img class="endimg" src="img/end-${S.worldEnd}.jpg" alt="" loading="lazy"><span class="small dim">${ENDINGS[S.worldEnd][1]} (${Object.keys(meta.endings).length} / 6 endings seen)</span>`:'<span class="small dim" style="display:block;margin-top:6px">You did not live to 2082, and never saw what this world finally decided.</span>'):''}</div>
  ${(S.turns||[]).length?`<div class="fact"><span class="small dim">The choices that changed this life</span><div class="stack" style="gap:2px;margin-top:4px">${S.turns.slice(0,8).map(t=>`<span class="small"><span class="num dim">Age ${t[0]}</span>&ensp;${t[1]}${t[2]?'':'<span class="dim"> (it didn’t work out)</span>'}</span>`).join('')}</div></div>`:''}
  <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>${p[1]>0?'+':''}${p[1]}</span>`).join('')}<span><b>Merit from this life</b></span><span class="gold"><b>+${e.total}</b></span></div>
- ${e.got.length?`<div class="row">${e.got.map(id=>`<span class="chip gold">Achievement: ${ACH[id][0]}</span>`).join('')}</div>`:''}
+ ${e.newTitle||e.got.length?`<div class="row">${e.newTitle?`<span class="chip gold">New title: ${e.title} (${Object.keys(meta.titles).length} / ${TITLES.length})</span>`:''}${e.got.map(id=>`<span class="chip gold">Achievement: ${ACH[id][0]}</span>`).join('')}</div>`:''}
  <p class="small dim">${Object.keys(meta.lit).length} / ${C.length} birthplaces lit · ${Object.keys(meta.worlds).length} / ${SC.length} world paths seen · total merit ${meta.karma}</p>
  <div class="row stick"><button class="primary" id="again" type="button">Next life</button><button id="toShop" type="button">Merit Shop</button><button id="toAtlas" type="button">See this world path</button><button id="mkCard" type="button">Make a picture</button><button id="copy" type="button">Copy this life</button><button class="ghost" id="home" type="button">Back to the landing</button></div></div>`;
  const sc=S.sc,cc=S.cur;$('#again').onclick=()=>birthScreen();$('#mkCard').onclick=()=>shareCard(ep);$('#copy').onclick=()=>{const txt='Born in '+Y0+': '+e.title+' | '+c.name+', lived '+a+' years ('+Y0+'–'+(Y0+a)+')\n'+ep+'\nWorld path: '+sc.name+(S&&S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='Copied'},()=>{$('#copy').textContent='Couldn’t copy. Please select the text by hand'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
@@ -1034,10 +1070,11 @@ function shopScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="
  $('#back').onclick=titleScreen;$('#start2').onclick=()=>{AU.init();birthScreen()};
  ui.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PERKS.find(x=>x.id===b.dataset.p);if(meta.karma<p.cost)return;meta.karma-=p.cost;p.perm?meta.own[p.id]=1:meta.stock[p.id]=(meta.stock[p.id]||0)+1;save();AU.init();AU.bell();shopScreen()});
 }
-function livesScreen(){S=null;const lit=Object.keys(meta.lit);
+function livesScreen(){S=null;backTitles();const lit=Object.keys(meta.lit);
  ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>Past Lives</h2>${back}</div>
  <p class="dim small">Gold dots are places you have been born: ${lit.length} / ${C.length}. The bigger the dot, the more children are born there each year.</p><canvas id="map"></canvas>
  <h3>Achievements ${Object.keys(meta.ach).length} / ${Object.keys(ACH).length}</h3><div class="row">${Object.keys(ACH).map(id=>`<span class="chip ${meta.ach[id]?'gold':'dim'}" title="${ACH[id][1]}">${meta.ach[id]?ACH[id][0]:'?'}<span class="small dim">${ACH[id][1]}</span></span>`).join('')}</div>
+ <h3>Titles ${Object.keys(meta.titles).length} / ${TITLES.length}</h3><div class="row">${TITLES.map(t=>`<span class="chip ${meta.titles[t[0]]?'gold':'dim'}">${meta.titles[t[0]]?t[1]:'?'}<span class="small dim">${t[2]}</span></span>`).join('')}</div>
  <h3>AI Takeover endings ${Object.keys(meta.endings).length} / 6</h3>${endGallery()}
  <h3>Lives lived</h3><div class="list">${meta.lives.length?meta.lives.map((l,i)=>`<div class="item"><span>Life ${meta.lives.length-i} · ${BY[l.c]?BY[l.c].name:l.c} · ${l.sex==='M'?'M':'F'} · <b>${l.title}</b></span><span class="num dim">${l.age} yrs · +${l.k}</span></div>`).join(''):'<p class="dim">No lives yet. Go back to the landing and press “Be born” to begin the first.</p>'}</div></div>`;
  $('#back').onclick=titleScreen;drawMap($('#map'),{lit:meta.lit});
