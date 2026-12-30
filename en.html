@@ -152,7 +152,7 @@ svg text{font-family:var(--f-body);font-size:11px;fill:var(--dim)}
 .fx span{animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{transform:scale(.4);opacity:0}}
 .growart{margin-top:8px;max-width:420px}
 .age.tick{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
-@media (max-width:440px){h1{font-size:44px}.bars{gap:5px}.bar label{font-size:11px}.rank{grid-template-columns:24px minmax(0,1fr) 72px 34px}.age{font-size:52px}.menu{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+@media (max-width:440px){.bar label{font-size:10.5px;letter-spacing:-.02em;white-space:nowrap}h1{font-size:44px}.bars{gap:5px}.bar label{font-size:11px}.rank{grid-template-columns:24px minmax(0,1fr) 72px 34px}.age{font-size:52px}.menu{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #endflash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,6,16,.86);opacity:0;transition:opacity .9s;cursor:pointer}#endflash.on{opacity:1}#endflash figure{margin:0;width:min(92vw,860px);text-align:center}#endflash img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;box-shadow:0 20px 70px rgba(0,0,0,.6);transform:scale(1.04);transition:transform 6s ease-out}#endflash.on img{transform:scale(1)}#endflash figcaption{font-family:var(--f-display);font-size:clamp(26px,6vw,44px);color:#f3dfae;margin-top:14px;letter-spacing:.06em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
 .egal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.egal figure{margin:0;position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#141833}.egal img{width:100%;height:100%;object-fit:cover;display:block}.egal .lock img{filter:blur(9px) brightness(.35) saturate(.4);transform:scale(1.2)}.egal figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 5px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}.egal .lock figcaption{top:0;display:grid;place-items:center;background:none;font-size:20px;color:rgba(255,255,255,.55)}@media(max-width:440px){.egal{grid-template-columns:repeat(2,1fr)}}
@@ -163,7 +163,53 @@ svg text{font-family:var(--f-body);font-size:11px;fill:var(--dim)}
 #autoBar{right:12px;top:58px;background:rgba(11,17,30,.9);border:1px solid var(--gold);color:var(--gold)}#autoBar select{font:inherit;color:var(--text);background:#1b2540;border:1px solid var(--line);border-radius:999px;padding:5px 8px;min-height:34px}#autoBar button{min-height:34px;padding:2px 12px}
 .choices button.will{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,192,122,.45)}
 body.auto #ui>.panel:first-child{margin-top:98px}
-.stick{position:sticky;bottom:8px;z-index:3;padding:10px;margin:0 -10px;border-radius:14px;background:rgba(14,21,38,.92)}
+.stick{position:sticky;bottom:8px;z-index:3;padding:10px;margin:0 -10px;border-radius:14px;background:#0e1526}
+/* ---- motion pass: screen changes, staged reveals, bars, moments, looking back ---- */
+#map{clip-path:inset(0 0 2px round 10px)}.med.off .ray{display:none}
+#poster{background:#0b0d1c;overflow:hidden;transition:opacity .9s}#poster::before{content:"";position:absolute;inset:0;background:url(img/hero.jpg) center 60%/cover no-repeat}
+#poster i{position:absolute;bottom:22%;width:9px;height:12px;border-radius:45% 45% 38% 38%;background:linear-gradient(#ffe7b0,#ff9f4a);box-shadow:0 0 16px 5px rgba(255,166,84,.45);opacity:0}
+.fadeaway{position:fixed;z-index:4;pointer-events:none}
+.bar{position:relative}.bar i b{width:100%;transform:translateX(-100%);transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+.aimeter i b{width:100%;transform:scaleX(0);transform-origin:0 50%;transition:transform .8s}
+.delta{position:absolute;right:0;top:-13px;font-size:13px;font-weight:700;color:var(--jade);pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}.delta.neg{color:var(--rose)}
+.card{position:relative}.card.res{animation:none}.card.shake{animation:shk .45s}
+.card::after{content:"";position:absolute;inset:-1px;border-radius:14px;pointer-events:none;opacity:0;box-shadow:0 0 0 1px rgba(255,214,140,.9),0 0 34px rgba(255,196,110,.5)}
+.look{padding:0;overflow:hidden}.look>.small{padding:8px 10px 0;display:block}
+.lk-art{position:relative;aspect-ratio:320/130;margin:8px 10px 0;border-radius:10px;overflow:hidden;line-height:0;background:#0d1428}
+.lk-art>div{position:absolute;inset:0}.lk-art .dimmed{filter:saturate(.45) brightness(.8)}
+.lk-cap{position:absolute;left:0;right:0;bottom:0;inset-block-start:auto!important;padding:26px 12px 8px;line-height:1.35;font-family:var(--f-display);font-size:16px;background:linear-gradient(transparent,rgba(5,8,18,.86));color:#fff}
+.lk-river{display:block;width:100%;height:auto;touch-action:manipulation}.lk-river g[data-k]{cursor:pointer}.lk-river .gl{opacity:.25}.lk-river g.lit .gl{opacity:.8}.lk-river g .bd{opacity:.45}.lk-river g.lit .bd{opacity:1}.lk-river g.on .gl{opacity:1}
+.lk-list{display:flex;flex-direction:column;padding:0 4px 8px}.lk-list button{background:none;border:0;border-radius:8px;text-align:left;padding:5px 8px;font-size:13px;line-height:1.5}.lk-list button:hover{background:var(--glass2)}.lk-list button.on{background:rgba(232,192,122,.15);color:#ffe6b8}
+.mi{flex:none;width:40px;height:40px;display:block}
+.meds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.med{display:flex;gap:9px;align-items:center;min-width:0;padding:7px 9px;border-radius:12px;background:var(--glass2);font-size:13px;line-height:1.35}.med>span{min-width:0;overflow-wrap:anywhere}.med b{display:block;color:var(--gold);font-family:var(--f-display);font-size:15px}.med small{color:var(--dim);font-size:12px}
+.med.off{background:rgba(255,255,255,.025)}.med.off .mi{opacity:.42;filter:grayscale(1)}.med.off b{color:var(--dim)}
+.award{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;border:1px solid rgba(232,192,122,.45);background:linear-gradient(100deg,rgba(232,192,122,.2),rgba(232,192,122,.05));color:var(--gold);font-family:var(--f-display);font-size:16px;font-weight:700;position:relative;overflow:hidden}.award .mi{width:46px;height:46px}
+.moment{position:fixed;z-index:20;left:50%;top:max(118px,15vh);width:max-content;max-width:calc(100vw - 32px);margin-left:0;transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:12px;padding:10px 22px 10px 12px;border-radius:999px;background:rgba(20,18,30,.93);border:1px solid rgba(232,192,122,.65);box-shadow:0 8px 40px rgba(0,0,0,.5),0 0 44px rgba(255,190,100,.28)}
+.moment b{display:block;color:var(--gold);font-family:var(--f-display);font-size:20px;line-height:1.3}.moment span{font-size:14px;color:var(--text)}.moment .mi{width:52px;height:52px}
+@media (prefers-reduced-motion:no-preference){
+ #poster::before{animation:drift 46s ease-in-out infinite alternate}@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-1.6%,1.4%)}}
+ #poster i{animation:lanup var(--d,24s) linear var(--w,0s) infinite}@keyframes lanup{0%{opacity:0;transform:translate(0,0) scale(var(--s,1))}10%{opacity:.95}50%{transform:translate(var(--x,20px),-32vh) scale(calc(var(--s,1)*.8))}85%{opacity:.7}100%{opacity:0;transform:translate(0,-66vh) scale(calc(var(--s,1)*.55))}}
+ body:not(.landing) #poster::before,body:not(.landing) #poster i{animation-play-state:paused}
+ #ui>*{animation:enter .5s cubic-bezier(.2,.8,.3,1) backwards}#ui>:nth-child(2){animation-delay:.05s}#ui>:nth-child(n+3){animation-delay:.1s}@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+ #ui.keep>*{animation:none}#ui>#cardSlot{animation:none}
+ .spinname.spin{animation:spinb .16s linear infinite alternate}@keyframes spinb{from{opacity:.55;transform:translateY(-3px)}to{opacity:.8;transform:translateY(3px)}}
+ .spinname.here{animation:here .8s cubic-bezier(.2,1.5,.4,1)}@keyframes here{from{opacity:.2;transform:scale(.7)}}
+ .rv>*{animation:enter .55s cubic-bezier(.2,.8,.3,1) backwards}.rv>:nth-child(2){animation-delay:.12s}.rv>:nth-child(3){animation-delay:.24s}.rv>:nth-child(4){animation-delay:.36s}.rv>:nth-child(n+5){animation-delay:.48s}.rv>.stick{animation-delay:0s}
+ .birthsum .chip{animation:pop .45s cubic-bezier(.2,1.6,.4,1) backwards}.birthsum .chip:nth-child(1){animation-delay:.4s}.birthsum .chip:nth-child(2){animation-delay:.5s}.birthsum .chip:nth-child(3){animation-delay:.6s}.birthsum .chip:nth-child(4){animation-delay:.7s}
+ .rv .seal{animation-delay:.35s}#ui.now .rv>*,#ui.now .birthsum .chip,#ui.now .seal,#ui.now .award{animation:none}
+ .delta{animation:delta 1.5s ease-out both}@keyframes delta{0%{opacity:0;transform:translateY(12px) scale(.7)}18%{opacity:1;transform:none}65%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+ .res .art>svg{animation:fadein .5s ease-out}.res .q{animation:enter .45s .1s backwards}
+ .rare .art>svg{animation:open 1.8s cubic-bezier(.2,.7,.2,1)}@keyframes open{from{transform:scale(1.22);opacity:.1}}
+ .rare::after,.turn::after{animation:halo 2.6s ease-out}@keyframes halo{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+ .passing #ui>.panel{opacity:.12;transition:opacity 1s}
+ .lk-art>.in{animation:lkin .8s ease-out}@keyframes lkin{from{opacity:0;transform:scale(1.06)}}.lk-art>.out{opacity:0;transition:opacity .7s}
+ .award{animation:award .7s cubic-bezier(.2,1.5,.4,1) backwards}.award:nth-child(2){animation-delay:.15s}.award:nth-child(n+3){animation-delay:.3s}@keyframes award{from{opacity:0;transform:scale(.8)}}
+ .award::after{content:"";position:absolute;top:0;bottom:0;left:0;width:44%;background:linear-gradient(100deg,transparent,rgba(255,240,205,.34),transparent);transform:translateX(-130%);animation:sheen 1.4s .7s ease-out 2}@keyframes sheen{to{transform:translateX(340%)}}
+ .mi .ray{transform-origin:24px 24px;animation:a-spn 26s linear infinite}
+ .meds .mi .ray{animation:none}
+ .moment{animation:moment 3.4s cubic-bezier(.2,.9,.3,1) both}@keyframes moment{0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.86)}12%{opacity:1;transform:translateX(-50%)}80%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-24px)}}
+}
+@media (max-width:440px){.bars{grid-template-columns:.95fr .85fr .95fr 1.35fr .95fr}.bar label{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -305,7 +351,8 @@ const AU={ctx:null,stage:'title',ai:.3,step:0,next:0,motif:[],
  // the score steps back for a moment so that an effect can be heard
  dip(s){const g=this.mus.gain,t=this.now();if(t<4)return;g.cancelScheduledValues(t);g.setTargetAtTime(.42,t,.05);g.setTargetAtTime(.8,t+s,.5)},
  PLACE:{park:'birds',school:'birds',farm:'birds',village:'birds',nature:'forest',beach:'waves',water:'waves',street:'city',city:'city',airport:'city',festival:'crowd',market:'crowd',hall:'crowd',stage:'crowd',server:'machine',system:'machine'},
- place(bg,prop){if(this.ctx)this.fx.place(prop==='rain'||prop==='umbrella'&&bg!=='beach'?'rain':this.PLACE[bg])},
+ place(bg,prop,fx){if(this.ctx)this.fx.place(({meteor:'night'})[fx]||fx||(prop==='rain'||prop==='umbrella'&&bg!=='beach'?'rain':this.PLACE[bg]))},
+ gain(f){if(this.ctx&&f)this.fx.gain(f)},grow(){if(this.ctx){this.fx.grow();this.dip(.8)}},wish(){if(this.ctx){this.fx.wish();this.dip(1.8)}},medal(){if(this.ctx)this.fx.medal()},
  spin(s){if(this.ctx)this.fx.spin(s)},
  farewell(){if(this.ctx){this.fx.farewell();this.dip(3)}},
  gong(){if(!this.ctx)return;const t=this.now();[1,1.48,2.02,2.74,3.9].forEach((m,k)=>this.tone(82*m,t,6/(1+k*.5),.16/(k+1),'sine',this.sfx,1,.02))},
@@ -314,85 +361,122 @@ $('#sndBtn').onclick=()=>{AU.init();AU.setSound(!meta.sound)};
 
 /* ================= landscape ================= */
 const SK={crew:{stage:'young'},parts:[],ringA:0,ringT:0,ringBroken:false,rainUntil:0,
- burst(kind){const n=kind==='good'?36:22;for(let i=0;i<n;i++)this.parts.push({x:this.w/2+(R()-.5)*Math.min(this.w*.6,420),y:this.h*(.45+R()*.2),vx:(R()-.5)*3,vy:kind==='good'?-2.5-R()*3.5:.5+R()*2,g:kind==='good'?.06:.1,life:1,r:2+R()*3.5,rot:R()*6,c:kind==='good'?pick(['#ffd866','#ffb3d4','#ffe9b8','#9fe3ff']):pick(['#6b7386','#4a5166'])})},
+ burst(kind){const n=kind==='good'?36:22;for(let i=0;i<n;i++)this.parts.push({x:this.w/2+(R()-.5)*Math.min(this.w*.6,420),y:this.near?this.hz+20-R()*50:this.h*(.45+R()*.2),vx:(R()-.5)*3,vy:kind==='good'?-2.5-R()*3.5:.5+R()*2,g:kind==='good'?.06:.1,life:1,r:2+R()*3.5,rot:R()*6,c:kind==='good'?pick(['#ffd866','#ffb3d4','#ffe9b8','#9fe3ff']):pick(['#6b7386','#4a5166'])})},
  cv:$('#sky'),t:.93,tt:.93,ai:30,aiT:30,seed:7,sharp:.5,lanterns:[],birds:[],w:0,h:0,layers:[],city:[],stars:[],last:0,
  KEYS:[[0,[43,58,103],[243,166,131]],[.22,[95,168,211],[216,238,243]],[.55,[86,130,178],[246,205,140]],[.78,[42,42,90],[217,118,91]],[.9,[14,20,44],[60,62,110]],[1,[6,9,22],[24,32,66]]],
  col(t,i){const K=this.KEYS;for(let k=1;k<K.length;k++)if(t<=K[k][0]){const u=(t-K[k-1][0])/(K[k][0]-K[k-1][0]);return K[k-1][i].map((v,j)=>lerp(v,K[k][i][j],u))}return K[K.length-1][i]},
  setPlace(seed,reg){this.seed=seed;this.sharp={EAS:.9,SAS:1,LCN:.75,ECS:.5,NAC:.55,MEA:.2,SSF:.25}[reg]??.5;this.build()},
  build(){const cv=this.cv,dpr=Math.min(devicePixelRatio||1,2);this.w=cv.clientWidth;this.h=cv.clientHeight;cv.width=this.w*dpr;cv.height=this.h*dpr;this.dpr=dpr;
-  const r=seeded(this.seed),w=this.w,h=this.h,hz=h*.7;this.hz=hz;this.layers=[];
+  const r=seeded(this.seed),w=this.w,h=this.h,hz=h*.7;this.hz0=hz;this.hz=this.hz||hz;this.layers=[];
   for(let L=0;L<4;L++){const amp=h*(.26-L*.05)*(.6+this.sharp*.5),base=hz-h*(.12-L*.035),ph=[r()*9,r()*9,r()*9,r()*9],p=new Path2D();p.moveTo(-40,h);
    for(let x=-40;x<=w+40;x+=6){const u=x/Math.max(w,700)*(2+L*.8);let n=Math.sin(u*2.1+ph[0])*.5+Math.sin(u*4.7+ph[1])*.28+Math.sin(u*9.3+ph[2])*.14+Math.sin(u*19+ph[3])*.06;
     const ridge=1-Math.abs(n)*1.6;n=lerp((n+1)/2,ridge,this.sharp*.8);p.lineTo(x,base-Math.max(0,n)*amp)}
    p.lineTo(w+40,h);p.closePath();this.layers.push(p)}
   this.city=[];for(let x=0;x<w;x+=10+r()*14)this.city.push({x,w:7+r()*11,k:.25+r()*r()*1.2,need:r()*90,win:r()});
   this.stars=Array.from({length:120},()=>({x:r()*w,y:r()*hz*.9,s:r()*1.3+.3,p:r()*6}));
+  this.trees=[];for(let x=r()*20;x<w;x+=6+r()*r()*70)this.trees.push({x,s:4+r()*6,k:r()*9});this.homes=[];for(let x=20+r()*40;x<w;x+=34+r()*80)this.homes.push({x,w:8+r()*5,k:r()*9});
  },
- lantern(n=1){for(let i=0;i<n;i++)this.lanterns.push({x:this.w*(.1+R()*.8),y:this.hz+10,vy:.25+R()*.3,dx:R()*6,top:this.h*(.08+R()*.4)});if(this.lanterns.length>70)this.lanterns.shift()},
- frame(ts){requestAnimationFrame(t=>this.frame(t));if(ts-this.last<33)return;this.last=ts;
-  this.t+=(this.tt-this.t)*.03;this.ai+=(this.aiT-this.ai)*.04;
-  const x=this.cv.getContext('2d'),w=this.w,h=this.h,hz=this.hz,t=this.t,T=ts/1000;x.setTransform(this.dpr,0,0,this.dpr,0,0);
-  const top=this.col(t,1),bot=this.col(t,2),rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+ lantern(n=1){for(let i=0;i<n;i++)this.lanterns.push({x:this.w*(.1+R()*.8),y:this.hz+10,vy:.25+R()*.3,dx:R()*6,top:this.hz*(.1+R()*.55)});if(this.lanterns.length>70)this.lanterns.shift()},
+ // Keep the boat in view: while a life runs, the waterline rides just above whichever panel is on screen.
+ aim(){const el=document.querySelector('#cardSlot>.card')||$('#logPanel');this.near=!!(el&&el.offsetHeight);if(!this.near){this.hzT=this.hz0;this.boT=this.h*.1;return}
+  const bs=clamp(this.w/430,1.5,2.4),top=el.getBoundingClientRect().top+$('#app').scrollTop;this.boT=bs*12+10;this.hzT=clamp(top-9*bs-14-this.boT,this.h*.17,this.hz0)},
+ LEAF:[[236,168,190],[92,158,96],[214,128,62],[214,222,234]],leaf:[92,158,96],snow:0,bo:0,sail:0,gone:0,mix:{share:0,conc:0,slow:0,trend:0,frag:0},n:0,
+ frame(ts){requestAnimationFrame(t=>this.frame(t));const calm=CALM.matches;if(ts-this.last<(calm?400:33))return;if(document.body.classList.contains('landing')&&this.n>40&&(this.idle=(this.idle||0)+1)>45)return;if(!document.body.classList.contains('landing'))this.idle=0;this.last=ts;
+  if(this.n++%6===0)this.aim();const E=(a,b,k)=>calm?b:a+(b-a)*k;this.hz=E(this.hz,this.hzT,.06);this.bo=E(this.bo||this.boT,this.boT,.06);this.sail=E(this.sail,this.gone,.045);
+  this.t=E(this.t,this.tt,.03);this.ai=E(this.ai,this.aiT,.04);
+  const x=this.cv.getContext('2d'),w=this.w,h=this.h,hz=this.hz,vs=hz/this.hz0,t=this.t,T=calm?24:ts/1000;x.setTransform(this.dpr,0,0,this.dpr,0,0);
+  const se=this.season|0,lf=this.LEAF[se];this.leaf=this.leaf.map((v,i)=>E(v,lf[i],.05));this.snow=E(this.snow,se===3?1:0,.05);
+  const wd=this.world,M=this.mix;for(const k in M)M[k]=E(M[k],!wd||wd.id!==k?0:k==='frag'?Math.min(1,g(wd.y,2044,5)+g(wd.y,2071,5)):clamp((wd.y-2030)/14,0,1),.04);
+  const top=this.col(t,1),bot=this.col(t,2).map((v,i)=>lerp(v,[122,62,48][i],M.frag*.45)),rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
   let gr=x.createLinearGradient(0,0,0,hz);gr.addColorStop(0,rgb(top));gr.addColorStop(1,rgb(bot));x.fillStyle=gr;x.fillRect(0,0,w,hz+2);
   const night=clamp((t-.76)/.14,0,1);
-  if(night>0){for(const s of this.stars){x.globalAlpha=night*(.45+.4*Math.sin(T*1.3+s.p));x.fillStyle='#fff';x.fillRect(s.x,s.y,s.s,s.s)}x.globalAlpha=1;
+  if(night>0){for(const s of this.stars){x.globalAlpha=night*(.45+.4*Math.sin(T*1.3+s.p));x.fillStyle='#fff';x.fillRect(s.x,s.y*vs,s.s,s.s)}x.globalAlpha=1;
    if(this.ai>45){x.fillStyle='rgba(200,225,255,'+night*.8+')';const n=Math.floor((this.ai-45)/14)+1;for(let i=0;i<n;i++){const u=((T*.012*(1+i*.3)+i*.37)%1);x.fillRect(u*w,hz*(.12+i*.09)+u*30,1.6,1.6)}}}
   // sun, then moon
-  const sx=lerp(w*.08,w*.92,clamp(t/.84,0,1)),sy=hz-Math.sin(Math.PI*clamp(t/.84,0,1))*hz*.62+12;
+  const sx=lerp(w*.08,w*.92,clamp(t/.84,0,1)),sy=hz-Math.sin(Math.PI*clamp(t/.84,0,1))*hz*.62+12,mx=w*.72,my=Math.max(78,hz*.2);
   if(t<.86){const sg=x.createRadialGradient(sx,sy,0,sx,sy,120);sg.addColorStop(0,'rgba(255,240,205,.95)');sg.addColorStop(.12,'rgba(255,225,170,.7)');sg.addColorStop(1,'rgba(255,220,160,0)');x.fillStyle=sg;x.fillRect(sx-120,sy-120,240,240)}
-  if(night>0){const mx=w*.78,my=hz*.2;x.globalAlpha=night;const mg=x.createRadialGradient(mx,my,0,mx,my,90);mg.addColorStop(0,'rgba(240,244,255,.95)');mg.addColorStop(.2,'rgba(230,236,255,.85)');mg.addColorStop(.22,'rgba(200,214,255,.18)');mg.addColorStop(1,'rgba(200,214,255,0)');x.fillStyle=mg;x.fillRect(mx-90,my-90,180,180);x.globalAlpha=1}
-  // mountains with atmospheric perspective
-  const ink=[18,26,40];
-  this.layers.forEach((p,i)=>{const d=.28+i*.2;x.fillStyle=rgb(bot.map((v,j)=>lerp(v,ink[j],d)));x.fill(p);
-   gr=x.createLinearGradient(0,hz-h*.2,0,hz);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,rgb(bot,.22));x.fillStyle=gr;x.fillRect(0,hz-h*.2,w,h*.2)});
+  if(night>0){x.globalAlpha=night;const mg=x.createRadialGradient(mx,my,0,mx,my,90);mg.addColorStop(0,'rgba(240,244,255,.95)');mg.addColorStop(.2,'rgba(230,236,255,.85)');mg.addColorStop(.22,'rgba(200,214,255,.18)');mg.addColorStop(1,'rgba(200,214,255,0)');x.fillStyle=mg;x.fillRect(mx-90,my-90,180,180);x.globalAlpha=1}
+  // mountains with atmospheric perspective; the nearer slopes take the colour of the season, and snow lies on the tops in winter
+  const ink=[18,26,40],shade=(c,d)=>c.map((v,j)=>lerp(lerp(v,bot[j],.3),ink[j],d)),vy=Math.max(.42,vs);
+  x.save();x.translate(0,hz);x.scale(1,vy);x.translate(0,-this.hz0);const z0=this.hz0;
+  this.layers.forEach((p,i)=>{const d=.28+i*.2,base=bot.map((v,j)=>lerp(v,ink[j],d));x.fillStyle=rgb(i>1?base.map((v,j)=>lerp(v,shade(this.leaf,.45+night*.4)[j],(i-1)*.2)):base);x.fill(p);
+   if(this.snow>.02&&i<3){gr=x.createLinearGradient(0,z0-h*(.36-i*.05),0,z0-h*(.12-i*.02));gr.addColorStop(0,`rgba(240,246,255,${this.snow*(.75-i*.15)*(1-night*.55)})`);gr.addColorStop(1,'rgba(240,246,255,0)');x.fillStyle=gr;x.fill(p)}
+   gr=x.createLinearGradient(0,z0-h*.2,0,z0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,rgb(bot,.22));x.fillStyle=gr;x.fillRect(0,z0-h*.2,w,h*.2)});x.restore();
+  const dark=clamp((t-.6)/.2,0,1),lit=dark*(1-M.frag*.85),cc=bot.map((v,j)=>lerp(v,ink[j],.93)),sil=rgb(cc);
+  // a careful world keeps its windmills
+  if(M.slow>.02){x.globalAlpha=M.slow;x.strokeStyle=rgb(bot.map((v,j)=>lerp(v,[250,250,250][j],.55-night*.35)));for(let i=0;i<4;i++){const px=w*(.12+i*.085),hh=(46-i*7)*vy+14,py=hz-8-hh;x.lineWidth=2;x.beginPath();x.moveTo(px,hz);x.lineTo(px,py);x.stroke();x.lineWidth=1.6;x.beginPath();for(let k=0;k<3;k++){const a=T*(.7+i*.08)+k*2.094+i;x.moveTo(px,py);x.lineTo(px+Math.cos(a)*hh*.45,py+Math.sin(a)*hh*.45)}x.stroke()}x.globalAlpha=1}
   // settlement: grows with the country's AI resource level
-  const lit=clamp((t-.6)/.2,0,1),cc=bot.map((v,j)=>lerp(v,ink[j],.93));
-  for(const b of this.city){if(this.ai<b.need*.55)continue;const bh=4+b.k*(this.ai/100)**1.4*h*.13;x.fillStyle=rgb(cc);x.fillRect(b.x,hz-bh,b.w,bh+1);
+  for(const b of this.city){if(this.ai<b.need*.55)continue;const bh=4+b.k*(this.ai/100)**1.4*h*.13*vy;x.fillStyle=sil;x.fillRect(b.x,hz-bh,b.w,bh+1);
    if(bh>18&&b.win>.6)x.fillRect(b.x+b.w/2-.5,hz-bh-8,1,8);
-   if(lit>0){x.fillStyle=`rgba(255,214,140,${lit*(.5+.3*Math.sin(T+b.x))})`;for(let y=hz-bh+3;y<hz-3;y+=6)if(((b.x*7+y*13)|0)%3)x.fillRect(b.x+2,y,b.w-4,1.6)}}
-  // water
+   if(lit>0){x.fillStyle=`rgba(255,214,140,${lit*(1-M.conc*.72)*(.5+.3*Math.sin(T+b.x))})`;for(let y=hz-bh+3;y<hz-3;y+=6)if(((b.x*7+y*13)|0)%3)x.fillRect(b.x+2,y,b.w-4,1.6)}}
+  // a world where the strong pull ahead: one tower holds the light
+  if(M.conc>.02){const px=w*.86,th=hz*.46*M.conc,b=10+w*.006;x.fillStyle=sil;x.beginPath();x.moveTo(px-b,hz);x.lineTo(px-b*.45,hz-th);x.lineTo(px,hz-th-14);x.lineTo(px+b*.45,hz-th);x.lineTo(px+b,hz);x.fill();x.fillStyle=`rgba(255,196,120,${.35+.6*lit})`;for(let y=hz-th+6;y<hz-4;y+=5)x.fillRect(px-3,y,6,1.8);
+   const q=x.createRadialGradient(px,hz-th-14,0,px,hz-th-14,30);q.addColorStop(0,`rgba(255,180,110,${.8*M.conc*(.75+.25*Math.sin(T*1.6))})`);q.addColorStop(1,'rgba(255,150,90,0)');x.fillStyle=q;x.fillRect(px-30,hz-th-44,60,60)}
+  // the shore: low land, trees that turn with the year, a few homes
+  {const lc=shade(this.leaf,.22+night*.55),l2=shade(this.leaf,.42+night*.42);x.fillStyle=rgb(cc);x.fillRect(0,hz-3,w,4);
+   x.fillStyle=sil;x.beginPath();for(const o of this.homes){const hh=o.w*.8;x.rect(o.x,hz-2-hh,o.w,hh);x.moveTo(o.x-2,hz-2-hh);x.lineTo(o.x+o.w/2,hz-3-hh-o.w*.5);x.lineTo(o.x+o.w+2,hz-2-hh)}for(const o of this.trees)x.rect(o.x-.7,hz-2-o.s,1.4,o.s);x.fill();
+   for(const f of[0,1]){x.fillStyle=rgb(f?lc:l2);x.beginPath();for(const o of this.trees){const s=o.s*(f?.72:1),ox=o.x+Math.sin(T*.9+o.k)*.7-(f?s*.28:0),oy=hz-3-o.s*1.45-(f?s*.3:0);x.moveTo(ox+s,oy);x.arc(ox,oy,s,0,7);x.moveTo(ox-s*.1,oy+s*.45);x.arc(ox-s*.8,oy+s*.45,s*.68,0,7);x.moveTo(ox+s*1.5,oy+s*.5);x.arc(ox+s*.85,oy+s*.5,s*.62,0,7)}x.fill()}
+   if(lit>0)for(const o of this.homes){x.fillStyle=`rgba(255,206,120,${lit*(.8+.2*Math.sin(T*2+o.k))})`;x.fillRect(o.x+o.w/2-1.7,hz-2-o.w*.55,3.4,3.4)}
+   // a sharing world: light passed from home to home
+   if(M.share>.02){x.lineWidth=1;for(let i=0;i+1<this.homes.length;i++){const a=this.homes[i],b=this.homes[i+1],x1=a.x+a.w/2,x2=b.x+b.w/2,cy=hz-20-(x2-x1)*.35,u=(T*.22+i*.31)%1,k=1-u;x.strokeStyle=`rgba(255,222,150,${M.share*(.2+.35*dark)})`;x.beginPath();x.moveTo(x1,hz-12);x.quadraticCurveTo((x1+x2)/2,cy,x2,hz-12);x.stroke();x.fillStyle=`rgba(255,238,190,${M.share*.95})`;x.beginPath();x.arc(k*k*x1+2*k*u*(x1+x2)/2+u*u*x2,k*k*(hz-12)+2*k*u*cy+u*u*(hz-12),1.8,0,7);x.fill()}}}
+  // the broken years: smoke over the shore
+  if(M.frag>.02){for(let i=0;i<3;i++){const px=w*(.2+i*.31);for(let j=0;j<8;j++){const u=((T*.06+j/8+i*.2)%1);x.fillStyle=`rgba(34,28,32,${.36*M.frag*(1-u)})`;x.beginPath();x.ellipse(px+u*46+Math.sin(T*.5+j)*4,hz-8-u*hz*.42,6+u*24,5+u*15,0,0,7);x.fill()}}}
+  // ordinary progress: small machines going about their errands
+  if(M.trend>.02){x.globalAlpha=M.trend;for(let i=0;i<3;i++){const u=(T*(.018+i*.006)+i*.37)%1.1,px=(i%2?1.05-u:u-.05)*w,py=hz*(.56+i*.07)+Math.sin(T*1.7+i)*4;x.strokeStyle=rgb(ink,.75);x.lineWidth=1.4;x.beginPath();x.moveTo(px-6,py-2);x.lineTo(px+6,py-2);x.stroke();x.fillStyle=rgb(ink,.85);x.fillRect(px-2.5,py-1.5,5,3.5);x.fillStyle=Math.sin(T*4+i*2)>0?'#9fe8c8':'#e8c07a';x.fillRect(px-1,py+3,2,2)}x.globalAlpha=1}
+  // water, with the shore mirrored in it
   gr=x.createLinearGradient(0,hz,0,h);gr.addColorStop(0,rgb(bot.map((v,j)=>lerp(v,ink[j],.35))));gr.addColorStop(1,rgb(top.map((v,j)=>lerp(v,ink[j],.75))));x.fillStyle=gr;x.fillRect(0,hz,w,h-hz);
-  x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;for(let i=0;i<14;i++){const y=hz+8+i*i*1.6,o=(T*8*(1+i*.1)+i*90)%(w+200)-100;x.beginPath();x.moveTo(o,y);x.lineTo(o+40+i*6,y);x.stroke()}
-  if(t<.86){x.fillStyle='rgba(255,230,180,.16)';for(let i=0;i<12;i++){const ww=10+i*7+Math.sin(T*2+i)*6;x.fillRect(sx-ww/2,hz+4+i*9,ww,2)}}
+  {const H=Math.min(90,hz*.4)|0,d=this.dpr;x.save();x.globalAlpha=.3;x.translate(Math.sin(T*.8)*1.5,hz);x.scale(1,-.62);x.drawImage(this.cv,0,(hz-H)*d,w*d,H*d,0,-H,w,H);x.restore();const c=bot.map((v,j)=>lerp(v,ink[j],.42)),q=x.createLinearGradient(0,hz,0,hz+H*.62);q.addColorStop(0,rgb(c,0));q.addColorStop(1,rgb(c,1));x.fillStyle=q;x.fillRect(0,hz,w,H*.62+1);const q2=x.createLinearGradient(0,hz+H*.62,0,hz+H*1.3);q2.addColorStop(0,rgb(c,1));q2.addColorStop(1,rgb(c,0));x.fillStyle=q2;x.fillRect(0,hz+H*.62,w,H*.68)}
+  x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1;for(let i=0;i<14;i++){const y=hz+8+i*i*1.6,o=(T*8*(1+i*.1)+i*90)%(w+200)-100;x.beginPath();x.moveTo(o,y);x.lineTo(o+40+i*6,y);x.stroke()}
+  {const gl=(cx,c,a)=>{x.fillStyle=`rgba(${c},${a})`;for(let i=0;i<16;i++){const ww=(8+i*5)*(.55+.45*Math.sin(T*1.7+i*1.9)),ox=Math.sin(T*.9+i*2.3)*(2+i*.7);x.fillRect(cx+ox-ww/2,hz+3+i*5.5,ww,1.7)}};if(t<.86)gl(sx,'255,232,188',.26*(1-night));if(night>0)gl(mx,'214,226,255',.24*night)}
+  if(lit>0)for(const o of this.homes)for(let i=0;i<4;i++){x.fillStyle=`rgba(255,200,116,${lit*(.34-i*.07)})`;x.fillRect(o.x+o.w/2-1.5+Math.sin(T*2.2+i+o.k)*1.6,hz+4+i*5,3,3)}
   // the ring: appears in the sky when AI takes over
-  this.ringA+=(this.ringT-this.ringA)*.02;
-  if(this.ringA>.01){const R0=Math.min(w,hz)*.17,br=this.ringBroken,a=br?.4:T*.22;x.save();x.translate(w*.5,hz*.3-(1-this.ringA)*40);x.globalAlpha=this.ringA*(br?.4:.95);
+  this.ringA=E(this.ringA,this.ringT,.02);
+  if(this.ringA>.01){const R0=Math.min(w,hz)*.17,br=this.ringBroken,a=br?.4:T*.22,ry=Math.max(R0*.9+6,hz*.32)-(1-this.ringA)*40;
+   if(!br){x.fillStyle=`rgba(255,179,212,${this.ringA*.1})`;for(let i=0;i<5;i++){const px=w*(.14+i*.18)+Math.sin(T*.3+i)*8;x.beginPath();x.moveTo(w*.5,ry);x.lineTo(px-5,hz);x.lineTo(px+5,hz);x.fill()}x.fillStyle=`rgba(255,170,210,${this.ringA*.2})`;for(let i=0;i<12;i++){const ww=(16+i*4)*(.6+.4*Math.sin(T*1.5+i*1.7));x.fillRect(w*.5-ww/2,hz+4+i*6,ww,1.8)}}
+   x.save();x.translate(w*.5,ry);x.globalAlpha=this.ringA*(br?.4:.95);
    const rg=x.createRadialGradient(0,0,R0*.1,0,0,R0*2.2);rg.addColorStop(0,br?'rgba(120,130,150,.15)':'rgba(226,77,139,.3)');rg.addColorStop(1,'rgba(127,92,255,0)');x.fillStyle=rg;x.fillRect(-R0*2.2,-R0*2.2,R0*4.4,R0*4.4);
    x.lineWidth=3;x.strokeStyle=br?'#8892a8':'#ffb3d4';x.beginPath();x.ellipse(0,0,R0,R0*.34,a,0,br?4.6:7);x.stroke();
    x.lineWidth=1.8;x.strokeStyle=br?'#6a7286':'#b79cff';x.beginPath();x.ellipse(0,0,R0*.36,R0,a*.7,0,br?5:7);x.stroke();
    x.fillStyle=br?'#3a4052':'#ffd0e4';x.beginPath();x.arc(0,0,R0*.09*(1+.15*Math.sin(T*2)),0,7);x.fill();x.restore()}
-  // the boat: one life crossing the water, with whoever came aboard along the way
-  {const cw=this.crew||{},bs=clamp(w/430,1.5,2.4),bx=lerp(w*.12,w*.88,clamp(t,0,1)),by=hz+h*.1+Math.sin(T*1.4)*2.5;
-   if(lit>0){const lg=x.createRadialGradient(bx+21*bs,by-24*bs,0,bx+21*bs,by-24*bs,34*bs);lg.addColorStop(0,`rgba(255,200,110,${lit*.9})`);lg.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=lg;x.fillRect(bx-20*bs,by-60*bs,80*bs,70*bs)}
-   x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(bx-24*bs-i*15,by+8*bs+Math.sin(T*2+i)*1.5);x.lineTo(bx-24*bs-i*15-12,by+8*bs+i*2.5);x.stroke()}
+  // drifting clouds, a shooting star now and then
+  if(night<1){x.fillStyle=`rgba(255,255,255,${(1-night)*.15})`;for(let i=0;i<5;i++){const cx=((T*(3+i)+i*w*.27)%(w+300))-150,cy=hz*(.14+.1*((i*37)%5)/5),s=40+i*12;x.beginPath();x.ellipse(cx,cy,s,s*.28,0,0,7);x.ellipse(cx-s*.4,cy-s*.12,s*.45,s*.3,0,0,7);x.ellipse(cx+s*.3,cy-s*.18,s*.5,s*.32,0,0,7);x.fill()}}
+  if(night>.5&&!calm){const u=(T%11)/1.1;if(u<1){const sx0=w*(.2+.5*((Math.floor(T/11)*.37)%1)),sy0=hz*.1;x.strokeStyle=`rgba(255,255,255,${(1-u)*night})`;x.lineWidth=1.5;x.beginPath();x.moveTo(sx0+u*140,sy0+u*60);x.lineTo(sx0+u*140-34,sy0+u*60-14.5);x.stroke()}}
+  // birds by day
+  if(t>.1&&t<.7){x.strokeStyle='rgba(20,26,40,.5)';x.lineWidth=1.2;for(let i=0;i<5;i++){const u=((T*.02+i*.07)%1.2),px=u*w*1.1-40+i*14,py=hz*(.3+.02*i)+Math.sin(T+i)*6,f=Math.sin(T*6+i)*3;x.beginPath();x.moveTo(px-5,py-f);x.lineTo(px,py);x.lineTo(px+5,py-f);x.stroke()}}
+  // the boat: one life crossing the water, with whoever came aboard along the way; at the end it sails off and its light goes up
+  {const cw=this.crew||{},ga=this.sail,b0=clamp(w/430,1.5,2.4),bs=b0*(1-.62*ga),bx=lerp(lerp(w*.12,w*.88,clamp(t,0,1)),w*.5,ga),by=hz+lerp(this.bo,5,ga)+Math.sin(T*1.4)*2.5*(1-ga*.6),st=cw.stage||'young';x.globalAlpha=1-ga*.75;
+   if(dark>0){const lg=x.createRadialGradient(bx+21*bs,by-24*bs,0,bx+21*bs,by-24*bs,34*bs);lg.addColorStop(0,`rgba(255,200,110,${dark*.9})`);lg.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=lg;x.fillRect(bx-20*bs,by-60*bs,80*bs,70*bs);
+    x.fillStyle=`rgba(255,196,110,${dark*.26})`;for(let i=0;i<6;i++){const ww=(9-i)*bs*(.7+.3*Math.sin(T*2.4+i*2));x.fillRect(bx+21*bs-ww/2+Math.sin(T*1.8+i)*2,by+(8+i*4)*bs,ww,2)}}
+   x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(bx-24*bs-i*15,by+8*bs+Math.sin(T*2+i)*1.5);x.lineTo(bx-24*bs-i*15-12,by+8*bs+i*2.5);x.stroke()}
+   // childhood flies a kite; old age leaves small lights on the water
+   if(st==='child'){const kx=bx-34*bs+Math.sin(T*.8)*9,ky=Math.max(34,by-68*bs+Math.sin(T*1.3)*6);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=.9;x.beginPath();x.moveTo(bx+4*bs,by-9*bs);x.quadraticCurveTo(bx-14*bs,by-24*bs,kx,ky);x.stroke();x.save();x.translate(kx,ky);x.rotate(-.5+Math.sin(T*1.6)*.14);for(const[c,a,b]of[['#ff8a6b',-1,0],['#ffd166',1,0]]){x.fillStyle=c;x.beginPath();x.moveTo(0,-9*bs*.8);x.lineTo(a*6*bs*.8,-1);x.lineTo(0,9*bs*.8);x.fill()}x.strokeStyle='#ffd166';x.lineWidth=1.4;x.beginPath();x.moveTo(0,7*bs);for(let i=1;i<7;i++)x.lineTo(Math.sin(T*4+i)*3,7*bs+i*3.4);x.stroke();x.restore()}
+   if(st==='old')for(let i=0;i<4;i++){const px=bx-(34+i*17)*bs+Math.sin(T*.5+i)*3,py=by+(6-i*1.5)*bs;if(px<-10)continue;const q=x.createRadialGradient(px,py,0,px,py,11);q.addColorStop(0,'rgba(255,214,140,.95)');q.addColorStop(.3,'rgba(255,170,86,.4)');q.addColorStop(1,'rgba(255,170,86,0)');x.fillStyle=q;x.fillRect(px-11,py-11,22,22)}
    x.save();x.translate(bx,by);x.rotate(Math.sin(T*1.1)*.03);x.scale(bs,bs);
    x.fillStyle='rgba(6,10,20,.3)';x.beginPath();x.ellipse(1,10,26,3,0,0,7);x.fill();
    const fig=(fx,sc,c1,c2,hair)=>{const bob=Math.sin(T*2+fx)*.5,bg=x.createLinearGradient(fx-4*sc,0,fx+4*sc,0);bg.addColorStop(0,c1);bg.addColorStop(1,c2);x.fillStyle=bg;x.beginPath();x.roundRect(fx-4*sc,-1-13*sc+bob,8*sc,14*sc,3.5*sc);x.fill();
     const hd=x.createRadialGradient(fx-1.2*sc,-18*sc+bob,0,fx,-17*sc+bob,4.6*sc);hd.addColorStop(0,'#ffe3cc');hd.addColorStop(1,'#cf9572');x.fillStyle=hd;x.beginPath();x.arc(fx,-1-16.5*sc+bob,3.9*sc,0,7);x.fill();
     x.fillStyle=hair;x.beginPath();x.arc(fx,-1-17.3*sc+bob,4*sc,Math.PI,0);x.fill()};
    const me=S&&S.look&&S.skin!=null?{long:S.sex==='F',skin:S.skin,...S.look}:{long:true,skin:0,v:0},who=(fx,g,o,...z)=>{const im=ART.sprite(g,o);if(!im)return fig(fx,...z);const q=.36;x.drawImage(im,0,0,208,332,fx-26*q,6.5-100*q+Math.sin(T*2+fx)*.5,52*q,83*q)};
-   const st=cw.stage||'young',sz={baby:.5,child:.62,teen:.82,young:1,mid:1,old:.92}[st],col={baby:['#ffe2b8','#e9b97a'],child:['#ffd166','#e09a2b'],teen:['#7cc6f2','#2f7fc0'],young:['#8fd9c0','#2f9a80'],mid:['#b9a4ee','#6a4fc0'],old:['#d9c2a0','#9a7b52']}[st];
+   const sz={baby:.5,child:.62,teen:.82,young:1,mid:1,old:.92}[st],col={baby:['#ffe2b8','#e9b97a'],child:['#ffd166','#e09a2b'],teen:['#7cc6f2','#2f7fc0'],young:['#8fd9c0','#2f9a80'],mid:['#b9a4ee','#6a4fc0'],old:['#d9c2a0','#9a7b52']}[st];
    if(st==='baby')who(-7,'young',{...me,long:true,v:(me.v+5)%12},1,'#b9a4ee','#6a4fc0','#2a2230');
    if(cw.partner)who(-9,st==='old'?'old':st==='mid'?'mid':'young',{...me,long:!me.long,v:(me.v+5)%12},1,'#f6a6b8','#c95f7c','#2a2230');
    for(let i=0;i<Math.min(cw.kids||0,3);i++)who([12,-17,17][i],'child',{...me,long:i%2===0,v:(me.v+3+i)%12},.55,'#ffd166','#e09a2b','#2a2230');
    who(3,st,me,sz,col[0],col[1],st==='old'?'#d9dde4':'#2a2230');
    const hg=x.createLinearGradient(0,-4,0,9);hg.addColorStop(0,'#8a5c3c');hg.addColorStop(1,'#2a1a12');x.fillStyle=hg;x.beginPath();x.moveTo(-25,-4);x.quadraticCurveTo(-19,9,0,9);x.quadraticCurveTo(21,9,28,-6);x.lineTo(21,-1);x.lineTo(-19,-1);x.closePath();x.fill();
    x.fillStyle='rgba(255,220,170,.4)';x.fillRect(-19,-1.8,40,1.2);
-   x.strokeStyle='#3a2a1e';x.lineWidth=1.2;x.beginPath();x.moveTo(21,-22);x.lineTo(21,-2);x.stroke();x.fillStyle=lit>0?'#ffc46e':'#c9a66b';x.beginPath();x.roundRect(18.5,-28,5,7,2);x.fill();x.restore()}
-  // drifting clouds, a shooting star now and then, the season in the air, a fish breaking the surface
-  if(night<1){x.fillStyle=`rgba(255,255,255,${(1-night)*.15})`;for(let i=0;i<5;i++){const cx=((T*(3+i)+i*w*.27)%(w+300))-150,cy=hz*(.14+.1*((i*37)%5)/5),s=40+i*12;x.beginPath();x.ellipse(cx,cy,s,s*.28,0,0,7);x.ellipse(cx-s*.4,cy-s*.12,s*.45,s*.3,0,0,7);x.ellipse(cx+s*.3,cy-s*.18,s*.5,s*.32,0,0,7);x.fill()}}
-  if(night>.5){const u=(T%11)/1.1;if(u<1){const sx0=w*(.2+.5*((Math.floor(T/11)*.37)%1)),sy0=hz*.1;x.strokeStyle=`rgba(255,255,255,${(1-u)*night})`;x.lineWidth=1.5;x.beginPath();x.moveTo(sx0+u*140,sy0+u*60);x.lineTo(sx0+u*140-34,sy0+u*60-14.5);x.stroke()}}
-  {const se=this.season|0,cols=['255,190,210','255,236,160','240,150,80','255,255,255'][se];for(let i=0;i<24;i++){const u=((T*(.035+i%5*.008)+i*.137)%1),px=((i*139.7)%w+Math.sin(T*.7+i)*18+(se===1?0:-u*40)+w)%w,py=se===1?hz*(.95-u*.5):u*(hz+30)-10;x.fillStyle=`rgba(${cols},${(se===1?(.35+.4*Math.sin(T*3+i)):.5)*Math.sin(u*Math.PI)})`;x.beginPath();if(se===3||se===1)x.arc(px,py,se===1?1.6:1.3+i%3*.5,0,7);else x.ellipse(px,py,3,1.5,T+i,0,7);x.fill()}}
-  {const u=(T%13)/1.2;if(u<1){const fx0=w*(.25+.5*((Math.floor(T/13)*.61)%1)),fy0=hz+h*.17;x.fillStyle='rgba(220,235,255,.7)';x.beginPath();x.ellipse(fx0+u*26,fy0-Math.sin(u*Math.PI)*22,5,2,Math.PI*(u-.5)*.9,0,7);x.fill();x.strokeStyle=`rgba(255,255,255,${.3*(1-u)})`;x.beginPath();x.ellipse(fx0,fy0,6+u*14,1.5+u*3,0,0,7);x.stroke()}}
-  // birds by day
-  if(t>.1&&t<.7){x.strokeStyle='rgba(20,26,40,.5)';x.lineWidth=1.2;for(let i=0;i<5;i++){const u=((T*.02+i*.07)%1.2),px=u*w*1.1-40+i*14,py=hz*(.3+.02*i)+Math.sin(T+i)*6,f=Math.sin(T*6+i)*3;x.beginPath();x.moveTo(px-5,py-f);x.lineTo(px,py);x.lineTo(px+5,py-f);x.stroke()}}
-  if(ts<this.rainUntil){x.strokeStyle='rgba(200,220,255,.35)';x.lineWidth=1.2;x.beginPath();for(let i=0;i<90;i++){const rx=(i*97+T*260)%(w+60)-30,ry=(i*53+T*620)%h;x.moveTo(rx,ry);x.lineTo(rx-5,ry+14)}x.stroke()}
+   x.strokeStyle='#3a2a1e';x.lineWidth=1.2;x.beginPath();x.moveTo(21,-22);x.lineTo(21,-2);x.stroke();x.fillStyle=dark>0?'#ffc46e':'#c9a66b';x.beginPath();x.roundRect(18.5,-28,5,7,2);x.fill();x.restore();x.globalAlpha=1;
+   if(ga>.03){const ly=lerp(hz-6,hz*.3,ga),q=x.createRadialGradient(bx,ly,0,bx,ly,46);q.addColorStop(0,`rgba(255,240,205,${Math.min(1,ga*3)})`);q.addColorStop(.16,`rgba(255,200,120,${.75*Math.min(1,ga*3)})`);q.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=q;x.fillRect(bx-46,ly-46,92,92)}}
+  // the season in the air, a fish breaking the surface near the boat
+  if(!calm){const cols=['255,190,210','255,236,160','240,150,80','255,255,255'][se];for(let i=0;i<24;i++){const u=((T*(.035+i%5*.008)+i*.137)%1),px=((i*139.7)%w+Math.sin(T*.7+i)*18+(se===1?0:-u*40)+w)%w,py=se===1?hz*(.95-u*.5):u*(hz+30)-10;x.fillStyle=`rgba(${cols},${(se===1?(.35+.4*Math.sin(T*3+i)):.5)*Math.sin(u*Math.PI)})`;x.beginPath();if(se===3||se===1)x.arc(px,py,se===1?1.6:1.3+i%3*.5,0,7);else x.ellipse(px,py,3,1.5,T+i,0,7);x.fill()}
+   const u=(T%9)/1.2;if(u<1){const k=Math.floor(T/9),fx0=w*(.2+.6*((k*.61)%1)),fy0=hz+Math.min(h*.17,this.bo+6);x.fillStyle='rgba(220,235,255,.85)';x.beginPath();x.ellipse(fx0+u*26,fy0-Math.sin(u*Math.PI)*24,6,2.2,Math.PI*(u-.5)*.9,0,7);x.fill();x.strokeStyle=`rgba(255,255,255,${.45*(1-u)})`;x.beginPath();x.ellipse(fx0,fy0,6+u*14,1.5+u*3,0,0,7);x.stroke()}}
+  if(ts<this.rainUntil&&!calm){x.strokeStyle='rgba(200,220,255,.35)';x.lineWidth=1.2;x.beginPath();for(let i=0;i<90;i++){const rx=(i*97+T*260)%(w+60)-30,ry=(i*53+T*620)%h;x.moveTo(rx,ry);x.lineTo(rx-5,ry+14)}x.stroke()}
   // lanterns: one for every good deed and every past life
-  for(const l of this.lanterns){if(l.y>l.top)l.y-=l.vy;const lx=l.x+Math.sin(T*.6+l.dx)*8;const lg=x.createRadialGradient(lx,l.y,0,lx,l.y,16);lg.addColorStop(0,'rgba(255,196,110,.95)');lg.addColorStop(.25,'rgba(255,170,80,.45)');lg.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=lg;x.fillRect(lx-16,l.y-16,32,32)}
-  if(this.parts.length){for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life-=.012;p.rot+=.08;x.save();x.globalAlpha=Math.max(0,p.life);x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.beginPath();x.ellipse(0,0,p.r,p.r*.55,0,0,7);x.fill();x.restore()}this.parts=this.parts.filter(p=>p.life>0)}
+  for(const l of this.lanterns){if(calm)l.y=l.top;else if(l.y>l.top)l.y-=l.vy;const lx=l.x+Math.sin(T*.6+l.dx)*8;const lg=x.createRadialGradient(lx,l.y,0,lx,l.y,16);lg.addColorStop(0,'rgba(255,196,110,.95)');lg.addColorStop(.25,'rgba(255,170,80,.45)');lg.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=lg;x.fillRect(lx-16,l.y-16,32,32)}
+  if(calm)this.parts=[];if(this.parts.length){for(const p of this.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life-=.012;p.rot+=.08;x.save();x.globalAlpha=Math.max(0,p.life);x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.beginPath();x.ellipse(0,0,p.r,p.r*.55,0,0,7);x.fill();x.restore()}this.parts=this.parts.filter(p=>p.life>0)}
   gr=x.createRadialGradient(w/2,h*.45,h*.3,w/2,h*.5,Math.max(w,h)*.8);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=gr;x.fillRect(0,0,w,h);
  }
 };
+
 addEventListener('resize',()=>SK.build());
 
 /* ================= dot map of the world ================= */
@@ -448,11 +532,10 @@ function newLife(forced){
  S={c,cur:c,sex,age:0,z,inc,pct:Phi(z),urban:R()<c.urb/100,sib:poisson(Math.max(0,c.tfr-1)),talent:tal,sc:pick(SC),
   hp:clamp(64+R()*18-c.u5/9),joy:55+R()*15,wealth:wstat(inc),wis:4,bond:45+R()*10,deeds:0,karma:0,edu:0,job:'',partner:false,kids:0,focus:null,
   picked:!!forced,st:{obey:0,resist:0,talk:0},done:{},joySum:0,luck:0,charm:false,flags:{},startWealth:0,peak:{}};
- S.bond=clamp(S.bond+Math.min(S.sib,5)*3);S.startWealth=S.wealth;tables();S.le=sex==='M'?c.leM:c.leF;
- if(meta.own.memory)S.wis+=Math.min(10,meta.lives.length);
- return S;
+ S.bornUrban=S.urban;S.bond=clamp(S.bond+Math.min(S.sib,5)*3);S.startWealth=S.wealth;tables();S.le=sex==='M'?c.leM:c.leF;
+  return S;
 }
-function applyPerks(){for(const id of['charm','body','brain','luck'])if(meta.stock[id]>0){meta.stock[id]--;if(id==='charm')S.charm=true;if(id==='body')S.hp=clamp(S.hp+12);if(id==='brain')S.wis=clamp(S.wis+12);if(id==='luck')S.luck=.08}save()}
+function applyPerks(){if(meta.own.memory)S.wis+=Math.min(10,meta.lives.length);meta.pending={};for(const id of['charm','body','brain','luck'])if(meta.stock[id]>0){meta.stock[id]--;meta.pending[id]=1;if(id==='charm')S.charm=true;if(id==='body')S.hp=clamp(S.hp+12);if(id==='brain')S.wis=clamp(S.wis+12);if(id==='luck')S.luck=.08}save()}
 function fx(f){let out='';for(const k in f){let v=f[k];if(k==='deed'){S.deeds++;S.karma+=v;SK.lantern();AU.bell();out+=`<span class="k">Merit +${v}</span>`;continue}
   v=Math.round(v*(v>0&&S.talent[1]===k?1.8:1.35));S[k]=clamp(S[k]+v);out+=`<span class="${v<0?'neg':''}">${STAT[k][0]} ${v>0?'+':''}${v}</span>`}return out}
 const P=p=>clamp(p+S.luck,.03,.97);
@@ -472,14 +555,14 @@ const EV=[
   {t:'“I want to be a doctor!”',y:{x:'The teacher drew a star on the blackboard for you.',f:{wis:5},do:s=>s.edu=1}},
   {t:'“I want to go round the world!”',y:{x:'The whole class laughed. So did you.',f:{joy:5},do:s=>s.edu=1}},
   {t:'Hide under the desk',y:{x:'Your deskmate pulled you out. You became best friends.',f:{bond:6},do:s=>s.edu=1}}]},
-{id:'tutor',a:[8,11],q:s=>acc()>38?'The school hands out AI tutors. Yours answers everything and never loses patience.':`Only one phone in the village can reach an AI (internet use in ${s.cur.the} is about ${s.cur.net}%). To ask it one question, you queue for a long time.`,
+{id:'tutor',a:[8,11],w:s=>s.edu>=1,q:s=>acc()>38?'The school hands out AI tutors. Yours answers everything and never loses patience.':`Only one phone nearby can reach an AI (internet use in ${s.cur.the} is about ${s.cur.net}%). To ask it one question, you queue for a long time.`,
  o:s=>acc()>38?[
   {t:'Chase it with “why” every day',y:{x:'Your questions got stranger. Its answers got longer.',f:{wis:9}}},
   {t:'Have it do your homework',p:s=>.55,y:{x:'You spent all the time you saved playing football.',f:{joy:6,hp:3,wis:-2}},n:{x:'The teacher saw through it at a glance. You stood in the corner for a whole lesson.',f:{joy:-4,wis:1}}},
   {t:'Show classmates who can’t use it how to ask',y:{x:'You found that you learn fastest when you teach.',f:{bond:6,wis:4,deed:2}}}]:[
   {t:'Queue up, just to ask one thing',p:s=>.6,y:{x:'You asked why stars shine. The answer kept you awake all night.',f:{wis:7,joy:3}},n:{x:'When your turn came, the battery was dead.',f:{joy:-3}}},
   {t:'Never mind. Go play by the river',y:{x:'The water was cold and the afternoon was long.',f:{joy:5,hp:2}}}]},
-{id:'bully',a:[9,13],q:()=>'One child in your class is always picked on. Today they threw the kid’s schoolbag in the ditch again.',
+{id:'bully',a:[9,13],w:s=>s.edu>=1,q:()=>'One child in your class is always picked on. Today they threw the kid’s schoolbag in the ditch again.',
  o:[{t:'Step in front',p:s=>.35+s.bond/160,y:{x:'Your voice shook, but they left. That child remembered you for life.',f:{bond:8,deed:4}},n:{x:'You took a beating too. But the kid picked your books up for you.',f:{hp:-5,bond:5,deed:4}}},
   {t:'Quietly tell the teacher',y:{x:'Things calmed down. Nobody knew it was you.',f:{deed:2,wis:1}}},
   {t:'Pretend you didn’t see',y:{x:'You walked past with your head down. The picture came back to find you now and then.',f:{joy:-3}}}]},
@@ -490,7 +573,7 @@ const EV=[
   {t:'Go to work and help the family',y:{x:'You drew your first wages and handed all of it to your mother.',f:{wealth:4,bond:4}}}]},
 {id:'homework',a:[14,17],w:s=>s.edu>=2&&acc()>30,q:()=>'The term paper is due tomorrow. AI could write it in ten seconds, and the teacher probably wouldn’t notice.',
  o:[{t:'Stay up and write it yourself',y:{x:'It wasn’t very good, but every word was yours.',f:{wis:6,hp:-1}}},{t:'Let AI write it, then touch it up',p:s=>.6,y:{x:'You got a high mark, and learned how to work with a machine.',f:{wis:3,joy:3}},n:{x:'The paper cited a book that doesn’t exist. You were named in front of everyone.',f:{joy:-5,bond:-3}}}]},
-{id:'love',a:[15,19],q:()=>'You like someone. Every day after school, you happen to walk the same road.',
+{id:'love',a:[15,19],w:s=>s.edu>=1,q:()=>'You like someone. Every day after school, you happen to walk the same road.',
  o:[{t:'Work up the nerve and say so',p:s=>.3+s.bond/180,y:{x:'They smiled and said they’d been waiting a long time to hear it.',f:{joy:10,bond:5}},n:{x:'They said, let’s stay friends. You cried all night.',f:{joy:-6,wis:2}}},
   {t:'Write it in your diary',y:{x:'Many years later you found that diary, and it still made you smile.',f:{wis:2,joy:1}}}]},
 {id:'college',a:[18,18],must:1,w:s=>s.edu>=2,q:s=>`Secondary school is done. In ${s.cur.the}, gross tertiary enrolment is about ${Math.min(s.cur.ter,100)}%.`,
@@ -535,16 +618,16 @@ const EV=[
   {t:'Put in a little, to see',p:s=>.45,y:{x:'You made a little. Just enough for a family trip.',f:{wealth:5,joy:3}},n:{x:'You lost a little. Call it tuition.',f:{wealth:-3,wis:2}}},{t:'Stay out of it',y:{x:'You slept soundly.',f:{joy:3,hp:2}}}]},
 {id:'companion',a:[30,75],w:s=>s.bond<48&&acc()>30,q:()=>'You notice that the one you talk to most each day is an AI. It remembers everything about you and never finds you tiresome.',
  o:[{t:'That’s fine. It understands me',y:{x:'The nights were less quiet. Only the phone rang less and less.',f:{joy:6,bond:-6}}},{t:'Switch it off and make yourself go out',p:s=>.6,y:{x:'You went to a neighbourhood gathering and met a few people as awkward as you.',f:{bond:12,joy:4},do:s=>s.flags.unplug=1},n:{x:'You stood at the door for ten minutes, then walked home. At least you tried.',f:{joy:-2,wis:1},do:s=>s.flags.unplug=1}}]},
-{id:'vaccine',a:[1,4],q:s=>`The vaccination truck has come to the village. The queue is long and the sun is fierce. In ${s.cur.the||s.cur.name}, ${Math.round(s.cur.u5)} of every 1,000 children do not live to the age of 5.`,
+{id:'vaccine',a:[1,4],q:s=>`The vaccination truck has come. The queue is long and the sun is fierce. In ${s.cur.the||s.cur.name}, ${Math.round(s.cur.u5)} of every 1,000 children do not live to the age of 5.`,
  o:s=>[{t:'Your family carries you to the queue',p:s=>clamp(.45+care()/180,.4,.98),y:{x:'You cried very loudly. That one injection kept several illnesses away.',f:{hp:6}},n:{x:'When your turn came, the vaccine had just run out. The nurse said to come back next month.',f:{hp:-3}}},
   {t:'Too hot today. Another time',p:s=>.45,y:{x:'The truck came back later, and you got your injection after all.',f:{hp:3}},n:{x:'Measles went round that winter, and you were ill for a long time.',f:{hp:-10}}}]},
 {id:'teledoc',a:[25,60],w:s=>acc()>40&&care()<55,q:s=>`${year()}. There is now an AI clinic on your phone. The nearest hospital is still half a day away by bus. You have been coughing for three weeks.`,
  o:s=>[{t:'Ask the AI first',p:s=>clamp(.45+acc()/190,.4,.95),y:{x:'It asked careful questions and told you to get an X-ray. It was pneumonia, caught early.',f:{hp:7,wis:2}},n:{x:'It said it was a common cold. A month later you learned it was not.',f:{hp:-9}}},
   {t:'Take a day off and ride to the hospital',p:s=>clamp(.3+care()/120,.25,.95),y:{x:'You queued all day and the doctor saw you for three minutes. The medicine worked.',f:{hp:6,wealth:-3}},n:{x:'By the afternoon the appointments were gone. You had made the trip for nothing.',f:{hp:-5,wealth:-3,joy:-3}}}]},
-{id:'braindrain',a:[24,38],w:s=>s.edu===3&&care()<60,q:s=>`You work in a hospital. A hospital abroad offers you five times your pay. In ${s.cur.the||s.cur.name}, there are only ${s.cur.phys} doctors for every 1,000 people.`,
+{id:'braindrain',a:[24,38],w:s=>s.edu===3&&care()<60&&(!s.job||s.job===JOBH||s.job==='office worker'),q:s=>`You trained in health care and work in a hospital. A hospital abroad offers you five times your pay. In ${s.cur.the||s.cur.name}, there are only ${s.cur.phys} doctors for every 1,000 people.`,
  o:[{t:'Go abroad',y:{x:'The money you sent home built your parents a new house. The ward had one person fewer.',f:{wealth:16,bond:-7,joy:2}}},
   {t:'Stay',y:{x:'You looked after forty beds a night. For some patients, you were the only one who remembered their names.',f:{deed:8,joy:3,wealth:-2,hp:-2}}}]},
-{id:'caregiver',a:[45,64],q:()=>'Your mother starts forgetting to turn off the stove. Then she calls you by the wrong name. The doctor says it is dementia.',
+{id:'caregiver',a:[45,64],w:s=>!s.done.parents,q:()=>'Your mother starts forgetting to turn off the stove. Then she calls you by the wrong name. The doctor says it is dementia.',
  o:s=>[{t:'Bring her home and care for her yourself',p:s=>clamp(.35+care()/260+s.bond/300,.3,.9),y:{x:'Some afternoons she suddenly knew you, held your hand and talked about the old days.',f:{bond:9,deed:6,wealth:-4,joy:-1}},n:{x:'For three years you never slept a whole night. When she died, you fell ill too.',f:{hp:-9,deed:6,bond:4}}},
   {t:'Find a care home',p:s=>clamp(.15+care()/125+s.wealth/300,.12,.95),y:{x:'The people there were patient. You went every weekend and turned the pages of the same photo album with her.',f:{wealth:-7,bond:3}},n:{x:'The waiting list was two years long and you could not afford a carer. You got through it one day at a time.',f:{joy:-6,hp:-4,wealth:-3}}}]},
 {id:'donate',a:[18,60],rare:.5,q:()=>'A blood donation bus is parked at the corner. The loudspeaker says the blood bank is nearly empty.',
@@ -561,7 +644,7 @@ const EV=[
 {id:'checkup',a:[38,58],q:()=>'Your chest has felt tight for months. You keep telling yourself it’s nothing.',
  o:s=>[{t:acc()>45?'Let AI screen you first, then go to hospital':'See a doctor',p:s=>clamp(.12+care()/140+acc()/300+s.wealth/300,.12,.95),y:{x:'Caught early. The doctor said six months later would have been trouble.',f:{hp:10,wealth:-3}},n:{x:s=>`The nearest big hospital is a day’s ride away, and the tests cost three months of your income. You went home with painkillers.`,f:{hp:-7,joy:-3}}},
   {t:'Hold out a while longer',p:s=>.4,y:{x:'It went away on its own. Probably just tiredness.',f:{}},n:{x:'You collapsed at work and spent a month in hospital.',f:{hp:-15,wealth:-5}}}]},
-{id:'parents',a:[40,55],q:()=>'A call from home. Your parents are failing, and someone has to look after them.',
+{id:'parents',a:[40,55],w:s=>!s.done.caregiver,q:()=>'A call from home. Your parents are failing, and someone has to look after them.',
  o:[{t:'Move back and care for them yourself',y:{x:'Those years were tiring. But everything that needed saying, you said.',f:{wealth:-7,bond:10,hp:-3,deed:5}}},{t:'Send money and hire help',y:{x:'You video-called every week. On screen they always said they were fine.',f:{wealth:-5,bond:2,deed:2}}},{t:'Send a care robot',w:s=>acc()>55,y:{x:'The robot never made a mistake. Your mother gave it your childhood nickname.',f:{wealth:-3,bond:-3,joy:-2}}}]},
 {id:'stranger',a:[35,70],q:()=>'Someone collapses in the street. A ring of people forms. They are all taking pictures.',
  o:[{t:'Push through and help',p:s=>.5+s.wis/300,y:{x:'You followed the steps on your phone. When the ambulance came, the person opened their eyes.',f:{joy:6,deed:6}},n:{x:'You did what you could. The family later wrote you a very long letter.',f:{joy:-3,deed:5}}},{t:'Call an ambulance',y:{x:'You stayed until it arrived.',f:{deed:3,joy:2}}}]},
@@ -629,7 +712,7 @@ const EV=[
 {id:'implant',a:[38,72],w:s=>acc()>55,q:s=>`${year()}. Memory implants go on sale. With one you never forget, and you can reach AI at any moment. More and more people around you are getting them.`,
  o:[{t:'Get one',p:s=>.7,y:{x:'You never forgot a birthday again. Now and then you couldn’t tell which thoughts were your own.',f:{wis:12,wealth:4,joy:-2},do:s=>s.flags.implant=1},n:{x:'The surgery had complications. Two years of headaches before it was taken out.',f:{hp:-10,wealth:-5}}},{t:'Don’t',y:{x:'You began carrying a notebook. Your colleagues found you very retro.',f:{joy:2,wealth:-2}}}]},
 {id:'lotto',a:[20,70],rare:.3,q:()=>'The shopkeeper says nobody won the jackpot this round. It has rolled over, and it is very large.',
- o:[{t:'Buy a ticket',p:s=>.03,y:{x:'You checked the numbers three times. Your hands wouldn’t stop shaking. It was real.',f:{wealth:40,joy:12},do:s=>s.flags.jack=1},n:{x:'Not a single number.',f:{wealth:-1}}},{t:'Save the ticket money instead',y:{x:'A little makes a lot. Slowly.',f:{wealth:1,wis:1}}}]},
+ o:[{t:'Buy a ticket',p:s=>.03,y:{x:'You checked the numbers three times. Your hands wouldn’t stop shaking. It was real.',f:{wealth:40,joy:12},do:s=>s.flags.jack=1},n:{x:'Not a single number.',f:{wealth:-1}}},{t:'Save the ticket money instead',y:{x:'Little by little, it adds up.',f:{wealth:1,wis:1}}}]},
 {id:'grandkid',a:[58,85],w:s=>s.kids>0,q:()=>'Your grandchild comes to stay for a week. He only wants to play with his AI, and won’t put it down even to eat.',
  o:[{t:'Take him fishing. No devices',p:s=>.6,y:{x:'He caught a small fish and was so excited he forgot about going home.',f:{bond:9,joy:7}},n:{x:'He cried the whole way. On the way back he asked whether you’d go again.',f:{bond:4}}},{t:'Sit down and ask him to teach you',y:{x:'You couldn’t learn it at all. He couldn’t stop laughing.',f:{bond:7,joy:4,wis:1}}},{t:'Let him be',y:{x:'It was a quiet week.',f:{hp:4}}}]},
 {id:'longevity',a:[62,84],w:s=>acc()>60,q:s=>`${year()}. A therapy that slows ageing has been approved. It is expensive, and places are limited.`,
@@ -637,7 +720,7 @@ const EV=[
 {id:'memoir',a:[66,88],q:()=>'Someone suggests you write your life down. AI could tidy it up, even make it more moving than you would.',
  o:[{t:'Let AI polish it',w:s=>acc()>35,y:{x:'The book reads well. Your family says the person in it is braver than you.',f:{bond:4,joy:2,wealth:5}}},{t:'Write it yourself, typos and all',y:{x:'You wrote slowly. Some things, once written, turned out not to make you angry any more.',f:{joy:7,wis:3,bond:3}}},{t:'Don’t write. Tell it to whoever wants to hear',y:{x:'The version changed a little each time. The listeners never minded.',f:{bond:7,joy:3}}}]},
 /* ---- choices that come back years later ---- */
-{id:'futureme',a:[10,14],q:()=>`The teacher asks everyone to write a letter to themselves at 45. The school will keep it.`,
+{id:'futureme',a:[10,14],w:s=>s.edu>=1,q:()=>`The teacher asks everyone to write a letter to themselves at 45. The school will keep it.`,
  o:[{t:`Write what you want to do when you grow up`,y:{x:`You fill two pages and add a drawing.`,f:{joy:3,wis:1},do:s=>s.flags.letter='dream'}},
   {t:`Write a warning: don’t become a grown-up you would dislike`,y:{x:`You seal the envelope very tightly.`,f:{wis:3},do:s=>s.flags.letter='warn'}},
   {t:`Hand in a blank page`,y:{x:`The teacher looks at you, then puts it in the box anyway.`,f:{joy:1}}}]},
@@ -645,7 +728,7 @@ const EV=[
  o:[{t:`Pick one thing and do it this year`,p:s=>.55+s.hp/400,y:{x:`You did it. Thirty-odd years late, and just as happy.`,f:{joy:12,wealth:-3}},n:{x:`It did not go as planned, but you laughed for a week.`,f:{joy:5,wealth:-3}}},
   {t:`Read it aloud to your family`,y:{x:`Everyone laughs, and then goes quiet for a moment.`,f:{bond:8,joy:3}}},
   {t:`Put it away in a drawer`,y:{x:`You lie awake for a long time that night.`,f:{wis:3,joy:-2}}}]},
-{id:'blame',a:[13,17],q:()=>`A classmate accidentally broke some lab equipment. Their family is poor and cannot pay. The teacher asks who did it.`,
+{id:'blame',a:[13,17],w:s=>s.edu>=2,q:()=>`A classmate accidentally broke some lab equipment. Their family is poor and cannot pay. The teacher asks who did it.`,
  o:[{t:`Say you broke it together and share the cost`,y:{x:`It takes you a whole summer of work to pay it off. Your classmate never forgets.`,f:{wealth:-3,bond:6,deed:4},do:s=>s.flags.blame=1}},
   {t:`Go with them to tell the teacher the truth`,y:{x:`The teacher sighs and lets them clean the lab instead of paying.`,f:{bond:4,deed:2}}},
   {t:`Look down and say nothing`,y:{x:`Later, they change schools.`,f:{joy:-3}}}]},
@@ -653,7 +736,7 @@ const EV=[
  o:[{t:`Agree to work together`,p:s=>.7,y:{x:`You get along well. It is the most solid work you have ever done.`,f:{wealth:14,bond:4}},n:{x:`The company closes in the end, but you still eat together every month.`,f:{bond:7,wealth:-2}}},
   {t:`Ask them to help today’s students instead`,y:{x:`Your old school gets a scholarship. It carries both your names.`,f:{deed:8,joy:6}}},
   {t:`Just have a coffee and catch up`,y:{x:`You talk until the café closes.`,f:{joy:5,bond:4}}}]},
-{id:'tree',a:[7,12],q:()=>`The school gives each child a sapling no taller than a hand.`,
+{id:'tree',a:[7,12],w:s=>s.edu>=1,q:()=>`The school gives each child a sapling no taller than a hand.`,
  o:[{t:`Plant it by the road and water it every day`,y:{x:`The day it grows a third leaf, you run home to tell everyone.`,f:{joy:3,deed:1},do:s=>s.flags.tree=1}},
   {t:`Give it to the old neighbour`,y:{x:`The neighbour keeps it by the window and talks to it every day.`,f:{bond:3,deed:2}}},
   {t:`Forget it in your school bag`,y:{x:`You remember it a week later.`,f:{joy:-1}}}]},
@@ -677,7 +760,7 @@ const EV=[
  o:[{t:`Teach it to the next generation`,y:{x:`“How much salt?” You hear yourself say: “Until it’s right.”`,f:{bond:9,joy:7}}},
   {t:`Open a small restaurant`,p:s=>.35+s.wealth/250,y:{x:`There is a line outside. Grandma’s name is on the menu.`,f:{wealth:10,joy:7}},n:{x:`It lasts two years. Regulars still ask about that dish.`,f:{wealth:-8,joy:3}}},
   {t:`Take a pot to a neighbour who lives alone`,y:{x:`They eat two bowls and say it brings back their own grandmother.`,f:{deed:6,bond:4}}}]},
-{id:'prank',a:[14,19],w:()=>acc()>30,q:()=>`Friends want you to help make a fake news story with AI, saying school will close for a month. “It’s just for fun.”`,
+{id:'prank',a:[14,19],w:s=>s.edu>=2&&acc()>30,q:()=>`Friends want you to help make a fake news story with AI, saying school will close for a month. “It’s just for fun.”`,
  o:[{t:`Make it as convincing as you can`,p:s=>.6,y:{x:`The whole school believes it. You laugh all day, and nobody finds out it was you.`,f:{joy:6},do:s=>s.flags.prank=1},n:{x:`You are caught by noon and have to write a very long apology.`,f:{joy:-3,wis:2}}},
   {t:`Turn it into an obvious joke instead`,y:{x:`The headline reads “Principal replaces all classes with alpacas”. Even the principal laughs.`,f:{joy:5,bond:3}}},
   {t:`Talk them out of it`,y:{x:`They call you a killjoy. But it never happens.`,f:{bond:-2,deed:2,wis:2}}}]},
@@ -757,7 +840,7 @@ const EV=[
   {t:`Record them for the library’s language archive`,y:{x:`Years later a student far away writes to say she is learning your grandfather’s accent.`,f:{deed:6,wis:4}}},
   {t:`Ask AI to fill in the missing lines`,w:()=>acc()>30,p:s=>.4,y:{x:`Grandfather listens and his eyes light up. “Yes. That’s how it goes.”`,f:{joy:6,bond:4}},n:{x:`Grandfather shakes his head. “Lovely, but that is not the poem.”`,f:{wis:3,joy:-1}}}]},
 /* ---- South Asia ---- */
-{id:'saRain',a:[7,13],w:s=>s.cur.reg==='SAS',q:()=>`The first big rain of the monsoon. The road to school is knee-deep, and you would have to carry your bag on your head.`,
+{id:'saRain',a:[7,13],w:s=>s.edu>=1&&s.cur.reg==='SAS',q:()=>`The first big rain of the monsoon. The road to school is knee-deep, and you would have to carry your bag on your head.`,
  o:[{t:`Hold the neighbour’s little one by the hand and go`,y:{x:`Only five children make it. The teacher tells you stories all day.`,f:{wis:4,bond:4,deed:2}}},
   {t:`Stay home and splash`,p:s=>.7,y:{x:`It is the best day of your childhood.`,f:{joy:8}},n:{x:`You run a fever for three days. You regret nothing.`,f:{joy:4,hp:-5}}}]},
 {id:'saCricket',a:[11,30],w:s=>s.cur.reg==='SAS',q:()=>`A cricket match in the alley. Last ball, six runs needed. They hand you the bat.`,
@@ -791,7 +874,7 @@ const EV=[
  o:[{t:'Sell the car and cycle to work',y:{x:'The first month your legs ached. By the second year you knew every tree on the way.',f:{hp:8,wealth:2,joy:-1}}},
   {t:'Speak up for older drivers at the meeting',y:{x:'In the end one lane was kept for drop-offs.',f:{deed:4,bond:3}}},
   {t:'Drive another way round',y:{x:'It takes fifteen minutes more, enough for a whole album.',f:{joy:3,hp:-1}}}]},
-{id:'ecChoir',a:[25,75],w:s=>s.cur.reg==='ECS',q:s=>`The village choir is down to nine and missing a part. The conductor says it does not matter if you can sing.`,
+{id:'ecChoir',a:[25,75],w:s=>s.cur.reg==='ECS',q:s=>`The local choir is down to nine and missing a part. The conductor says it does not matter if you can sing.`,
  o:[{t:'Give it a try',p:s=>.55+s.bond/300,y:{x:'The first time the harmony locked, you got goosebumps.',f:{joy:8,bond:6}},n:{x:'You really cannot sing. They asked you to turn the pages, and you were good at it.',f:{bond:5,joy:2}}},
   {t:'Let an AI sing the missing part',y:{x:'It was in tune. The conductor said thank you, and turned it down a little.',f:{wis:3}}},
   {t:'Be the audience',y:{x:'Nine people sang to eleven. You clapped the loudest.',f:{joy:4}}}]},
@@ -855,7 +938,7 @@ const EV=[
  o:[{t:'Record yourself, and bring Grandmother',y:{x:'Grandmother told proverbs all afternoon. Later the AI said good morning in her accent.',f:{deed:5,bond:5,wis:2}}},
   {t:'Agree only if the community owns the data',p:s=>.4+s.wis/230,y:{x:'They changed the contract. Every sale buys books for the village school.',f:{deed:8,wealth:4}},n:{x:'They went to another village, which later called to ask how you would write the contract.',f:{wis:5,deed:3}}},
   {t:'It is enough that we understand it',y:{x:'That night you all talked under the tree, and no machine could follow.',f:{bond:4,joy:3}}}]},
-{id:'ssRun',a:[9,20],w:s=>s.cur.reg==='SSF',q:s=>`You run five kilometres to school every day. The sports teacher looks at the watch and says: run that again.`,
+{id:'ssRun',a:[9,20],w:s=>s.edu>=1&&s.cur.reg==='SSF',q:s=>`You run five kilometres to school every day. The sports teacher looks at the watch and says: run that again.`,
  o:[{t:'Train hard for the national race',p:s=>.35+s.hp/250,y:{x:'On the last lap you heard the whole stand shouting your village’s name.',f:{joy:9,hp:5,wealth:5}},n:{x:'You came ninth. The runners in eighth and tenth became friends for life.',f:{hp:4,bond:6}}},
   {t:'Get your classmates to run with you',y:{x:'You sang all the way. Nobody was late again.',f:{bond:7,hp:3}}},
   {t:'Save up for a bicycle instead',y:{x:'It took a year. There was always someone on the back seat.',f:{joy:4,bond:3,wealth:-2}}}]},
@@ -867,7 +950,7 @@ const EV=[
 {id:'echoTree',pri:1,a:[8,70],w:s=>s.echo==='echoTree',q:()=>`A tall tree by the road. You have never been here, yet you know there is a notch on the far side of the trunk. You walk around, and there it is.`,
  o:[{t:'Plant another beside it',y:{x:'In the evening the two shadows overlap.',f:{deed:5,joy:4}}},
   {t:'Lean against it all afternoon',y:{x:'The wind in the leaves sounded like someone saying, “There you are.”',f:{joy:7,hp:3}}}]},
-{id:'echoLove',pri:1,a:[17,45],w:s=>s.echo==='echoLove',q:()=>`In the crowd, someone turns to look at you. You both speak at once: “Have we met?”`,
+{id:'echoLove',pri:1,a:[17,45],w:s=>s.echo==='echoLove'&&!s.partner,q:()=>`In the crowd, someone turns to look at you. You both speak at once: “Have we met?”`,
  o:[{t:'“I think so.”',p:s=>.7,y:{x:'You talked until dawn, and nothing needed explaining.',f:{joy:10,bond:8},do:s=>s.partner=true},n:{x:'The train came and the doors closed. You remembered the smile.',f:{joy:3,wis:2}}},
   {t:'“You must be thinking of someone else.”',y:{x:'After ten steps you looked back. So did they.',f:{joy:-2,wis:3}}}]},
 {id:'echoHand',pri:1,a:[10,40],w:s=>s.echo==='echoHand',q:()=>`You pick up the tool for the first time, and your hands move by themselves. The teacher asks where you learned. You say you never did.`,
@@ -950,15 +1033,16 @@ const FLAVOR={
  mid:[['The white hairs have arrived.',{}],['Your back began to complain.',{hp:-2}],['You were promoted. Your shoulders got heavier too.',{wealth:3,joy:-1}],['At the reunion everyone had changed, and somehow nobody had.',{bond:3}],['You started growing flowers.',{joy:3}],['Your child talks back exactly the way you used to.',{bond:1,joy:1}]],
  old:[['You couldn’t recall an old friend’s name.',{joy:-1}],['The afternoon sun was just right.',{joy:3}],['Your knees were more accurate than the weather forecast.',{hp:-2}],['Someone came to see you and brought the food you like.',{bond:3,joy:2}],['You went through the old photographs one by one.',{joy:1}],['You walked every morning. The walk got shorter.',{hp:-1}]],
 };
+const flavor=st=>{const u=S.fl||(S.fl={}),ok=FLAVOR[st].filter((_,i)=>st!=='mid'||(i!==2||S.job)&&(i!==5||S.kids>0));let left=ok.filter(x=>!u[x[0]]);if(!left.length){ok.forEach(x=>delete u[x[0]]);left=st==='baby'?[['',{}]]:ok}return left};
 const AIFLAVOR=[['AI explained this year’s health report to you, clear as day.',{hp:2}],['You learned a new language with AI.',{wis:3}],['You asked AI a question about life. The answer was so correct it was no use.',{wis:1}],['The network was down for three days. Only then did you see how much you lean on it.',{joy:-2,wis:1}],['AI saved you half a day’s work. You spent it asleep.',{hp:1,joy:2}]];
 const stageOf=a=>a<6?'baby':a<13?'child':a<20?'teen':a<36?'young':a<58?'mid':'old';
 const STAGE_LINE={child:'You can run now, and ask why.',teen:'Your voice has changed, and you have more on your mind.',young:'You begin choosing your own road.',mid:'What you carry on your shoulders has grown heavier.',old:'Your hair is white, and the days have slowed.'};
 const STAGE_ZH={baby:'Infancy',child:'Childhood',teen:'Youth',young:'Young adult',mid:'Midlife',old:'Old age'};
 
 function log(html,cls=''){quiet=false;const el=$('#log');if(!el)return;const d=document.createElement('div');d.className=cls;d.innerHTML=`<span class="y">Age ${S.age}</span>${html}`;el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
-function hud(){if(!$('#age'))return;if($('#age').textContent!=S.age){$('#age').classList.remove('tick');void $('#age').offsetWidth;$('#age').classList.add('tick')}$('#age').textContent=S.age;SK.crew={stage:stageOf(S.age),partner:S.partner,kids:S.kids};SK.season=S.age%4;SK.ringT=S.sc.id==='rule'&&!S.flags.ringGone?clamp((year()-2038)/14,0,1):0;if(S.worldEnd!=='reboot')SK.ringBroken=false;$('#yr').textContent=`${year()} · ${STAGE_ZH[stageOf(S.age)]}`;$('#where').textContent=S.cur.name+(S.cur!==S.c?` (born in ${S.c.the})`:'')+(S.urban?' · city':' · countryside');
- for(const k in STAT){$('#b-'+k).style.width=S[k]+'%';$('#v-'+k).textContent=Math.round(S[k])}
- const a=aiNow();$('#aib').style.width=a+'%';$('#aiu').style.left=clamp(acc(),0,99)+'%';$('#aiv').textContent=Math.round(rawNow());$('#kv').textContent=S.karma;wishHud();
+function hud(){if(!$('#age'))return;if($('#age').textContent!=S.age){$('#age').classList.remove('tick');void $('#age').offsetWidth;$('#age').classList.add('tick')}$('#age').textContent=S.age;SK.crew={stage:stageOf(S.age),partner:S.partner,kids:S.kids};SK.season=S.age%4;SK.world={id:S.sc.id,y:year()};SK.ringT=S.sc.id==='rule'&&!S.flags.ringGone?clamp((year()-2038)/14,0,1):0;if(S.worldEnd!=='reboot')SK.ringBroken=false;$('#yr').textContent=`${year()} · ${STAGE_ZH[stageOf(S.age)]}`;$('#where').textContent=S.cur.name+(S.cur!==S.c?` (born in ${S.c.the})`:'')+(S.urban?' · city':' · countryside');
+ for(const k in STAT)showStat(k,S[k])
+ const a=aiNow();$('#aib').style.transform=`scaleX(${(a/100).toFixed(3)})`;$('#aiu').style.left=clamp(acc(),0,99)+'%';$('#aiv').textContent=Math.round(rawNow());{const e=$('#kv');if(+e.textContent!==S.karma){const was=+e.textContent;count(e,was,S.karma,500)}}wishHud();
  SK.tt=clamp(S.age/88,0,.97);SK.aiT=a;AU.ai=a/100;AU.stage=S.age<13?'child':S.age<36?'young':S.age<60?'mid':'old'}
 function schedule(){clearTimeout(timer);if(!S||S.dead||paused||pending)return;timer=setTimeout(()=>document.hidden?schedule():tick(),(quiet?620:1250)/speed)}
 let quiet=false;
@@ -975,23 +1059,23 @@ function tick(){quiet=true;
  if(S.sc.id==='rule'&&year()>=2055&&!S.flags.offgrid){S.wealth+=(55-S.wealth)*.04;S.joy-=.15}
  S.joy+=(50+Math.min(S.kids,3)*2+(S.partner?4:0)+(S.bond-50)*.25+(S.hp-50)*.12-S.joy)*.05;S.bond=clamp(S.bond+(S.partner?.05:S.age>30?-.35:0)-(S.bond>70?.45:0));
  if(S.focus&&S.age>=6){const k=S.focus;S[k]=clamp(S[k]+(S.talent[1]===k?.6:.4));if(k==='wealth')S.joy-=.15;if(k==='joy')S.wealth-=.1;if(k==='wis')S.bond-=.08}
- for(const k in STAT)S[k]=clamp(S[k]);S.joySum+=S.joy;for(const k in STAT)S.peak[k]=Math.max(S.peak[k]||0,S[k]);
+ for(const k in STAT)S[k]=clamp(S[k]);S.joySum+=S.joy;(S.hist=S.hist||[S.joy]).push(S.joy);for(const k in STAT)S.peak[k]=Math.max(S.peak[k]||0,S[k]);
  if(S.age===60)S.w60=S.wealth;const news=NEWS[S.sc.id].find(n=>n[0]===year());if(news)log('World · '+news[1],'news');
  if(S.age===5)log(`You are five. In ${S.c.the}, about ${Math.round(S.c.u5)} of every 1,000 children do not live to see this day.`,'data');
  if(S.age===Math.round(S.le))log(`You have reached the life expectancy in ${S.c.the}${S.sex==='M'?' for men':' for women'}: ${S.le} years. Every year from here on is extra.`,'data');
  if(S.age===6&&!S.done.school){}
  hud();
- if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>&ensp;${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.bell&&AU.bell();SK.burst('good')}
+ if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>&ensp;${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good')}
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
  let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>S.wish&&!S.wishDone&&NEEDS[S.wish[0]]===e.id&&ok(e))||EV.find(e=>e.pri&&ok(e)):null);
  const quietY=S.age-(S.lastAsk||0);if(!ev&&R()<(quietY>=6?1:quietY>=4?.6:.3)){let pool=EV.filter(e=>!e.must&&ok(e)&&(!e.rare||R()<e.rare));if(!pool.length&&quietY>=6)pool=EV.filter(e=>!e.must&&ok(e));if(pool.length)ev=fresh(pool)}
  if(ev)return ask(ev);
- if(R()<.55){const useAI=S.age>12&&ac>40&&R()<.25,[tx,f]=pick(useAI?AIFLAVOR:FLAVOR[st]);for(const k in f)S[k]=clamp(S[k]+f[k]);log(tx);hud()}
+ if(R()<.55){const useAI=S.age>12&&ac>40&&R()<.25,[tx,f]=pick(useAI?AIFLAVOR:flavor(st));for(const k in f)S[k]=clamp(S[k]+f[k]);if(tx){(S.fl||(S.fl={}))[tx]=1;log(tx)}hud()}
  schedule();
 }
 const ARTMAP={eaNight:['market','cake','old'],eaElder:['park','lantern','old'],eaIsland:['village','lantern','mid'],ecBike:['city','bike','mid'],ecChoir:['stage','mic','old'],ecBorder:['airport','case','child'],naSnow:['village','lantern','mid'],naLibrary:['hall','book','old'],naLand:['nature','server','old'],laMarket:['market','sprout','old'],laForest:['nature','globe','mid'],laMural:['street','brush','young'],meDesert:['city','chip','robot'],meGirl:['home','chip','young'],meStar:['village','star','old'],saTea:['street','cake','mid'],saHeat:['street','umbrella','mid'],saWedding:['festival','star','young'],ssSolar:['village','panel','young'],ssVoice:['village','mic','old'],ssRun:['park','trophy','child'],echoPlace:['water','lantern'],echoTree:['park','sprout'],echoLove:['street','heart','young'],echoHand:['work','gear','old'],echoKind:['airport','heart','old'],futureme:['school','letter'],futureme2:['home','letter','mid'],blame:['school','gear','child'],blame2:['street','heart','mid'],tree:['park','sprout'],tree2:['park','sprout','child'],fastloan:['home','phone'],fastloan2:['home','coin','mid'],recipe:['home','heart','old'],recipe2:['home','cake','child'],prank:['school','phone','teen'],prank2:['work','letter','robot'],mentor:['work','gear','young'],mentor2:['clinic','cross','mid'],smallsave:['home','coin'],smallsave2:['home','coin'],eaCram:['school','clock'],eaTyphoon:['street','rain','old'],eaSchool:['school','sprout','child'],ecRail:['airport','case'],ecHeat:['home','bulb','old'],ecRepair:['festival','gear','child'],naBill:['clinic','letter'],naFire:['street','car','mid'],naRoad:['street','car'],laScout:['park','trophy','mid'],laCarnival:['festival','guitar','young'],laCoop:['farm','sprout','mid'],meTable:['festival','cake','mid'],meWater:['beach','panel','mid'],mePoem:['village','book','old'],saRain:['village','rain','child'],saCricket:['street','trophy','teen'],saMatch:['home','heart','young'],ssMoney:['market','phone'],ssStory:['village','lantern','old'],ssClinic:['clinic','panel','mid'],nightbot:['work','lantern','robot'],chessbot:['park','chip','old'],lostchild:['airport','heart','child'],sabbat:['work','sprout'],
- school:['school','book'],tutor:['school','chip','robot'],bully:['park','heart','child'],wallet:['street','coin'],middle:['school','cap'],homework:['home','book','robot'],love:['park','heart','teen'],college:['hall','cap'],city:['airport','case'],job:['work','key'],migrate:['airport','globe'],meet2:['market','cake','mid'],baby2:['home','heart','child'],marry:['festival','ring','young'],baby:['home','baby','young'],loan:['home','coin','mid'],automation:['work','gear','robot'],deepfake:['home','phone'],invest:['work','chart'],companion:['home','heart','robot'],vaccine:['clinic','cross','mid'],teledoc:['home','phone','robot'],braindrain:['airport','case'],caregiver:['home','heart','old'],donate:['clinic','heart'],fever:['clinic','cross','mid'],surgery:['clinic','pill'],chronic:['clinic','pill','old'],checkup:['clinic','cross'],parents:['home','heart','old'],stranger:['street','cross'],vote:['hall','ballot'],teach:['school','book','child'],habit:['park','bike'],kidask:['home','coin','young'],oldfriend:['clinic','heart','old'],retire:['beach','fish'],legacy:['water','letter'],last:['water','lantern','young'],flood:['street','rain'],dog:['park','dog'],sibling:['village','gift','child'],show:['stage','mic'],phone:['home','phone'],work15:['work','gear'],runaway:['street','case'],leak:['school','letter'],aiart:['home','brush'],match:['city','heart','robot'],gig:['street','rain'],house:['city','house'],startup:['server','rocket'],whistle:['work','letter'],data:['server','phone','robot'],cold:['home','heart','mid'],burnout:['beach','clock'],kidschool:['school','book','robot'],neighbor:['market','heart','mid'],blackout:['village','bulb'],drought:['farm','sprout'],crash:['street','car'],implant:['clinic','chip','robot'],lotto:['market','coin'],grandkid:['park','balloon','child'],longevity:['clinic','pill','robot'],memoir:['home','book'],
+ school:['school','book'],tutor:['school','chip','robot'],bully:['park','heart','child'],wallet:['street','coin'],middle:['school','cap'],homework:['home','book','robot'],love:['park','letter','teen'],college:['hall','cap'],city:['airport','case'],job:['work','key'],migrate:['airport','globe'],meet2:['market','cake','mid'],baby2:['home','heart','child'],marry:['festival','ring','young'],baby:['home','baby','young'],loan:['home','coin','mid'],automation:['work','gear','robot'],deepfake:['home','phone'],invest:['work','chart'],companion:['home','heart','robot'],vaccine:['clinic','cross','mid'],teledoc:['home','phone','robot'],braindrain:['airport','case'],caregiver:['home','heart','old'],donate:['clinic','heart'],fever:['clinic','cross','mid'],surgery:['clinic','pill'],chronic:['clinic','pill','old'],checkup:['clinic','cross'],parents:['home','heart','old'],stranger:['street','cross'],vote:['hall','ballot'],teach:['school','book','child'],habit:['park','bike'],kidask:['home','coin','young'],oldfriend:['clinic','heart','old'],retire:['beach','fish'],legacy:['water','letter'],last:['water','lantern','young'],flood:['street','rain'],dog:['park','dog'],sibling:['village','gift','child'],show:['stage','mic'],phone:['home','phone'],work15:['work','gear'],runaway:['street','case'],leak:['school','letter'],aiart:['home','brush'],match:['city','heart','robot'],gig:['street','rain'],house:['city','house'],startup:['server','rocket'],whistle:['work','letter'],data:['server','phone','robot'],cold:['home','heart','mid'],burnout:['beach','clock'],kidschool:['school','book','robot'],neighbor:['market','heart','mid'],blackout:['village','bulb'],drought:['farm','sprout'],crash:['street','car'],implant:['clinic','chip','robot'],lotto:['market','coin'],grandkid:['park','balloon','child'],longevity:['clinic','pill','robot'],memoir:['home','book'],
  rule0:['hall','ballot','robot'],rule1:['system','letter','robot'],rule2:['street','lantern','mid'],rule3:['system','ballot','robot'],ruleJob:['system','sprout','robot'],ruleLove:['home','heart','mid'],ruleKid:['system','cap','child'],ruleTriage:['clinic','cross','old'],ruleMood:['system','pill','robot'],ruleAsk:['system','star','robot'],ruleEnd:['system','lantern','robot']};
 const SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
 const skinOf=()=>{if(S.skin==null)S.skin=pick(SKINS[S.c.reg]||[1]);return S.skin};
@@ -1000,16 +1084,17 @@ const lookOf=()=>S.look||(S.look=ART.look(S.c.reg,Math.floor(R()*60)));
 const SCENEFX={naSnow:{fx:'snow'},meStar:{fx:'meteor',tod:'night'},saHeat:{fx:'heat'},eaTyphoon:{fx:'storm'},flood:{fx:'storm'},eaNight:{tod:'night'},last:{fx:'lanterns'},legacy:{fx:'lanterns'},rule2:{tod:'night'},ssSolar:{tod:'dusk'}};
 const pastOf=()=>{const p=pr();return p.look?{stage:'old',long:p.sx==='F',skin:p.sk,...p.look}:{stage:'old',long:S.sex!=='F',skin:((S.skin||0)+2)%5,hair:'black',v:3}};
 function mood2(ev){if(!ev.sky){const k=Math.random();ev.sky=/^echo/.test(ev.id)?{fx:'memory',past:pastOf()}:SCENEFX[ev.id]||{tod:k<.22?'dusk':k<.4?'dawn':''}}return ev.sky}
-function artFor(ev,mood,gain){const a=ARTMAP[ev.id]||['home'],sys=ev.id.startsWith('rule');if(!mood)AU.place(a[0],a[1]);return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],otherLong:a[2]===stageOf(S.age)?S.sex!=='F':true,long:S.sex==='F',mood,gain,...mood2(ev),skin:skinOf(),...lookOf(),tint:sys?'#ff9ac4':undefined})}
+function artFor(ev,mood,gain){let a=ARTMAP[ev.id]||['home'];if(ev.id==='love'&&mood==='good')a=[a[0],'heart',a[2]];const sys=ev.id.startsWith('rule');if(!mood){const k=mood2(ev);AU.place(a[0],a[1],k.fx||(k.tod==='night'?'night':''))}return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],otherLong:a[2]===stageOf(S.age)?S.sex!=='F':true,long:S.sex==='F',mood,gain,...mood2(ev),skin:skinOf(),...lookOf(),tint:sys?'#ff9ac4':undefined})}
 function ask(ev){ev.sky=null;S.done[ev.id]=1;(meta.seen=meta.seen||{})[ev.id]=(meta.seen[ev.id]||0)+1;ev.res=0;pending=ev;clearTimeout(timer);AU.click();
  const opts=(typeof ev.o==='function'?ev.o(S):ev.o).filter(o=>!o.w||o.w(S));for(let i=opts.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}S.lastAsk=S.age;pending.opts=opts;if((ARTMAP[ev.id]||[])[1]==='rain')SK.rainUntil=performance.now()+7000;
- $('#cardSlot').innerHTML=`<div class="panel card stack" role="dialog" aria-label="A choice"><div class="art">${artFor(ev)}</div><p class="small dim">Age ${S.age} · ${year()}</p><p class="q">${ev.q(S)}</p><div class="choices">${opts.map((o,i)=>`<button type="button" data-i="${i}"><span><kbd>${i+1}</kbd>${o.t}</span>${o.p&&meta.own.eye?`<span class="odds">${Math.round(P(o.p(S))*100)}% chance</span>`:o.p?'<span class="odds">Down to luck</span>':''}</button>`).join('')}</div></div>`;
+ $('#cardSlot').innerHTML=`<div class="panel card stack${ev.rare?' rare':''}" role="dialog" aria-labelledby="qT"><div class="art">${artFor(ev)}</div><p class="small dim">Age ${S.age} · ${year()}</p><p class="q" id="qT">${ev.q(S)}</p><div class="choices">${opts.map((o,i)=>`<button type="button" data-i="${i}"><span><kbd>${i+1}</kbd>${o.t}</span>${o.p&&meta.own.eye?`<span class="odds">${Math.round(P(o.p(S))*100)}% chance</span>`:o.p?'<span class="odds">Down to luck</span>':''}</button>`).join('')}</div></div>`;
  $('#logPanel').style.display='none';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight='70px'}$('#cardSlot').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));$('#cardSlot button').focus()}
-function choose(i){const ev=pending,o=ev&&ev.opts&&ev.opts[i];if(!o||ev.res)return;const win=!o.p||R()<P(o.p(S)),r=win?o.y:o.n;if(o.st)S.st[o.st]++;if(o.p)win?S.win=(S.win||0)+1:S.lose=(S.lose||0)+1;if(r.do){r.do(S);(S.turns=S.turns||[]).push([S.age,o.t,!o.p||win])}
- const text=typeof r.x==='function'?r.x(S):r.x,chips=fx(r.f||{})+(r.do?'<span class="k">Turning point</span>':'');ev.res=1;if(o.p)win?AU.good():AU.bad();else if(!(r.f&&r.f.deed))AU.click();hud();
+function choose(i){const ev=pending,o=ev&&ev.opts&&ev.opts[i];if(!o||ev.res)return;const win=!o.p||R()<P(o.p(S)),r=win?o.y:o.n;if(o.st)S.st[o.st]++;if(o.p)win?S.win=(S.win||0)+1:S.lose=(S.lose||0)+1;if(r.do){r.do(S);(S.turns=S.turns||[]).push([S.age,o.t,!o.p||win,ev.id])}
+ const text=typeof r.x==='function'?r.x(S):r.x,chips=fx(r.f||{})+(r.do?'<span class="k">Turning point</span>':'');ev.res=1;if(o.p)win?AU.good():AU.bad();else if(!(r.f&&r.f.deed))AU.click();AU.gain(r.f);hud();
  if(o.p)SK.burst(win?'good':'bad');else if(r.f&&r.f.deed)SK.burst('good');
- $('#cardSlot').innerHTML=`<div class="panel card stack${o.p&&!win?' shake':''}"><div class="art ${o.p?(win?'good':'bad'):''}">${artFor(ev,o.p?(win?'good':'bad'):(r.f&&r.f.deed>0?'good':''),r.f)}</div><p class="small dim">You chose: ${o.t}</p><p class="q">${text}</p><div class="fx">${chips}</div><div class="row"><button type="button" class="primary" id="go">Continue</button></div></div>`;
- const done=()=>{log(text,o.p?(win?'good':'bad'):'');pending=null;$('#cardSlot').innerHTML='';$('#logPanel').style.display='';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight=''}schedule()};{let hit=false;const once=()=>{if(!hit){hit=true;done()}};$('#go').onclick=ev=>{ev.stopPropagation();once()};const t0=performance.now();$('#cardSlot .card').onclick=()=>{if(performance.now()-t0>450)once()}}$('#go').focus()}
+ const slot=$('#cardSlot'),y0=slot.getBoundingClientRect().top;slot.innerHTML=`<div class="panel card stack res${o.p&&!win?' shake':''}${r.do?' turn':''}"><div class="art ${o.p?(win?'good':'bad'):''}">${artFor(ev,o.p?(win?'good':'bad'):(r.f&&r.f.deed>0?'good':''),r.f)}</div><p class="small dim">You chose: ${o.t}</p><p class="q">${text}</p><div class="fx">${chips}</div><div class="row"><button type="button" class="primary" id="go">Continue</button></div></div>`;
+ {const dy=y0-slot.getBoundingClientRect().top;if(dy&&!CALM.matches)slot.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'})}
+ const done=()=>{{const c=slot.firstElementChild,b=c&&c.getBoundingClientRect();if(c&&b.width){ghost([c],b.left,b.top,b.width)}}log(text,o.p?(win?'good':'bad'):'');pending=null;$('#cardSlot').innerHTML='';$('#cardSlot').focus({preventScroll:true});$('#logPanel').style.display='';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight=''}schedule()};{let hit=false;const once=()=>{if(!hit){hit=true;done()}};$('#go').onclick=ev=>{ev.stopPropagation();once()};const t0=performance.now();$('#cardSlot .card').onclick=()=>{if(performance.now()-t0>450)once()}}$('#go').focus()}
 const JOBF='founder',JOBC='craftsperson',JOBH='care worker';
 /* ---- titles, rarest first: id, name, how to earn it, test ---- */
 const TITLES=[
@@ -1039,7 +1124,7 @@ const TITLES=[
  ['plain','Ordinary and Whole','Lived an ordinary life',(a,avgJoy)=>true]];
 const backTitles=()=>{const had=meta.titles||(meta.titles={});meta.lives.forEach(l=>{const t=TITLES.find(t=>t[1]===l.title);if(t)had[t[0]]=1})};
 function causeOf(){const a=S.age,poor=S.cur.u5>30;if(a<5)return poor?'an infection that could have been treated':'a condition present from birth';if(a<40)return pick(poor?['malaria','a road accident','an infection that went untreated','a sudden illness that didn’t reach a hospital in time']:['a road accident','an accident','a sudden illness']);if(a<70)return pick(['heart disease','cancer','a stroke']);return pick(['heart disease','cancer','pneumonia','old age','old age'])}
-function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.lantern(1);
+function die(){S.dead=true;delete meta.pending;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.gone=1;document.body.classList.add('passing');SK.lantern(1);
  const a=S.age,avgJoy=a?S.joySum/a:S.joy,cause=causeOf();
  // of every title this life earned, prefer one not collected yet, then one not used lately
  backTitles();const won=a<5?[TITLES[0]]:a<18?[TITLES[1]]:TITLES.slice(2).filter(t=>t[3](a,avgJoy)),had=meta.titles||(meta.titles={}),late=meta.lives.slice(0,4).map(l=>l.title),tt=won.find(t=>!had[t[0]]&&t[0]!=='plain')||won.find(t=>!late.includes(t[1]))||won[0],title=tt[1],newTitle=!had[tt[0]];had[tt[0]]=1;meta.recent=Object.keys(S.done);if(S.echo&&S.done[S.echo])meta.lastEcho=S.echo;if(a>=15)meta.prev={c:S.cur.a2,job:S.job,partner:!!S.partner,tree:!!S.flags.tree,deeds:S.deeds,sk:skinOf(),look:lookOf(),sx:S.sex};
@@ -1047,19 +1132,60 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
  if(S.worldEnd)meta.endings[S.worldEnd]=1;const nEnd=Object.keys(meta.endings).length;if(nEnd>=3)A('ends3');if(nEnd>=6)A('ends6');
  if(!S.picked)meta.lit[S.c.a2]=(meta.lit[S.c.a2]||0)+1;meta.worlds[S.sc.id]=1;
  if(a>=90)A('old90');if(a>=100)A('cent');if(S.startWealth<30&&S.wealth>=70&&a>=40)A('rags');if(S.edu===3&&S.c.ter<20)A('scholar');if(S.deeds>=10)A('saint');if(S.kids>=3)A('family');if(S.flags.mig)A('migrant');
- if(a>=S.le+15)A('defy');if(S.peak.wealth>=90)A('rich');if(S.peak.wis>=90)A('wise');if(S.peak.bond>=90)A('loved');if(avgJoy>=75&&a>=30)A('happy');if(S.flags.eng)A('engineer');if(S.flags.unplug)A('unplug');if(S.flags.offgrid)A('offgrid');if(S.job==='founder')A('founder');if(S.peak.wealth>=90&&S.done.lotto&&S.flags.jack)A('jackpot');
+ if(a>=S.le+15)A('defy');if(S.peak.wealth>=90)A('rich');if(S.peak.wis>=90)A('wise');if(S.peak.bond>=90)A('loved');if(avgJoy>=75&&a>=30)A('happy');if(S.flags.eng)A('engineer');if(S.flags.unplug)A('unplug');if(S.flags.offgrid)A('offgrid');if(S.job==='founder')A('founder');if(S.flags.jack)A('jackpot');
  const nLit=Object.keys(meta.lit).length;if(nLit>=5)A('lit5');if(nLit>=20)A('lit20');if(meta.lives.length+1>=10)A('lives10');if(Object.keys(meta.worlds).length>=SC.length)A('worlds4');
  const parts=[['Good deeds',S.karma],['Years',Math.floor(a/10)],['Peace of mind',avgJoy>=70?5:avgJoy>=50?2:0],['New achievements',got.length*5]];if(a<15)parts.push(['Amends for a short life',8]);if(S.wishDone)parts.push(['Wish fulfilled',S.wish[3]]);
  {const sum=parts.reduce((s,p)=>s+p[1],0);if((S.autoN||0)*2>Object.keys(S.done).length)parts.push(['Auto-play (half merit)',-Math.floor(sum/2)])}const total=parts.reduce((s,p)=>s+p[1],0);meta.karma+=total;
  meta.count=(meta.count||meta.lives.length)+1;meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
- S.end={newTitle,title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}const me=S;setTimeout(()=>{if(S===me)endScreen()},a<5?900:1500);
+ S.end={newTitle,title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}const me=S;let gone=false;const go=()=>{APP.removeEventListener('click',go);if(!gone&&S===me){gone=true;endScreen()}};setTimeout(go,a<5?900:1500);setTimeout(()=>{if(!gone)APP.addEventListener('click',go)},60);
 }
 
 /* ================= screens ================= */
 const ui=$('#ui');
-new MutationObserver(()=>document.body.classList.toggle('landing',!!ui.querySelector('.hero'))).observe(ui,{childList:true});
+/* ================= motion helpers: decoration only, never the seeded R ================= */
+const CALM=matchMedia('(prefers-reduced-motion:reduce)'),APP=$('#app');let lastTop=0;APP.addEventListener('scroll',()=>{lastTop=APP.scrollTop},{passive:true});
+// the old screen fades out over the new one, in a shadow root so that its ids stay out of the way
+let GCSS=null;function ghost(nodes,left,top,width,minH){if(CALM.matches||document.hidden||!nodes.length)return;try{if(!GCSS){GCSS=new CSSStyleSheet();GCSS.replaceSync([...document.querySelectorAll('style')].map(s=>s.textContent).join('\n')+'*,*::before,*::after{animation:none!important;transition:none!important}')}
+  document.querySelectorAll('.fadeaway').forEach(x=>x.remove());const g=document.createElement('div'),c=document.createElement('div');g.className='fadeaway';g.setAttribute('aria-hidden','true');g.inert=true;g.style.cssText=`left:${left}px;top:${top}px;width:${width}px`;const r=g.attachShadow({mode:'open'});r.adoptedStyleSheets=[GCSS];c.className='col';c.style.cssText='max-width:none;min-height:'+(minH||0)+'px';c.append(...nodes);r.append(c);document.body.appendChild(g);
+  const a=g.animate([{opacity:1},{opacity:0,transform:'translateY(-12px)'}],{duration:300,easing:'ease-out',fill:'forwards'});a.onfinish=a.oncancel=()=>g.remove()}catch(e){}}
+// count a number up or down in place
+function count(el,from,to,ms=700,fmt=v=>v){if(!el)return;el._n=(el._n||0)+1;if(CALM.matches||document.hidden||from===to){el.textContent=fmt(to);return}const id=el._n,t0=performance.now();el.textContent=fmt(from);(function f(){if(el._n!==id||!el.isConnected)return;const u=Math.min(1,(performance.now()-t0)/ms);el.textContent=fmt(Math.round(lerp(from,to,1-Math.pow(1-u,3))));if(u<1)requestAnimationFrame(f)})()}
+function showStat(k,v){const n=$('#v-'+k),b=$('#b-'+k),to=Math.round(v),was=n._v;n._v=to;if(was==null)void b.offsetWidth;b.style.transform=`translateX(${(v-100).toFixed(1)}%)`;if(was==null||Math.abs(to-was)<2){if(was!==to){n._n=(n._n||0)+1;n.textContent=to}return}
+ count(n,was,to,600);const p=n.closest('.bar');p.querySelectorAll('.delta').forEach(x=>x.remove());if(CALM.matches)return;const d=document.createElement('span');d.className='delta num'+(to<was?' neg':'');d.setAttribute('aria-hidden','true');d.textContent=(to>was?'+':'−')+Math.abs(to-was);d.onanimationend=()=>d.remove();p.appendChild(d)}
+/* medals: one small drawn sign each, on a gold disc */
+const SIGN={tree:'M24 34v-8M24 13l-8 11h4l-5 6h18l-5-6h4z',star:'M24 13l3.3 7 7.7.9-5.700 5.200 1.500 7.600L24 30l-6.800 3.700 1.500-7.600-5.700-5.200 7.700-.9z',coin:'M24 14a10 10 0 100 20 10 10 0 000-20M21 21h6v6h-6z',book:'M24 17c-3-2-7-2-10-1v16c3-1 7-1 10 1 3-2 7-2 10-1V16c-3-1-7-1-10 1zM24 17v16',heart:'M24 33c-8-5-11-9-10-13 1-5 8-5 10 0 2-5 9-5 10 0 1 4-2 8-10 13z',home:'M14 24l10-9 10 9M17 22v11h14V22M22 33v-6h4v6',boat:'M13 28h22l-4 6H17zM23 26V13l9 11h-9M20 25h-5l5-7',hill:'M12 33l8-14 5 8 3-5 8 11zM31 15a2.500 2.500 0 100 .1',globe:'M24 14a10 10 0 100 20 10 10 0 000-20M14 24h20M24 14c-6 6-6 14 0 20 6-6 6-14 0-20',wheel:'M24 14a10 10 0 100 20 10 10 0 000-20M24 14v20M14 24h20M17 17l14 14M31 17L17 31',eye:'M12 24c6-9 18-9 24 0-6 9-18 9-24 0zM24 20.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7',chip:'M18 18h12v12H18zM21 18v-4M27 18v-4M21 34v-4M27 34v-4M18 21h-4M18 27h-4M34 21h-4M34 27h-4',sprout:'M24 34V23M24 25c-7 0-9-4-9-8 6 0 9 3 9 8zM24 22c0-5 3-8 9-8 0 5-3 8-9 8z',luck:'M24 24c-8-1-8-9-3-9 3 0 3 4 3 9 1-8 9-8 9-3 0 3-4 3-9 3 8 1 8 9 3 9-3 0-3-4-3-9-1 8-9 8-9 3 0-3 4-3 9-3z',plug:'M20 13v6M28 13v6M17 19h14v4c0 4-3 6-7 6s-7-2-7-6zM24 29v6',hand:'M15 33l11-11M22 16l10 10 3-4-9-9z',cross:'M21 14h6v7h7v6h-7v7h-6v-7h-7v-6h7z',up:'M14 32l7-8 5 4 8-12M34 16h-6M34 16v6',down:'M14 16l7 8 5-4 8 12M34 32h-6M34 32v-6',again:'M33 20a10 10 0 10 1 7M33 14v6h-6',candle:'M20 34V23h8v11zM24 20c-3-3-1-5 0-8 1 3 3 5 0 8',bud:'M24 34V24M24 24c-6-2-5-9 0-11 5 2 6 9 0 11zM24 30c-4 0-6-2-6-4',moon:'M29 14a10 10 0 104 15c-8 1-11-9-4-15z',sun:'M24 18.500a5.500 5.500 0 100 11 5.500 5.500 0 000-11M24 12v3M24 33v3M12 24h3M33 24h3M15.500 15.500l2 2M30.500 30.500l2 2M32.500 15.500l-2 2M17.500 30.500l-2 2',ring:'M24 15a9 9 0 100 18 9 9 0 000-18'};
+const SIGNOF={old90:'tree',cent:'star',rags:'up',scholar:'book',saint:'heart',family:'home',migrant:'boat',defy:'hill',rich:'coin',wise:'book',loved:'heart',happy:'sun',lit5:'globe',lit20:'globe',lives10:'wheel',worlds4:'wheel',ends3:'eye',ends6:'eye',engineer:'chip',offgrid:'hill',founder:'sprout',jackpot:'luck',unplug:'plug',brief:'candle',cut:'bud',late:'up',fall:'down',never:'again',lucky:'luck',hermit:'hill',found:'sprout',mach:'chip',hands:'hand',heal:'cross',house:'home',abroad:'boat',ever:'tree',joy:'sun',kind:'heart',poor:'moon',alone:'moon',plain:'ring',wish:'star'};
+let medN=0;const medal=id=>{const u='md'+medN++;return`<svg class="mi" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="${u}" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#fff0c4"/><stop offset=".5" stop-color="#e8b862"/><stop offset="1" stop-color="#9a6426"/></radialGradient></defs><g class="ray" fill="#e8c07a" opacity=".5">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<path d="M22.500 6L24 1l1.500 5z" transform="rotate(${a} 24 24)"/>`).join('')}</g><circle cx="24" cy="24" r="18" fill="url(#${u})"/><circle cx="24" cy="24" r="15.300" fill="none" stroke="#7d4d1c" stroke-opacity=".5"/><g transform="translate(5.300 5.300) scale(.78)" fill="none" stroke="#4c2c0e" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="${SIGN[SIGNOF[id]]||SIGN.star}"/></g></svg>`};
+const medCard=(on,id,name,desc,no)=>`<div class="med${on?'':' off'}">${medal(id)}<span><b>${on?name:no}</b><small>${desc}</small></span></div>`;
+function moment(id,head,sub){document.querySelectorAll('.moment').forEach(x=>x.remove());const d=document.createElement('div');d.className='moment';d.setAttribute('aria-hidden','true');d.innerHTML=medal(id)+`<div><b>${head}</b><span>${sub}</span></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3400);SK.lantern(7)}
+/* looking back: the boat sails the life once more; height is how happy each year was, lanterns are the choices */
+function lookBack(L,label,row){const tn=(L.turns||[]).slice(0,8);if(!tn.length)return'';const W=340,H=78,h=L.hist||[],A=Math.max(1,L.age),X=a=>14+a/A*(W-28),J=a=>{let s=0,n=0;for(let i=a-2;i<=a+2;i++)if(h[i]!=null){s+=h[i];n++}return n?s/n:55},Y=a=>66-clamp((J(a)-20)/75,0,1)*44;
+ let d='';for(let a=0;a<=A;a+=Math.max(1,A/40)){const q=Math.min(A,Math.round(a));d+=(d?'L':'M')+X(q).toFixed(1)+' '+Y(q).toFixed(1)}d+=`L${X(A).toFixed(1)} ${Y(A).toFixed(1)}`;
+ return`<div class="fact look" id="look"><span class="small dim">${label}</span><div class="lk-art"><div class="lk-cap"></div></div><svg class="lk-river" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="lkw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aabf1" stop-opacity=".38"/><stop offset="1" stop-color="#6aabf1" stop-opacity="0"/></linearGradient><radialGradient id="lkg"><stop offset="0" stop-color="#ffc46e"/><stop offset="1" stop-color="#ffc46e" stop-opacity="0"/></radialGradient></defs>
+ <path d="${d}L${X(A).toFixed(1)} ${H}L14 ${H}Z" fill="url(#lkw)"/><path d="${d}" fill="none" stroke="#9dc8f7" stroke-opacity=".35" stroke-width="1.500"/><path class="ln" d="${d}" fill="none" stroke="#e8c07a" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/>
+ ${tn.map((t,i)=>{const x=X(t[0]).toFixed(1),y=(Y(t[0])-9).toFixed(1);return`<g data-k="${i}" transform="translate(${x} ${y})"><circle r="15" fill="url(#lkg)" class="gl"/><rect class="bd" x="-3.500" y="-5" width="7" height="9" rx="2.500" fill="${t[2]?'#ffce7a':'#8fa0c0'}"/><circle r="16" fill="transparent"/></g>`}).join('')}
+ <g class="bt"><path d="M-9 -3Q-6 4 0 4T10 -4L7 -2H-7Z" fill="#c98a55"/><path d="M0 -3V-15L7 -5H0" fill="#fff3d8"/></g></svg><div class="lk-list">${tn.map((t,i)=>`<button type="button" data-k="${i}">${row(t)}</button>`).join('')}</div></div>`}
+function turnArt(t){const a=ARTMAP[t[3]]||['water','lantern'],st=stageOf(t[0]);return ART.scene(a[0],a[1],st,{other:a[2],otherLong:a[2]===st?S.sex!=='F':true,long:S.sex==='F',mood:t[2]?'good':'',skin:skinOf(),...lookOf(),tint:String(t[3]).startsWith('rule')?'#ff9ac4':undefined})}
+function lookRun(L){const el=$('#look');if(!el)return;const tn=L.turns.slice(0,8),box=el.querySelector('.lk-art'),cap=el.querySelector('.lk-cap'),ln=el.querySelector('.ln'),bt=el.querySelector('.bt'),gs=[...el.querySelectorAll('g[data-k]')],rows=[...el.querySelectorAll('.lk-list button')],A=Math.max(1,L.age),len=ln.getTotalLength();let cur=-1,auto=true,seen=false,p=0,last=0;
+ const at=t=>t[0]/A,point=u=>{let lo=0,hi=len;const x=14+u*312;for(let i=0;i<12;i++){const m=(lo+hi)/2;ln.getPointAtLength(m).x<x?lo=m:hi=m}return[ln.getPointAtLength(lo),lo/len]};
+ const sail=u=>{const[q,k]=point(u);bt.setAttribute('transform',`translate(${q.x.toFixed(1)} ${(q.y-3).toFixed(1)})`);ln.style.strokeDashoffset=1-k};
+ const show=i=>{if(i===cur||!el.isConnected||S!==L)return;const f=cur<0;cur=i;const o=box.querySelector('.in'),n=document.createElement('div');n.className='in'+(tn[i][2]?'':' dimmed');n.innerHTML=turnArt(tn[i]);box.insertBefore(n,cap);if(f)n.style.animation='none';if(o)setTimeout(()=>o.remove(),CALM.matches?0:800);
+  cap.innerHTML=rows[i].innerHTML;gs.forEach((g,k)=>{g.classList.toggle('on',k===i);g.classList.toggle('lit',k<=i)});rows.forEach((r,k)=>r.classList.toggle('on',k===i))};
+ const jump=i=>{auto=false;p=at(tn[i]);show(i);sail(p);AU.click()};gs.forEach((g,i)=>g.onclick=()=>jump(i));rows.forEach((g,i)=>g.onclick=()=>jump(i));
+ show(0);if(CALM.matches){sail(1);gs.forEach(g=>g.classList.add('lit'));return}sail(0);
+ // sail between choices, rest at each one, then on to the end
+ let hold=0;const step=now=>{if(!el.isConnected||!auto)return;const dt=Math.min(60,now-last);last=now;if(seen&&!document.hidden){if(hold>0)hold-=dt;else{const nx=tn.findIndex((t,i)=>at(t)>p+1e-6),to=nx<0?1:at(tn[nx]);p=Math.min(to,p+dt/1000*Math.max(.09,1/(tn.length*1.6)));sail(p);if(p>=to){if(nx<0)return;let k=nx;while(tn[k+1]&&tn[k+1][0]===tn[nx][0])k++;show(k);hold=1500}}}requestAnimationFrame(step)};
+ new IntersectionObserver((e,o)=>{seen=e[e.length-1].isIntersecting;if(!el.isConnected)o.disconnect()},{threshold:.35}).observe(box);requestAnimationFrame(t=>{last=t;step(t)})}
+// the globe glides to the place first and only then drops its light
+function landOn(W,cv,c,ms){const g=cv.getContext('2d'),arc=g.arc;g.arc=function(x,y,r,...z){arc.call(this,x,y,Math.max(0,r),...z)};if(CALM.matches||!ms)return W.land(c,1);const l0=W.cam.lng,b0=W.cam.lat,dl=((c.lng-l0+540)%360+360)%360-180,t0=performance.now();
+ (function f(){if(!cv.isConnected)return;const u=Math.min(1,(performance.now()-t0)/ms),e=u<.5?4*u*u*u:1-Math.pow(2-2*u,3)/2;W.cam.lng=l0+dl*e;W.cam.lat=b0+(c.lat*.75-b0)*e;W.cam.z=1+.12*e;W.draw(performance.now());if(u<1)requestAnimationFrame(f);else W.land(c,1)})()}
+APP.addEventListener('pointerdown',()=>ui.classList.add('now'),{passive:true});
+{const p=$('#poster');for(let i=0;i<9;i++){const l=document.createElement('i');l.style.cssText=`left:${(4+i*10.500+Math.random()*7).toFixed(1)}%;--d:${(20+Math.random()*16).toFixed(1)}s;--w:-${(Math.random()*34).toFixed(1)}s;--x:${(Math.random()*60-30).toFixed(0)}px;--s:${(.5+Math.random()*.8).toFixed(2)}`;p.appendChild(l)}}
+
+new MutationObserver(ms=>{document.body.classList.toggle('landing',!!ui.querySelector('.hero'));document.body.classList.remove('passing');ui.classList.remove('now');const old=[...ms[0].removedNodes].filter(n=>n.nodeType===1),head=n=>n&&(n.querySelector('h2')||{}).textContent,nw=ui.querySelector('.panel'),same=old.length&&nw&&nw.querySelector('#back')&&head(old.find(n=>n.matches('.panel')))===head(nw);ui.classList.toggle('keep',!!same);if(same||!old.length)return;
+ const bi=old.map(n=>n.querySelector('#birthInfo')).find(Boolean),b=ui.getBoundingClientRect(),y=lastTop;APP.scrollTop=0;lastTop=0;if(!bi||bi.firstChild)ghost(old,b.left,16-y,b.width,APP.clientHeight-32)}).observe(ui,{childList:true});
 const SITENAV=/(^|\.)tox\.tw$|^localhost$|\.github\.io$/.test(location.hostname)?'<nav class="sitenav" aria-label="Other versions"><a href="./" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="kids-en.html" hreflang="en" lang="en">Kids’ version</a></nav>':'';
-function titleScreen(){AUTO.set(false);S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
+function titleScreen(){AUTO.set(false);S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};SK.gone=0;SK.world=null;if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
  const dl=meta.daily&&meta.daily.d===today()?meta.daily:null,n=Math.max(meta.count||0,meta.lives.length),lit=Object.keys(meta.lit).length;
  ui.innerHTML=`<div class="hero">${SITENAV}<p class="lead gold">What kind of AI age will this life see?</p><h1>Born in ${Y0}</h1>
  <p class="lead">Leave your birthplace to chance, or choose it yourself.<br>How much AI you can reach mostly depends on the place.<br>What is truly up to you is how you live this life.</p></div>
@@ -1078,11 +1204,11 @@ function titleScreen(){AUTO.set(false);S=null;clearTimeout(timer);SK.tt=.93;SK.r
  </div>`;
  $('#start').onclick=()=>{AU.init();birthScreen()};$('#autoStart').onclick=()=>{AU.init();birthScreen();AUTO.set(true)};$('#daily').onclick=()=>{AU.init();birthScreen('daily')};$('#pickBtn').onclick=()=>{AU.init();pickScreen()};$('#mAtlas').onclick=()=>{AU.init();atlasScreen()};$('#mShop').onclick=shopScreen;$('#mLives').onclick=livesScreen;$('#mAbout').onclick=aboutScreen;
 }
-function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};if(forced&&forced.a2)newLife(forced);else if(forced==='daily'){forced=null;dailyLife()}else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
- ui.innerHTML=`<div class="panel stack"><p class="small dim" style="padding-right:84px">Right now, about ${(TOTAL_BIRTHS/31557600).toFixed(1)} babies are born on Earth every second. You are one of them.</p><canvas id="map"></canvas><div class="spinname" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
- const cv=$('#map'),W=ART.globe(cv,{lng:S.c.lng+150,points:C.map(c=>({lat:c.lat,lng:c.lng,r:1.3+Math.sqrt(c.births/1e6)*.7,c:meta.lit[c.a2]?'#e8c07a':'#bcd0f2',a:meta.lit[c.a2]?1:.6}))});let i=forced?20:0;const hops=20;cv.onclick=()=>{i=hops};if(!forced){W.spin(S.c,3300);AU.spin(3.3)}
+function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};SK.gone=0;SK.world=null;if(forced&&forced.a2)newLife(forced);else if(forced==='daily'){forced=null;dailyLife()}else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
+ ui.innerHTML=`<div class="panel stack"><p class="small dim" style="padding-right:84px">Right now, about ${(TOTAL_BIRTHS/31557600).toFixed(1)} babies are born on Earth every second. You are one of them.</p><canvas id="map"></canvas><div class="spinname spin" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
+ const cv=$('#map'),W=ART.globe(cv,{lng:S.c.lng+150,points:C.map(c=>({lat:c.lat,lng:c.lng,r:1.3+Math.sqrt(c.births/1e6)*.7,c:meta.lit[c.a2]?'#e8c07a':'#bcd0f2',a:meta.lit[c.a2]?1:.6}))});let i=forced?20:0;const hops=20;cv.closest('.panel').onclick=()=>{i=hops};const t0=performance.now();if(!forced){W.spin(S.c,3300);AU.spin(3.3)}
  (function hop(){if(!S||!cv.isConnected)return;const last=i>=hops,c=last?S.c:drawCountry();$('#spin').textContent=c.name;AU.tick();
-  if(last){W.land(S.c,forced?900:450);AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
+  if(last){$('#spin').className='spinname here';landOn(W,cv,S.c,forced?900:performance.now()-t0<3320?0:450);AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
 }
 /* ---- one wish for this life: id, text, [now, goal], karma ---- */
 const WISH=[
@@ -1100,11 +1226,11 @@ const WISH=[
  ['found','Start a company',()=>[S.job===JOBF?1:0,1],20]];
 const NEEDS={far:'migrate',found:'startup'};
 function offerWish(){const p=WISH.filter(w=>{const[a,b]=w[2]();return a<b*.75&&(w[0]!=='far'||S.c.gni<22000)}),o=[];while(o.length<3&&p.length)o.push(p.splice(Math.floor(R()*p.length),1)[0]);return o}
-function wishHud(){const el=$('#wish');if(!S.wish){if(el)el.hidden=true;return}const[a,b]=S.wish[2]();if(!S.wishDone&&a>=b&&!S.dead){S.wishDone=S.age||1;log('<b class="gold">Wish fulfilled</b>　'+S.wish[1],'good');SK.burst('good');AU.good()}
+function wishHud(){const el=$('#wish');if(!S.wish){if(el)el.hidden=true;return}const[a,b]=S.wish[2]();if(!S.wishDone&&a>=b&&!S.dead){S.wishDone=S.age||1;log('<b class="gold">Wish fulfilled</b>　'+S.wish[1],'good');moment('wish','Wish fulfilled',S.wish[1]);SK.burst('good');AU.wish()}
  if(el){el.hidden=false;el.classList.toggle('gold',!!S.wishDone);el.textContent='Wish: '+S.wish[1]+(S.wishDone?' ✓':b>1?' ('+Math.floor(a)+' / '+b+')':'')}}
 function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked||S.daily?0:(meta.stock.reroll||0);
  const rank=[...C].sort((a,b)=>b.ai-a.ai).indexOf(c)+1;
- $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf(),...lookOf()})}</div>
+ $('#birthInfo').innerHTML=`<div class="stack rv"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf(),...lookOf()})}</div>
  <p class="lead" style="text-align:center">You are born in ${c.the}, in ${S.urban?'a city':'the countryside'}: a ${S.sex==='M'?'boy':'girl'}.${first?'<span class="chip gold">New birthplace</span>':''}</p>
  <p class="small dim" style="text-align:center">Of every 1,000 babies born in the world, ${share<.1?'fewer than 0.1':share.toFixed(1)} are born here.</p>
  ${S.daily?`<p class="small gold" style="text-align:center">Today’s birth · ${S.daily}. Everyone starts here today. Shop items do not apply to this life.</p>`:''}
@@ -1128,7 +1254,7 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
 function lifeScreen(){paused=false;pending=null;if(!S.daily&&meta.prev&&R()<.5){const e=Object.keys(ECHO).filter(k=>ECHO[k](S)&&k!==meta.lastEcho);if(e.length)S.echo=pick(e)}
  ui.innerHTML=`<div class="agebox"><div class="row" style="align-items:baseline"><span class="lead">Age</span><span class="age" id="age">0</span></div><p class="lead" id="where"></p><p class="small" id="yr"></p></div>
  <div class="spacer"></div>
- <div id="cardSlot"></div>
+ <div id="cardSlot" tabindex="-1" style="outline:none"></div>
  <div class="panel stack" id="logPanel"><div id="log" aria-live="polite"></div></div>
  <div class="panel stack">
   <div class="bars">${Object.keys(STAT).map(k=>`<div class="bar"><label><span>${STAT[k][0]}</span><span class="num" id="v-${k}"></span></label><i><b id="b-${k}" style="background:${STAT[k][1]}"></b></i></div>`).join('')}</div>
@@ -1164,27 +1290,27 @@ async function shareCard(ep){const L=S,d=document.createElement('dialog');d.id='
  url=URL.createObjectURL(b);const im=new Image();im.src=url;im.alt='A picture summing up this life';d.querySelector('#cardMsg').before(im);d.querySelector('#cardMsg').textContent='You can also long-press or right-click the picture to save it.';const row=d.querySelector('.row');
  const s=document.createElement('a');s.href=url;s.download='life-card.jpg';const sb=document.createElement('button');sb.type='button';sb.className='primary';sb.textContent='Save picture';sb.onclick=()=>s.click();if(SITENAV)row.prepend(sb);
  let file;try{file=new File([b],'life-card.jpg',{type:'image/jpeg'})}catch(_){}if(SITENAV&&file&&navigator.canShare&&navigator.canShare({files:[file]})){const q=document.createElement('button');q.type='button';q.textContent='Share';q.onclick=()=>navigator.share({files:[file]}).catch(()=>{});sb.after(q)}(SITENAV?sb:d.querySelector('#cardClose')).focus()}
-function endScreen(){AU.farewell();const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.sc);
+function endScreen(){AU.farewell();const e=S.end;if(e.newTitle||e.got.length)setTimeout(()=>{if(S&&S.end===e)AU.medal()},3200);const c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.sc);
  const kid=S.sex==='M'?'son':'daughter';
- let ep=`Born in ${Y0} in ${S.urban&&S.cur===c?'a city':'the countryside'} in ${c.the}, the ${kid} of ${an(famLabel(S.pct))} family. `;
+ let ep=`Born in ${Y0} in ${S.bornUrban?'a city':'the countryside'} in ${c.the}, the ${kid} of ${an(famLabel(S.pct))} family. `;
  if(a<5)ep+=`${cap(she())} had time for only a few looks at the world. In ${c.the}, that is the story of ${Math.round(c.u5)} children in every 1,000. `;
- else{ep+=cap(she())+(S.edu===3?' finished university':S.edu===2?' got as far as secondary school':S.edu===1?' had only primary school':' never went to school');ep+=S.job?` and worked a lifetime as ${an(S.job)}. `:a<20?' and did not get the chance to grow up. ':` and lived by ${her()} own two hands. `;
+ else{ep+=cap(she())+(S.edu===3?' finished university':S.edu===2?' got as far as secondary school':S.edu===1?' had only primary school':' never went to school');ep+=S.job==='career changer'?', then changed careers and started again. ':/^free/.test(S.job)?', and later did what '+she()+' loved. ':S.job?` and worked a lifetime as ${an(S.job)}. `:a<20?' and did not get the chance to grow up. ':` and lived by ${her()} own two hands. `;
   if(S.flags.mig)ep+=`Later ${she()} crossed the sea and settled in ${S.cur.the}. `;if(S.partner)ep+=S.kids?`${cap(she())} had a partner and raised ${pl(S.kids,'child','children')}. `:`${cap(she())} had someone to grow old with. `;
   if(S.deeds>=4)ep+=`People who knew ${him()} say ${she()} always thought of others first. `;else if(S.deeds===0&&a>30)ep+=`${cap(she())} lived ${her()} days well and owed nobody anything. `}
  ep+=`${a<1?'Before '+her()+' first birthday':'At '+a}, ${she()} died of ${e.cause}.`;
- ui.innerHTML=`<div class="spacer" style="min-height:40px;flex:0 0 5vh"></div><div class="panel stack">
+ ui.innerHTML=`<div class="spacer" style="min-height:40px;flex:0 0 5vh"></div><div class="panel stack rv">
  <div class="row" style="gap:16px;flex-wrap:nowrap;align-items:flex-start">${sealHTML(e.title)}
-  <div class="stack" style="gap:4px"><h2>Lived <span class="num">${a}</span> years</h2><p class="dim">${c.name} · ${Y0}–${Y0+a}</p><p class="small dim">Life expectancy here: ${S.le} years${a>=S.le?`; you outlived it by ${Math.round(a-S.le)} year${Math.round(a-S.le)===1?'':'s'}`:''}</p></div></div>
+  <div class="stack" style="gap:4px"><h2>Lived <span class="num" id="eAge">${a}</span> years</h2><p class="dim">${c.name} · ${Y0}–${Y0+a}</p><p class="small dim">Life expectancy here: ${S.le} years${a>=S.le?`; you outlived it by ${Math.round(a-S.le)} year${Math.round(a-S.le)===1?'':'s'}`:''}</p></div></div>
  <div class="art">${ART.scene('water',a<18?'star':'lantern',stageOf(a),{fx:'lanterns',long:S.sex==='F',skin:skinOf(),...lookOf(),wave:true})}</div>
  <p class="epitaph">${ep}</p>
+ ${lookBack(S,'The choices that changed this life',t=>`<span class="num dim">Age ${t[0]}</span>&ensp;${t[1]}${t[2]?'':'<span class="dim"> (it didn’t work out)</span>'}`)}
  <div class="art">${ART.strip(stageOf(a),Object.values(STAGE_ZH),{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>
  <div class="fact"><span class="small dim">The world path of this life</span><b style="color:${S.sc.color}">${S.sc.name}</b>${S.worldEnd?'':`<img class="endimg wide" src="img/world-${S.sc.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`}<span class="small dim">${S.sc.desc} ${cap(S.cur.the)} saw its AI resources go from ${Math.round(S.cur===c?a0:S.cur.ai)} to ${Math.round(a1)}.</span>${S.sc.id==='rule'?(S.worldEnd?`<b style="margin-top:6px">How the world ended: ${ENDINGS[S.worldEnd][0]}</b><img class="endimg" src="img/end-${S.worldEnd}.jpg" alt="" loading="lazy"><span class="small dim">${ENDINGS[S.worldEnd][1]} (${Object.keys(meta.endings).length} / 6 endings seen)</span>`:'<span class="small dim" style="display:block;margin-top:6px">You did not live to 2082, and never saw what this world finally decided.</span>'):''}</div>
- ${(S.turns||[]).length?`<div class="fact"><span class="small dim">The choices that changed this life</span><div class="stack" style="gap:2px;margin-top:4px">${S.turns.slice(0,8).map(t=>`<span class="small"><span class="num dim">Age ${t[0]}</span>&ensp;${t[1]}${t[2]?'':'<span class="dim"> (it didn’t work out)</span>'}</span>`).join('')}</div></div>`:''}
- <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>${p[1]>0?'+':''}${p[1]}</span>`).join('')}<span><b>Merit from this life</b></span><span class="gold"><b>+${e.total}</b></span></div>
- ${S.wish&&!S.wishDone?`<p class="small dim">The wish “${S.wish[1]}” did not come true. Perhaps in the next life.</p>`:''}${e.newTitle||e.got.length?`<div class="row">${e.newTitle?`<span class="chip gold">New title: ${e.title} (${Object.keys(meta.titles).length} / ${TITLES.length})</span>`:''}${e.got.map(id=>`<span class="chip gold">Achievement: ${ACH[id][0]}</span>`).join('')}</div>`:''}
+ <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>${p[1]>0?'+':''}${p[1]}</span>`).join('')}<span><b>Merit from this life</b></span><span class="gold"><b id="eSum">+${e.total}</b></span></div>
+ ${S.wish&&!S.wishDone?`<p class="small dim">The wish “${S.wish[1]}” did not come true. Perhaps in the next life.</p>`:''}${e.newTitle||e.got.length?`<div class="row">${e.newTitle?`<span class="award">${medal((TITLES.find(t=>t[1]===e.title)||[])[0])}New title: ${e.title} (${Object.keys(meta.titles).length} / ${TITLES.length})</span>`:''}${e.got.map(id=>`<span class="award">${medal(id)}Achievement: ${ACH[id][0]}</span>`).join('')}</div>`:''}
  <p class="small dim">${Object.keys(meta.lit).length} / ${C.length} birthplaces lit · ${Object.keys(meta.worlds).length} / ${SC.length} world paths seen · total merit ${meta.karma}</p>
  <div class="row stick"><button class="primary" id="again" type="button">Next life</button><button id="toShop" type="button">Merit Shop</button><button id="toAtlas" type="button">See this world path</button><button id="mkCard" type="button">Make a picture</button><button id="copy" type="button">Copy this life</button><button class="ghost" id="home" type="button">Back to the landing</button></div></div>`;
- const sc=S.sc,cc=S.cur;$('#again').onclick=()=>birthScreen();$('#mkCard').onclick=()=>shareCard(ep);$('#copy').onclick=()=>{const txt='Born in '+Y0+': '+e.title+' | '+c.name+', lived '+a+' years ('+Y0+'–'+(Y0+a)+')\n'+ep+'\nWorld path: '+sc.name+(S&&S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='Copied'},()=>{$('#copy').textContent='Couldn’t copy. Please select the text by hand'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
+ const sc=S.sc,cc=S.cur;lookRun(S);count($('#eAge'),0,a,900);count($('#eSum'),0,e.total,1100,v=>'+'+v);$('#again').onclick=()=>birthScreen();$('#mkCard').onclick=()=>shareCard(ep);$('#copy').onclick=()=>{const txt='Born in '+Y0+': '+e.title+' | '+c.name+', lived '+a+' years ('+Y0+'–'+(Y0+a)+')\n'+ep+'\nWorld path: '+sc.name+(S&&S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='Copied'},()=>{$('#copy').textContent='Couldn’t copy. Please select the text by hand'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
 }
 function pickScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>Choose a birthplace</h2>${back}</div>
  <p class="dim small">If you want to know what being born somewhere is like, pick it here. A chosen life still earns merit but does not light up the map. Family means, sex and the world path stay random.</p>
@@ -1196,7 +1322,7 @@ function pickScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="
   $('#pickList').querySelectorAll('button').forEach(b=>b.onclick=()=>birthScreen(BY[b.dataset.c]))};
  $('#pickQ').oninput=draw;draw();$('#pickQ').focus();
 }
-const back=`<button class="ghost" id="back" type="button">← Back to the landing</button>`;
+const back=`<button class="ghost" style="margin-right:120px" id="back" type="button">← Back to the landing</button>`;
 function shopScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>Merit Shop</h2>${back}</div><p class="dim">Merit <b class="gold num">${meta.karma}</b> · Earned by doing good, living long, and living gladly.</p>
  <div class="list">${PERKS.map(p=>{const have=p.perm?meta.own[p.id]:(meta.stock[p.id]||0);return`<div class="item"><div><b>${p.name}</b>${p.perm?'':` <span class="small dim">Owned: ${have}</span>`}<br><span class="small dim">${p.desc}</span></div><button type="button" data-p="${p.id}" ${p.perm&&have||meta.karma<p.cost?'disabled':''}>${p.perm&&have?'Owned':p.cost+' merit'}</button></div>`}).join('')}</div>
  <div class="row"><button class="primary" id="start2" type="button">Be reborn</button></div></div><div class="spacer"></div>`;
@@ -1206,10 +1332,10 @@ function shopScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="
 function livesScreen(){S=null;backTitles();const lit=Object.keys(meta.lit);
  ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>Past Lives</h2>${back}</div>
  <p class="dim small">Gold dots are places you have been born: ${lit.length} / ${C.length}. The bigger the dot, the more children are born there each year.</p><canvas id="map"></canvas>
- <h3>Achievements ${Object.keys(meta.ach).length} / ${Object.keys(ACH).length}</h3><div class="row">${Object.keys(ACH).map(id=>`<span class="chip ${meta.ach[id]?'gold':'dim'}" title="${ACH[id][1]}">${meta.ach[id]?ACH[id][0]:'?'}<span class="small dim">${ACH[id][1]}</span></span>`).join('')}</div>
- <h3>Titles ${Object.keys(meta.titles).length} / ${TITLES.length}</h3><div class="row">${TITLES.map(t=>`<span class="chip ${meta.titles[t[0]]?'gold':'dim'}">${meta.titles[t[0]]?t[1]:'?'}<span class="small dim">${t[2]}</span></span>`).join('')}</div>
+ <h3>Achievements ${Object.keys(meta.ach).length} / ${Object.keys(ACH).length}</h3><div class="meds">${Object.keys(ACH).map(id=>medCard(meta.ach[id],id,ACH[id][0],ACH[id][1],'?')).join('')}</div>
+ <h3>Titles ${Object.keys(meta.titles).length} / ${TITLES.length}</h3><div class="meds">${TITLES.map(t=>medCard(meta.titles[t[0]],t[0],t[1],t[2],'?')).join('')}</div>
  <h3>AI Takeover endings ${Object.keys(meta.endings).length} / 6</h3>${endGallery()}
- <h3>Lives lived</h3><div class="list">${meta.lives.length?meta.lives.map((l,i)=>`<div class="item"><span>Life ${meta.lives.length-i} · ${BY[l.c]?BY[l.c].name:l.c} · ${l.sex==='M'?'M':'F'} · <b>${l.title}</b></span><span class="num dim">${l.age} yrs · +${l.k}</span></div>`).join(''):'<p class="dim">No lives yet. Go back to the landing and press “Be born” to begin the first.</p>'}</div></div>`;
+ <h3>Lives lived</h3><div class="list">${meta.lives.length?meta.lives.map((l,i)=>`<div class="item"><span>Life ${Math.max(meta.count||0,meta.lives.length)-i} · ${BY[l.c]?BY[l.c].name:l.c} · ${l.sex==='M'?'M':'F'} · <b>${l.title}</b></span><span class="num dim">${l.age} yrs · +${l.k}</span></div>`).join(''):'<p class="dim">No lives yet. Go back to the landing and press “Be born” to begin the first.</p>'}</div></div>`;
  $('#back').onclick=titleScreen;drawMap($('#map'),{lit:meta.lit});
 }
 function aboutScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>Data and Methods</h2>${back}</div>
@@ -1270,7 +1396,7 @@ function atlasDraw(){const{sc,y,sel}=AT,v=c=>aiAt(c,y,sc);
 }
 
 /* ================= boot ================= */
-function start(d){load();if(d&&d.meta&&d.meta.lives&&d.meta.lives.length>=meta.lives.length)meta=Object.assign(meta,d.meta);
+function start(d){load();if(d&&d.meta&&d.meta.lives&&d.meta.lives.length>=meta.lives.length)meta=Object.assign(meta,d.meta);if(meta.pending){for(const k in meta.pending)meta.stock[k]=(meta.stock[k]||0)+1;delete meta.pending;save()}
  speed=[1,2,4].includes(meta.speed)?meta.speed:1;$('#sndBtn').textContent='Sound: '+(meta.sound?'on':'off');SK.build();SK.lantern(Math.min(30,3+meta.lives.length));for(const l of SK.lanterns)l.y=l.top+R()*60;
  requestAnimationFrame(t=>SK.frame(t));titleScreen()}
 const hot=window.claude&&window.claude.hot;

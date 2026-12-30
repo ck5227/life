@@ -83,6 +83,18 @@ const MUS = (() => {
   const CB = [[35, [59, 62, 66]], [43, [59, 62, 67]], [38, [62, 66, 69]], [45, [61, 64, 69]], [43, [59, 62, 67]], [42, [61, 66, 69]], [40, [59, 64, 67]], [45, [61, 64, 69]]];
   const REST = [[43, [59, 62, 67]], [45, [61, 64, 69]]];
   const FORM = [[A, CA], [A2, CA2], [B, CB], [A2, CA2], [null, REST]];
+  /* ---- "Downstream": a second song, in G, that takes turns with the theme ---- */
+  const G1 = [74, 0, 0, 71, 67, 0, 71, 0, 74, 0, 76, 0, 74, 0, 69, 0, 71, 0, 0, 67, 64, 0, 67, 0, 72, 0, 71, 0, 67, 0, 0, 0,
+    74, 0, 0, 71, 67, 0, 71, 0, 76, 0, 79, 0, 76, 0, 72, 0, 72, 0, 76, 0, 74, 72, 69, 0, 69, 0, 0, 0, 66, 0, 0, 0];
+  const G2 = G1.slice(0, 48).concat([74, 0, 72, 0, 69, 0, 66, 0, 67, 0, 0, 0, 0, 0, 0, 0]);
+  const GB = [79, 0, 0, 76, 79, 0, 83, 0, 84, 0, 83, 0, 79, 0, 76, 0, 83, 0, 0, 79, 74, 0, 79, 0, 81, 0, 78, 0, 74, 0, 0, 0,
+    76, 0, 79, 0, 84, 0, 83, 0, 83, 0, 79, 0, 74, 0, 0, 0, 76, 0, 72, 0, 76, 0, 81, 0, 78, 0, 0, 0, 74, 0, 0, 0];
+  const DG = [43, [59, 62, 67]], DD = [38, [57, 62, 66]], DE = [40, [59, 64, 67]], DC = [36, [60, 64, 67]], DB = [35, [59, 62, 67]], DA = [45, [60, 64, 69]];
+  const C1 = [DG, [42, [57, 62, 66]], DE, DC, DB, DC, DA, DD], C2 = C1.slice(0, 6).concat([[38, [60, 62, 66]], DG]), C3 = [DE, DC, DG, DD, DC, DB, DA, DD];
+  // the two resting bars at the end of each song lean into the key of the other one
+  FORM[4][1] = [DE, [38, [60, 62, 66]]];
+  const FORM2 = [[G1, C1], [G2, C2], [GB, C3], [G2, C2], [null, [DE, [45, [61, 64, 67]]]]];
+  const minorG = m => { const p = ((m % 12) + 12) % 12; return p === 11 || p === 4 || p === 6 ? m - 1 : m; };
   const LEN = FORM.reduce((s, f) => s + f[1].length * 8, 0);
   // the same tune in the minor, for the worlds that go wrong
   const minor = m => { const p = ((m % 12) + 12) % 12; return p === 6 || p === 11 || p === 1 ? m - 1 : m; };
@@ -99,8 +111,8 @@ const MUS = (() => {
 
   // st: { stage, ai (0..1), dark, reg, hush }
   function life(b, t, step, st) {
-    const S = STAGE[st.stage] || STAGE.title; let q = step % LEN, sec = 0; while (q >= FORM[sec][1].length * 8) { q -= FORM[sec][1].length * 8; sec++; }
-    const [mel, chords] = FORM[sec], bar = Math.floor(q / 8), ph = q % 8, k = S.b, N = st.dark ? minor : m => m, [root, ch0] = chords[bar], ch = ch0.map(N), cyc = Math.floor(step / LEN), quiet = st.hush ? .55 : 1, rise = .84 + .26 * Math.sin(Math.PI * (bar + .5) / chords.length);
+    const S = STAGE[st.stage] || STAGE.title; const cyc = Math.floor(step / LEN), two = cyc % 2 === 1, F = two ? FORM2 : FORM; let q = step % LEN, sec = 0; while (q >= F[sec][1].length * 8) { q -= F[sec][1].length * 8; sec++; }
+    const [mel, chords] = F[sec], bar = Math.floor(q / 8), ph = q % 8, k = S.b, N = st.dark ? (two ? minorG : minor) : m => m, [root, ch0] = chords[bar], ch = ch0.map(N), quiet = st.hush ? .55 : 1, rise = .84 + .26 * Math.sin(Math.PI * (bar + .5) / chords.length);
     const hum = () => (Math.random() - .5) * .018, mid = sec === 2, last = sec === 4;
     if (ph === 0) {
       b.pad([N(root) + 12, ...ch], t, k * 8, last ? .02 : .026, st.dark ? 480 : S.drum ? 820 : 640);
@@ -108,7 +120,9 @@ const MUS = (() => {
       if (S.drum === 2 && !st.hush) b.bass(N(root) + 12, t + k * 5, k * 2, .06);
     }
     // a second voice answers in the long notes, once the tune has been heard
-    if (!last && !mid && ph === 0 && st.stage !== 'child' && st.stage !== 'end' && (sec === 1 || sec === 3 || cyc % 2)) { const g = ch[(bar + cyc) % 3]; b.sing(cyc % 2 ? 'flute' : 'cello', g, t + k * 2, k * 5.4, cyc % 2 ? .022 : .028, .35); }
+    if (!last && !mid && ph === 0 && st.stage !== 'child' && st.stage !== 'end' && (sec === 1 || sec === 3 || cyc > 1)) { const g = ch[(bar + cyc) % 3]; b.sing(cyc % 2 ? 'flute' : 'cello', g, t + k * 2, k * 5.4, cyc % 2 ? .022 : .028, .35); }
+    // strings gather under the last return of the tune, in the full middle of a life
+    if (sec === 3 && ph === 0 && !st.hush && (st.stage === 'young' || st.stage === 'mid')) { b.sing('cello', ch[0] - 12, t, k * 7.4, .026, -.45); b.sing('cello', ch[2], t + .03, k * 7.4, .02, .45); if (bar > 3) b.sing('flute', ch[1] + 12, t + .05, k * 7, .014, .2); }
     if (last && ph % 2 === 0 && st.stage !== 'end') b.play('harp', ch[(ph / 2) % 3] + (ph > 3 ? 12 : 0), t, .075, ph / 5 - .6, .6);
     if (S.drum && !st.hush && (sec === 1 || last) && bar === chords.length - 1 && ph === 4) b.swell(t, k * 4, .03);
     let note = mel ? mel[q] : 0;
@@ -118,7 +132,7 @@ const MUS = (() => {
       if (col === 'flute' || (S.flute && mid && !col)) { b.sing('flute', m, t, held * k * .95, .062, .15); b.play('harp', m - 12, t + .01, v * .35, -.2, .5); }
       else if (col === 'cello' || (S.cello && mid && !col)) { b.sing('cello', m - 12, t, held * k * .95, .07, -.15); b.play('piano', m, t + hum(), v * .35, .15, .5, 3000); }
       else if (col) { if (col === 'lute' && ph === 0) b.play('lute', N(note) + (st.dark ? 1 : 2), t - .07 > 0 ? t - .07 : t, v * .35, .1, .4); b.play(col, m, t + hum(), v * 1.15, .12, .5); if (held > 2) b.play(col, m - 12, t + k, v * .4, -.2, .5); }
-      else { const old = st.stage === 'old' && cyc % 2; if (old) b.sing('flute', m, t, held * k * .9, .055, .1); else b.play(S.lead, m + S.oct, t + hum(), v, .08, S.lead === 'box' ? .55 : .45, st.stage === 'end' ? 2600 : 5200); }
+      else { const old = st.stage === 'old' && two; if (old) b.sing('flute', m, t, held * k * .9, .055, .1); else b.play(S.lead, m + S.oct, t + hum(), v, .08, S.lead === 'box' ? .55 : .45, st.stage === 'end' ? 2600 : 5200); }
       if (S.lead === 'piano' && ph === 0 && !col) b.play('piano', ch[0], t + hum(), v * .4, -.15, .45, 2600); // left hand
       if (st.stage === 'mid' && sec === 1 && held > 1) b.sing('cello', N(ch0[0]), t, held * k, .03, -.3);
     }
@@ -161,6 +175,16 @@ const MUS = (() => {
       A: [78, 0, 74, 0, 81, 0, 78, 0, 79, 0, 76, 0, 83, 0, 0, 0, 81, 0, 78, 0, 74, 0, 78, 0, 76, 0, 73, 0, 69, 0, 0, 0],
       B: [86, 0, 0, 85, 83, 0, 81, 0, 83, 0, 0, 81, 79, 0, 78, 0, 79, 0, 81, 0, 83, 0, 79, 0, 81, 0, 76, 0, 81, 0, 0, 0],
       CA: [[38, [62, 66, 69]], [40, [59, 64, 67]], [35, [59, 62, 66]], [45, [57, 61, 64]]], CB: [[35, [59, 62, 66]], [43, [59, 62, 67]], [40, [59, 64, 67]], [45, [57, 61, 64]]] });
+  TUNES.push(
+    { b: .21, lead: 'kalimba',
+      A: [79, 0, 74, 79, 83, 0, 79, 0, 76, 0, 79, 0, 83, 0, 0, 0, 84, 0, 83, 81, 79, 0, 76, 0, 81, 0, 78, 0, 74, 0, 0, 0],
+      B: [84, 0, 88, 0, 84, 0, 79, 0, 86, 0, 81, 0, 78, 0, 81, 0, 83, 0, 86, 0, 83, 79, 74, 0, 81, 0, 78, 0, 74, 0, 0, 0],
+      CA: [[43, [59, 62, 67]], [40, [59, 64, 67]], [36, [60, 64, 67]], [38, [57, 62, 66]]], CB: [[36, [60, 64, 67]], [38, [57, 62, 66]], [43, [59, 62, 67]], [38, [57, 62, 66]]] },
+    { b: .24, lead: 'marimba',
+      A: [77, 0, 81, 0, 84, 0, 81, 0, 79, 0, 76, 0, 72, 0, 76, 0, 77, 0, 81, 0, 86, 0, 81, 0, 82, 0, 81, 79, 77, 0, 0, 0],
+      B: [86, 0, 82, 0, 77, 0, 82, 0, 84, 0, 79, 0, 76, 0, 79, 0, 81, 0, 84, 0, 89, 0, 84, 0, 88, 0, 86, 84, 79, 0, 0, 0],
+      CA: [[41, [57, 60, 65]], [36, [55, 60, 64]], [38, [57, 62, 65]], [46, [58, 62, 65]]], CB: [[46, [58, 62, 65]], [36, [55, 60, 64]], [41, [57, 60, 65]], [36, [55, 60, 64]]] });
+  const HAND = { SSF: 'x.oxxo.o', SAS: 'x.ooxo.o', MEA: 'xo.xx.o.', LCN: 'x..x..xo', EAS: 'o...o.o.' };
   const GUEST = { EAS: 'harp', ECS: 'box', NAC: 'guitar', LCN: 'guitar', MEA: 'lute', SAS: 'lute', SSF: 'kalimba' };
   // Each tune plays A A B A twice, then hands over to the next one.
   function kids(b, t, step, st = {}) {
@@ -169,7 +193,7 @@ const MUS = (() => {
     if (part === 0 && q === 0 && !second && step) [60, 64, 67, 72, 76, 79].forEach((m, i) => b.play('harp', m + ch[0] - 60, t + i * .03, .05, i * .15 - .4, .5));
     if (B2 && ph === 0) b.sing('flute', ch[2] + 12, t, T.b * 6, .02, .4);
     if (part === 3 && second && bar === 3 && ph > 3) { b.thump(t, .1 + ph * .008, 420 - ph * 40, 150, .12); if (ph === 4) b.swell(t, T.b * 4, .025); }
-    if (st.reg === 'SSF' || st.reg === 'LCN') { if ([0, 3, 6].includes(ph)) b.thump(tt, .05, 330, 230, .08); }
+    { const d = HAND[st.reg] && HAND[st.reg][ph]; if (d === 'x') b.thump(tt, .06, 210, 120, .14); if (d === 'o') b.thump(tt, .045, 340, 235, .08); }
     if (n) { b.play(guest || T.lead, n, tt, ph === 0 ? .17 : .135, ph % 2 ? .2 : -.2, .35); if (second && ph % 4 === 0) b.play('glock', n + 12, tt, .035, .35, .6); }
     if (ph === 0) { b.bass(root, t, T.b * 3.4, .17); b.thump(t, .16); b.pad(ch, t, T.b * 8, .009, 900); }
     if (ph === 4) { b.bass(root + 7, t, T.b * 2, .12); b.thump(t, .12); }
@@ -210,22 +234,57 @@ const MUS = (() => {
       o.connect(lp); lp.connect(am); am.connect(g); panner(g, pan, pan, t, d); o.start(t); o.stop(t + d + .03);
     };
     const chirp = (t, vol, pan) => { const f = 2300 + Math.random() * 1900, n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) glide(t + i * .13, ['sine', [f, f * (1.12 + Math.random() * .2), f * .96], .09, vol, 9000, 0], pan); };
+    // thunder a long way off: a dull crack, then a roll that wanders
+    const thunder = (t, p = 0) => { whoosh(t, .5, .1, 420, 120, p, p); whoosh(t + .12, 2.6, .42, 130, 55, p, -p * .5); on(() => { b.thump(t + .1, .1, 70, 34, 1.1); b.thump(t + .75, .06, 58, 32, .9); }); };
     // ambience: a bed of filtered noise plus chance events, faded in and out by itself
     let bed = null;
-    const BED = { birds: [.024, 900], forest: [.024, 700], waves: [.11, 620], city: [.1, 340], rain: [.05, 2600], crowd: [.07, 700], wind: [.12, 520], night: [.03, 600], machine: [.03, 1400] };
+    const BED = { birds: [.024, 900], forest: [.024, 700], waves: [.11, 620], city: [.1, 340], rain: [.05, 2600], crowd: [.07, 700], wind: [.12, 520], night: [.03, 600], machine: [.03, 1400], storm: [.07, 1900], snow: [.1, 430], heat: [.03, 900], memory: [.016, 620], lanterns: [.07, 520] };
     const place = (kind, secs = 13) => {
       const t = now(); if (bed && bed.until > t) { if (bed.kind === kind) return; bed.g.gain.cancelScheduledValues(t); bed.g.gain.setTargetAtTime(0, t, .35); bed.s.stop(t + 2); bed.until = 0; } bed = null; if (!BED[kind]) return;
-      const [vol, cut] = BED[kind], s = c.createBufferSource(), f = c.createBiquadFilter(), sw = c.createGain(), g = c.createGain(), end = t + secs; s.buffer = nb; s.loop = true; f.type = kind === 'rain' || kind === 'machine' ? 'bandpass' : 'lowpass'; f.frequency.value = cut; f.Q.value = .5;
-      if (kind === 'waves' || kind === 'wind') { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = kind === 'waves' ? .14 : .22; sw.gain.value = .58; lg.gain.value = .42; l.connect(lg); lg.connect(sw.gain); l.start(t); l.stop(end); }
+      const [vol, cut] = BED[kind], s = c.createBufferSource(), f = c.createBiquadFilter(), sw = c.createGain(), g = c.createGain(), end = t + secs; s.buffer = nb; s.loop = true; f.type = kind === 'rain' || kind === 'machine' || kind === 'storm' ? 'bandpass' : 'lowpass'; f.frequency.value = cut; f.Q.value = .5;
+      if (['waves', 'wind', 'storm', 'snow', 'lanterns'].includes(kind)) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = kind === 'waves' ? .14 : .22; sw.gain.value = .58; lg.gain.value = .42; l.connect(lg); lg.connect(sw.gain); l.start(t); l.stop(end); }
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 1.6); g.gain.setValueAtTime(vol, end - 3); g.gain.linearRampToValueAtTime(0, end); s.connect(f); f.connect(sw); sw.connect(g); panner(g, -.15, .15, t, secs); s.start(t); s.stop(end + .1); bed = { kind, g, s, until: end };
       const every = (gap, fn) => { for (let x = t + .8 + Math.random() * gap; x < end - 1.4; x += gap * (.5 + Math.random())) fn(x, Math.random() * 1.4 - .7); };
       if (kind === 'birds') every(1.9, (x, p) => chirp(x, .028, p)); if (kind === 'forest') { every(1.4, (x, p) => chirp(x, .028, p)); every(4.5, (x, p) => glide(x, ['sine', [900, 1250, 1000], .35, .016, 4000, 0], p)); }
       if (kind === 'waves') every(5, (x, p) => glide(x, ['triangle', [1250, 1500, 1050], .32, .012, 2600, 0], p)); if (kind === 'city') every(4.6, (x, p) => whoosh(x, 1.3, .06, 300, 700, p, -p));
       if (kind === 'rain') every(.24, (x, p) => glide(x, ['sine', [1700 + p * 700, 900], .04, .012, 5000, 0], p)); if (kind === 'crowd') every(.8, (x, p) => glide(x, ['triangle', [230 + p * 90, 280 + p * 90, 210 + p * 90], .3, .026, 900, 0], p));
+      if (kind === 'storm') { every(.2, (x, p) => glide(x, ['sine', [1700 + p * 700, 900], .04, .013, 5000, 0], p)); every(6.5, (x, p) => thunder(x, p)); }
+      if (kind === 'snow') every(2.3, (x, p) => on(() => b.play('glock', [86, 88, 90, 93, 95][Math.floor(Math.random() * 5)], x, .016, p, .9)));
+      if (kind === 'heat') every(2.2, (x, p) => glide(x, ['sine', [4300, 4700, 4400], 1.5, .026, 9000, 46], p));
+      if (kind === 'memory') { [78, 76, 74, 69, 71, 73, 76].forEach((m, i) => on(() => b.play('box', m, t + .7 + i * .62 + (i > 3 ? .5 : 0), .05 - i * .003, .5 - i * .15, .95, 3200))); }
+      if (kind === 'lanterns') every(1.7, (x, p) => on(() => b.play('harp', [69, 74, 76, 78, 81][Math.floor(Math.random() * 5)], x, .035, p, .8)));
       if (kind === 'night') every(.9, (x, p) => glide(x, ['sine', [4200, 4300], .22, .018, 8000, 28], p)); if (kind === 'machine') every(1.1, (x, p) => glide(x, ['sine', [880 * (1 + (p > 0 ? .5 : 0)), 880], .07, .011, 4000, 0], p));
     };
+    // one small sound for each thing a choice can give; the same things sink when they are lost
+    const STEP = [0, 2, 4, 7], GIVE = {
+      wealth: (t, i, p) => { b.play('glock', 93 + STEP[i], t, .05, p, .35); b.play('glock', 98 + STEP[i], t + .055, .045, p, .35); b.hiss(t, .03, .02, 7000, 'highpass', p); },
+      bond: (t, i, p) => { b.play('kalimba', 69 + STEP[i], t, .11, p, .5); b.play('kalimba', 74 + STEP[i], t + .11, .09, p, .5); },
+      wis: (t, i, p) => { b.hiss(t, .13, .05, 2300 + i * 300, 'bandpass', p); b.play('box', 81 + STEP[i], t + .07, .05, p, .5); },
+      hp: (t, i, p) => { b.play('marimba', 66 + STEP[i], t, .1, p, .4); b.play('marimba', 74 + STEP[i], t + .08, .09, p, .4); },
+      joy: (t, i, p) => { b.play('box', 78 + STEP[i], t, .07, p, .5); b.play('uke', 66 + STEP[i], t, .05, p, .3); },
+      deed: (t, i, p) => { b.play('harp', 74 + STEP[i], t, .1, p, .6); b.play('glock', 86 + STEP[i], t + .05, .035, p, .8); },
+    };
+    const run = (ins, ms, gap, vol, wetness = .5, t = now()) => on(() => ms.forEach((m, i) => b.play(ins, m, t + i * gap, vol, (i % 2 ? .3 : -.3), wetness)));
+    let turnNo = 0;
     return {
-      place, whoosh, pop,
+      place, whoosh, pop, thunder(p) { thunder(now(), p); },
+      // follows the icons drawn by ART.scene({gain}): the two largest changes, up to four each
+      gain(f, delay = 0) { const t = now() + delay; on(() => Object.keys(f || {}).filter(k => GIVE[k] && f[k]).sort((x, y) => Math.abs(f[y]) - Math.abs(f[x])).slice(0, 2).forEach((k, j) => { for (let i = 0; i < Math.min(4, 1 + Math.ceil(Math.abs(f[k]) / 3)); i++) { const x = t + .35 + i * .38 + j * .2, p = j ? .3 : -.3; if (f[k] > 0) GIVE[k](x, i, p); else { b.play('marimba', 59 - i * 2 - j * 3, x, .075, p, .4, 1500); } } })); },
+      // moments of a life
+      grow() { const t = now(); run('harp', [62, 66, 69, 74, 76, 78, 81], .075, .11, .6, t); on(() => { b.sing('flute', 81, t + .5, 1.1, .04, .1); b.play('piano', 50, t, .13, 0, .5, 2800); }); },
+      wish() { const t = now(); on(() => { b.swell(t, .5, .03); [[62, 66, 69], [67, 71, 74], [69, 73, 76, 81]].forEach((ch, i) => ch.forEach((m, j) => b.play('piano', m, t + .45 + i * .24 + j * .012, .1, j * .15 - .2, .5))); [86, 90, 93, 98].forEach((m, i) => b.play('glock', m, t + 1.2 + i * .07, .05, i % 2 ? .4 : -.4, .8)); b.sing('cello', 62, t + .45, 1.6, .05, -.2); }); },
+      medal() { const t = now(); on(() => { b.thump(t, .16, 150, 60, .2); [74, 78, 81, 86].forEach((m, i) => { b.play('box', m, t + .05 + i * .1, .1, i * .2 - .3, .5); b.play('harp', m - 12, t + .05 + i * .1, .1, .3 - i * .2, .5); }); b.play('glock', 98, t + .5, .05, 0, .9); }); },
+      // the children's game
+      clouds() { const t = now(); whoosh(t, .75, .2, 300, 1500, -.7, 0); whoosh(t + .7, .75, .18, 1500, 320, 0, .7); },
+      stamp(delay = 0) { const t = now() + delay; on(() => { b.thump(t, .26, 190, 60, .16); b.hiss(t, .05, .12, 900, 'bandpass'); b.play('marimba', 60, t, .1, 0, .3); }); },
+      stick() { const t = now(); pop(t, .14, 300); on(() => { b.hiss(t + .05, .09, .1, 3000, 'bandpass'); b.play('marimba', 79, t + .09, .12, 0, .4); b.play('glock', 91, t + .17, .05, .2, .7); }); },
+      flip(up = true) { const t = now(); whoosh(t, .13, .14, up ? 700 : 1500, up ? 1900 : 700); on(() => b.play('marimba', up ? 76 : 69, t + .07, .06, 0, .3)); },
+      lamp(i = 0) { const t = now(); on(() => { b.hiss(t, .02, .06, 4200); b.play('kalimba', 67 + [0, 2, 4, 7, 9, 12, 14, 16][i % 8], t + .02, .13, (i % 5 - 2) * .2, .5); }); },
+      turn(who = 0) { const t = now(); run(who ? 'kalimba' : 'box', who ? [72, 79, 76, 84] : [79, 76, 84, 88], .1, .12, .45, t); on(() => b.thump(t, .1, 170, 80, .12)); },
+      // several ways to say well done, so that it does not wear out
+      yes() { const t = now(), S = [[72, 76, 79, 84], [79, 76, 79, 84], [72, 79, 84, 88], [76, 79, 81, 84]][turnNo++ % 4]; on(() => S.forEach((m, i) => { b.play('marimba', m, t + i * .085, .16, i * .16 - .24, .4); if (i === 3) { b.play('glock', m + 12, t + i * .085, .06, .2, .7); b.play('uke', m - 12, t + i * .085, .08, -.2, .3); } })); },
+      no() { const t = now(); on(() => { b.play('marimba', 67, t, .1, -.1, .4, 2600); b.play('marimba', 64, t + .16, .1, .1, .4, 2200); }); },
+      win() { const t = now(); on(() => { [72, 76, 79, 84, 79, 84, 88].forEach((m, i) => { b.play('marimba', m, t + i * .1, .14, i % 2 ? .3 : -.3, .4); if (i > 3) b.play('glock', m + 12, t + i * .1, .045, i % 2 ? -.4 : .4, .7); }); [60, 64, 67, 72].forEach((m, i) => b.play('uke', m, t + .62 + i * .015, .09, -.2, .4)); b.thump(t, .16); b.thump(t + .6, .2); b.swell(t, .55, .025); }); },
       // a globe spinning down: rushing air and a ratchet that slows
       spin(secs) { const t = now(); whoosh(t, secs * .8, .28, 1500, 260, -.6, .6); for (let u = 0; u < .97; u += .022 + u * u * .075) b.via(dry, () => b.hiss(t + u * secs, .035, .16 * (1 - u * .4), 2600 + 900 * (1 - u), 'bandpass', (u * 8 % 2) - 1)); },
       // take-off, a humming engine that crosses from right to left, touch-down
