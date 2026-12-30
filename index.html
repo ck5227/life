@@ -133,6 +133,7 @@ svg text{font-family:var(--f-body);font-size:11px;fill:var(--dim)}
 #endflash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,6,16,.86);opacity:0;transition:opacity .9s;cursor:pointer}#endflash.on{opacity:1}#endflash figure{margin:0;width:min(92vw,860px);text-align:center}#endflash img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;box-shadow:0 20px 70px rgba(0,0,0,.6);transform:scale(1.04);transition:transform 6s ease-out}#endflash.on img{transform:scale(1)}#endflash figcaption{font-family:var(--f-display);font-size:clamp(26px,6vw,44px);color:#f3dfae;margin-top:14px;letter-spacing:.06em;text-shadow:0 2px 18px rgba(0,0,0,.7)}
 .egal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.egal figure{margin:0;position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#141833}.egal img{width:100%;height:100%;object-fit:cover;display:block}.egal .lock img{filter:blur(9px) brightness(.35) saturate(.4);transform:scale(1.2)}.egal figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 5px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}.egal .lock figcaption{top:0;display:grid;place-items:center;background:none;font-size:20px;color:rgba(255,255,255,.55)}@media(max-width:440px){.egal{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){#endflash,#endflash img{transition:none}}
+.sitenav{display:flex;flex-wrap:wrap;gap:8px}.sitenav a{display:inline-flex;align-items:center;min-height:40px;padding:2px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(12,15,34,.55);color:#f4ecd8;font-size:14px;font-weight:700;text-decoration:none}.sitenav a:hover{border-color:#e9c27a;color:#e9c27a}.sitenav a:focus-visible{outline:2px solid #e9c27a;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -696,9 +697,10 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
 /* ================= screens ================= */
 const ui=$('#ui');
 new MutationObserver(()=>document.body.classList.toggle('landing',!!ui.querySelector('.hero'))).observe(ui,{childList:true});
+const SITENAV=/(^|\.)tox\.tw$|^localhost$|\.github\.io$/.test(location.hostname)?'<nav class="sitenav" aria-label="其他版本"><a href="en.html" hreflang="en" lang="en">English</a><a href="kids.html" hreflang="zh-Hant" lang="zh-Hant">兒童版</a></nav>':'';
 function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
  const n=meta.lives.length,lit=Object.keys(meta.lit).length;
- ui.innerHTML=`<div class="hero"><p class="lead gold">這一生，會活在怎樣的 AI 時代？</p><h1>生於 ${Y0}</h1>
+ ui.innerHTML=`<div class="hero">${SITENAV}<p class="lead gold">這一生，會活在怎樣的 AI 時代？</p><h1>生於 ${Y0}</h1>
  <p class="lead">出生在哪裡，可以交給機率，也可以自己選。<br>能用到多少 AI，多半看那個地方。<br>真正由你決定的，是這一生怎麼過。</p></div>
  <div class="spacer"></div>
  <div class="panel stack">

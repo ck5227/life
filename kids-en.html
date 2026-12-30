@@ -74,6 +74,7 @@ button.right{background:#c9f5e6;box-shadow:0 5px 0 #7fd9bd} button.wrong{backgro
 @media (max-width:420px){.top .pill{padding:5px 9px;font-size:14px}.top button{padding:8px 9px;font-size:14px}#app{padding:10px 10px 24px}.card{padding:14px}h1{font-size:32px}h2{font-size:22px}body{font-size:17px}.opts button{font-size:22px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .heroimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block;margin-bottom:4px}
+.sitenav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 4px}.sitenav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:999px;background:#fff;color:#2f56a8;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 0 rgba(40,80,140,.18)}.sitenav a:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -197,13 +198,14 @@ const ui=$('#ui');let T=null;
 const stCount=()=>Object.keys(save.st).length;
 const topBar=(back)=>`<div class="top"><div class="row"><span class="pill" title="Stars">★ ${save.stars}</span><span class="pill" title="Hearts" style="color:#e0457a">♥ ${save.hearts}</span><span class="pill">Stickers ${stCount()}</span></div><div class="row">${back?'<button type="button" id="home">Home</button>':''}<button type="button" id="snd">${save.sound?'Sound on':'Sound off'}</button></div></div>`;
 function wire(){const s=$('#snd');if(s)s.onclick=()=>{AU.init();AU.setSound(!save.sound);s.textContent=save.sound?'Sound on':'Sound off'};const h=$('#home');if(h)h.onclick=home}
+const SITENAV=/(^|\.)tox\.tw$|^localhost$|\.github\.io$/.test(location.hostname)?'<nav class="sitenav" aria-label="Other versions"><a href="kids.html" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="kids-bi.html" hreflang="zh-Hant" lang="zh-Hant">中英對照 Bilingual</a><a href="en.html" hreflang="en" lang="en">For adults: Born in 2027</a></nav>':'';
 function home(){T=null;const next=GEAR.find(g=>save.stars<g[0]);
  ui.innerHTML=`${topBar()}<h1>Cathy and Sequoia's World Trip</h1>
  <div class="card"><img class="heroimg" src="img/kids.jpg" alt=""><div>${buddy()}</div>
  <div class="bubble center">Hi! I'm Bobo. Let's go and meet friends all around the world!</div>
  <div class="row center"><button class="big" id="go" type="button">Let's go!</button></div>
  ${next?`<p class="small dim center">${next[0]-save.stars} more star${next[0]-save.stars===1?'':'s'} and Bobo gets ${next[1]}.</p>`:'<p class="small dim center">Bobo has every outfit now!</p>'}
- <div class="row center"><button type="button" id="album">My sticker book</button><button type="button" id="grown">For grown-ups</button></div></div>`;
+ <div class="row center"><button type="button" id="album">My sticker book</button><button type="button" id="grown">For grown-ups</button></div></div>${SITENAV}`;
  wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown}
 function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.length?pool:C;
  // lean toward places with more people, but give every place a real chance
