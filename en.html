@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Born in 2027: A Life in the Age of AI</title>
+<meta name="description" content="Be born somewhere on Earth in 2027, by real-world odds, and live a whole life of choices in the age of AI.">
+<link rel="icon" type="image/svg+xml" href="img/icon.svg">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="theme-color" content="#0b111e">
+<link rel="alternate" hreflang="zh-Hant" href="http://life.tox.tw/">
+<link rel="alternate" hreflang="en" href="http://life.tox.tw/en.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Born in 2027: A Life in the Age of AI">
+<meta property="og:description" content="Be born somewhere on Earth in 2027, by real-world odds, and live a whole life of choices in the age of AI.">
+<meta property="og:url" content="http://life.tox.tw/en.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://life.tox.tw/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Born in 2027: A Life in the Age of AI is a small life-simulation game in English. You are born in 2027 in a random country, then grow up, make choices and grow old according to real World Bank statistics and each country’s AI resources, carrying merit into the next life. The screen is an ink-wash landscape that moves from dawn to deep night as you age, with pentatonic music generated live. A world AI atlas lets you drag the year across six possible futures, one of them projected from the real trends of the past decade, and there is an AI takeover storyline with six endings. Genre: life simulator, reincarnation roguelite, text choice game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -138,6 +153,7 @@ svg text{font-family:var(--f-body);font-size:11px;fill:var(--dim)}
 .egal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.egal figure{margin:0;position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#141833}.egal img{width:100%;height:100%;object-fit:cover;display:block}.egal .lock img{filter:blur(9px) brightness(.35) saturate(.4);transform:scale(1.2)}.egal figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 8px 5px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}.egal .lock figcaption{top:0;display:grid;place-items:center;background:none;font-size:20px;color:rgba(255,255,255,.55)}@media(max-width:440px){.egal{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){#endflash,#endflash img{transition:none}}
 .sitenav{display:flex;flex-wrap:wrap;gap:8px}.sitenav a{display:inline-flex;align-items:center;min-height:40px;padding:2px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(12,15,34,.55);color:#f4ecd8;font-size:14px;font-weight:700;text-decoration:none}.sitenav a:hover{border-color:#e9c27a;color:#e9c27a}.sitenav a:focus-visible{outline:2px solid #e9c27a;outline-offset:2px}
+#card{border:1px solid var(--line);border-radius:18px;background:#111a2c;color:var(--text);padding:16px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#card::backdrop{background:rgba(4,8,16,.78)}#card img{display:block;width:auto;max-width:100%;max-height:62dvh;margin:10px auto;border-radius:12px}
 </style>
 </head>
 <body>
@@ -150,7 +166,7 @@ svg text{font-family:var(--f-body);font-size:11px;fill:var(--dim)}
 <script>
 'use strict';
 /* ================= helpers ================= */
-const $=s=>document.querySelector(s), R=Math.random, clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+let RNG=Math.random;const $=s=>document.querySelector(s), R=()=>RNG(), clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[Math.floor(R()*a.length)];
 const normal=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
@@ -398,6 +414,9 @@ function lifeTable(le,u5){const q=new Float64Array(121),A=.0003+u5/1000*.012,q0=
 const care=()=>(S.cur||S.c).care;const Y0=Math.max(2027,new Date().getFullYear());document.title=document.title.replace('2027',Y0);const year=()=>Y0+S.age, rawNow=()=>aiAt(S.cur,year(),S.sc), aiNow=()=>aiEff(rawNow()), acc=()=>aiNow()*(.55+.45*S.wealth/100)*(S.urban?1:.85);
 function tables(){const c=S.cur,m=S.sex==='M',p=m?c.le50M:c.le50F;S.q=lifeTable(m?c.leM:c.leF,c.u5);S.q50=p?lifeTable(p,c.u5*.55):null;S.le50=p}
 const JOBZ={'AI engineer':.9,'founder':1.1,'office worker':.25,'career changer':.5,'craftsperson':.05,'care worker':-.05,'data labeller':-.45};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function seedStr(str){let s=2166136261;for(const ch of str)s=Math.imul(s^ch.charCodeAt(0),16777619);return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function dailyLife(){const d=today();RNG=seedStr('life-'+d);try{newLife()}finally{RNG=Math.random}S.daily=d}
 function newLife(forced){
  const c=forced||drawCountry(),sex=R()<.512?'M':'F',z=normal(),sg=sigmaOf(c),inc=c.gni*Math.exp(sg*z-sg*sg/2),tal=pick(TALENTS);
  S={c,cur:c,sex,age:0,z,inc,pct:Phi(z),urban:R()<c.urb/100,sib:poisson(Math.max(0,c.tfr-1)),talent:tal,sc:pick(SC),
@@ -701,7 +720,7 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
  const parts=[['Good deeds',S.karma],['Years',Math.floor(a/10)],['Peace of mind',avgJoy>=70?5:avgJoy>=50?2:0],['New achievements',got.length*5]];if(a<15)parts.push(['Amends for a short life',8]);
  const total=parts.reduce((s,p)=>s+p[1],0);meta.karma+=total;
  meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
- S.end={title,cause,parts,total,got,avgJoy};setTimeout(endScreen,a<5?900:1500);
+ S.end={title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}setTimeout(endScreen,a<5?900:1500);
 }
 
 /* ================= screens ================= */
@@ -709,13 +728,14 @@ const ui=$('#ui');
 new MutationObserver(()=>document.body.classList.toggle('landing',!!ui.querySelector('.hero'))).observe(ui,{childList:true});
 const SITENAV=/(^|\.)tox\.tw$|^localhost$|\.github\.io$/.test(location.hostname)?'<nav class="sitenav" aria-label="Other versions"><a href="./" hreflang="zh-Hant" lang="zh-Hant">中文</a><a href="kids-en.html" hreflang="en" lang="en">Kids’ version</a></nav>':'';
 function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
- const n=meta.lives.length,lit=Object.keys(meta.lit).length;
+ const dl=meta.daily&&meta.daily.d===today()?meta.daily:null,n=meta.lives.length,lit=Object.keys(meta.lit).length;
  ui.innerHTML=`<div class="hero">${SITENAV}<p class="lead gold">What kind of AI age will this life see?</p><h1>Born in ${Y0}</h1>
  <p class="lead">Leave your birthplace to chance, or choose it yourself.<br>How much AI you can reach mostly depends on the place.<br>What is truly up to you is how you live this life.</p></div>
  <div class="spacer"></div>
  <div class="panel stack">
-  <div class="row between"><div class="row"><button class="primary" id="start" type="button">${n?'Be reborn. Live again':'Be born'}</button><button id="pickBtn" type="button">Choose a birthplace</button></div>
+  <div class="row between"><div class="row"><button class="primary" id="start" type="button">${n?'Be reborn. Live again':'Be born'}</button><button id="daily" type="button">Today’s birth</button><button id="pickBtn" type="button">Choose a birthplace</button></div>
    <div class="row"><span class="chip">Merit <b class="gold num">${meta.karma}</b></span><span class="chip"><b class="num">${n}</b> ${n===1?'life':'lives'} lived</span><span class="chip"><b class="num">${lit}</b> / ${C.length} birthplaces lit</span></div></div>
+  <p class="small dim">Today’s birth: everyone starts from the same birthplace today, with the same family, talent and world path. See who lives the fullest life.${dl?' <span class="gold">'+`You played it ${dl.n===1?'once':dl.n+' times'} today. Best life: ${dl.age} years, +${dl.total} merit.`+'</span>':''}</p>
   <div class="menu">
    <button type="button" id="mAtlas"><b>The World AI Atlas</b><span class="small dim">AI resources by country, and six world paths</span></button>
    <button type="button" id="mShop"><b>Merit Shop</b><span class="small dim">Spend merit on a little luck for the next life</span></button>
@@ -724,20 +744,20 @@ function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={
   </div>
   <p class="small dim">One life takes two to four minutes. Statistics come from World Bank open data. The world paths are scenarios, not prophecy.</p>
  </div>`;
- $('#start').onclick=()=>{AU.init();birthScreen()};$('#pickBtn').onclick=()=>{AU.init();pickScreen()};$('#mAtlas').onclick=()=>{AU.init();atlasScreen()};$('#mShop').onclick=shopScreen;$('#mLives').onclick=livesScreen;$('#mAbout').onclick=aboutScreen;
+ $('#start').onclick=()=>{AU.init();birthScreen()};$('#daily').onclick=()=>{AU.init();birthScreen('daily')};$('#pickBtn').onclick=()=>{AU.init();pickScreen()};$('#mAtlas').onclick=()=>{AU.init();atlasScreen()};$('#mShop').onclick=shopScreen;$('#mLives').onclick=livesScreen;$('#mAbout').onclick=aboutScreen;
 }
-function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};if(forced&&forced.a2)newLife(forced);else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
+function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};if(forced&&forced.a2)newLife(forced);else if(forced==='daily'){forced=null;dailyLife()}else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
  ui.innerHTML=`<div class="panel stack"><p class="small dim">Right now, about ${(TOTAL_BIRTHS/31557600).toFixed(1)} babies are born on Earth every second. You are one of them.</p><canvas id="map"></canvas><div class="spinname" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
  const cv=$('#map');let i=forced?20:0;const hops=20;
  (function hop(){const last=i===hops,c=last?S.c:drawCountry();drawMap(cv,{lit:meta.lit,hi:c});$('#spin').textContent=c.name;AU.tick();
   if(last){AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
 }
-function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked?0:(meta.stock.reroll||0);
+function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked||S.daily?0:(meta.stock.reroll||0);
  const rank=[...C].sort((a,b)=>b.ai-a.ai).indexOf(c)+1;
  $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf()})}</div>
  <p class="lead" style="text-align:center">You are born in ${c.the}, in ${S.urban?'a city':'the countryside'}: a ${S.sex==='M'?'boy':'girl'}.${first?'<span class="chip gold">New birthplace</span>':''}</p>
  <p class="small dim" style="text-align:center">Of every 1,000 babies born in the world, ${share<.1?'fewer than 0.1':share.toFixed(1)} are born here.</p>
- <img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
+ ${S.daily?`<p class="small gold" style="text-align:center">Today’s birth · ${S.daily}. Everyone starts here today. Shop items do not apply to this life.</p>`:''}<img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
  <div class="facts">
   <div class="fact"><span class="small dim">Family means</span><b>${cap(famLabel(S.pct))}</b><span class="small dim">Better off than ${Math.round(S.pct*100)}% of people here. Yearly income per person: about $${fmt(S.inc)} (PPP)</span></div>
   <div class="fact"><span class="small dim">AI resources</span><b>${Math.round(c.ai)} / 100 · No. ${rank}</b><span class="small dim">Internet use ${c.net}%, electricity access ${c.elec}%</span></div>
@@ -748,7 +768,7 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
  ${c.est?'<p class="small dim">* Some figures for this place are missing and were filled in with regional averages or rough values.</p>':''}
  ${S.picked?'<p class="small dim">You chose this birthplace yourself, so it will not light up the map. Family means, sex and the world path are still out of your hands.</p>':''}<p class="small dim">Where the world goes in this life, you don’t know yet.</p>
  <div class="row"><button class="primary" id="live" type="button">Begin this life</button>${rr?`<button id="reroll" type="button">Draw again (${rr} left)</button>`:''}</div></div>`;
- $('#live').onclick=()=>{applyPerks();lifeScreen()};if(rr)$('#reroll').onclick=()=>{meta.stock.reroll--;save();birthScreen()};$('#live').focus();
+ $('#live').onclick=()=>{if(!S.daily)applyPerks();lifeScreen()};if(rr)$('#reroll').onclick=()=>{meta.stock.reroll--;save();birthScreen()};$('#live').focus();
 }
 function lifeScreen(){paused=false;pending=null;
  ui.innerHTML=`<div class="agebox"><div class="row" style="align-items:baseline"><span class="lead">Age</span><span class="age" id="age">0</span></div><p class="lead" id="where"></p><p class="small" id="yr"></p></div>
@@ -767,6 +787,28 @@ function lifeScreen(){paused=false;pending=null;
 }
 function togglePause(){if(!S||S.dead||!$('#pause'))return;paused=!paused;$('#pause').textContent=paused?'Resume':'Pause';schedule()}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(pending&&!pending.res&&/^[1-4]$/.test(e.key))choose(+e.key-1);else if(e.code==='Space'&&S&&!pending&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePause()}});
+function wrapText(g,s,w){const out=[];let l='';for(const k of s.match(/[A-Za-z0-9À-ɏ$%.,:;’'()\-–]+ ?|[\s\S]/g)||[]){if(l&&g.measureText(l+k.trimEnd()).width>w&&!/^[，。、：；）」！？]/.test(k)){out.push(l.trimEnd());l=k.trimStart()}else l+=k}if(l)out.push(l.trimEnd());return out}
+function loadImg(src){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})}
+async function drawCard(S,ep){const e=S.end,c=S.c,a=S.age,W=1080,H=1350,FD='Fraunces,Georgia,serif',FB='"IBM Plex Sans",Arial,sans-serif';
+ const im=await loadImg(S.worldEnd?'img/end-'+S.worldEnd+'.jpg':'img/reg-'+c.reg+'.jpg');
+ try{await Promise.race([Promise.all(['700 90px ','400 38px '].map(x=>document.fonts.load(x+FD,e.title+ep+c.name))),new Promise(r=>setTimeout(r,2500))])}catch(_){}
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#0b111e';g.fillRect(0,0,W,H);
+ if(im){const k=Math.max(W/im.width,760/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(760-h)/2,w,h)}
+ let gr=g.createLinearGradient(0,0,0,240);gr.addColorStop(0,'rgba(8,13,26,.75)');gr.addColorStop(1,'rgba(8,13,26,0)');g.fillStyle=gr;g.fillRect(0,0,W,240);
+ gr=g.createLinearGradient(0,300,0,760);gr.addColorStop(0,'rgba(11,17,30,0)');gr.addColorStop(1,'rgba(11,17,30,1)');g.fillStyle=gr;g.fillRect(0,300,W,460);g.fillStyle='#0b111e';g.fillRect(0,759,W,H-759);
+ const X=72,MW=W-X*2;g.textBaseline='alphabetic';g.fillStyle='#f4ecd8';g.font='700 44px '+FD;g.fillText('Born in '+Y0,X,96);
+ if(S.daily){g.font='500 30px '+FB;g.textAlign='right';g.fillStyle='#e8c07a';g.fillText('Today’s birth '+S.daily,W-X,94);g.textAlign='left'}
+ let z=104;do{g.font='700 '+z+'px '+FD;z-=4}while(g.measureText(e.title).width>MW&&z>40);g.fillStyle='#e8c07a';g.fillText(e.title,X,650);
+ g.fillStyle='#fff';z=48;const l2=c.name+' · '+'Lived '+a+(a===1?' year':' years')+' · '+Y0+'–'+(Y0+a);do{g.font='700 '+z+'px '+FB;z-=2}while(g.measureText(l2).width>MW&&z>24);g.fillText(l2,X,730);
+ let fs=40,lines;do{g.font='400 '+fs+'px '+FD;lines=wrapText(g,ep,MW);fs-=2}while(lines.length*(fs+2)*1.6>350&&fs>22);fs+=2;g.fillStyle='#dfe4ee';let y=800+fs*.4;for(const l of lines){g.fillText(l,X,y);y+=fs*1.6}
+ g.fillStyle=(m=>m?getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim():S.sc.color)(S.sc.color.match(/var\((--[^)]+)\)/));g.fillRect(X,1166,10,34);z=32;do{g.font='700 '+z+'px '+FB;z-=1}while(g.measureText('World path: '+S.sc.name+(S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:'')).width>MW-30&&z>18);g.fillStyle='#eef0f4';g.fillText('World path: '+S.sc.name+(S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:''),X+28,1194);
+ g.fillStyle='rgba(255,255,255,.16)';g.fillRect(X,1232,MW,2);g.font='700 38px '+FB;g.fillStyle='#e8c07a';g.fillText('+'+e.total+' merit',X,1296);g.textAlign='right';g.fillStyle='#eef0f4';g.font='500 34px '+FB;g.fillText('Your turn to live'+'　life.tox.tw',W-X,1296);
+ return new Promise(ok=>cv.toBlob(ok,'image/jpeg',.9))}
+async function shareCard(ep){const L=S,d=document.createElement('dialog');d.id='card';d.innerHTML='<h2>A picture of this life</h2><p class="dim" id="cardMsg" role="status">Drawing…</p><div class="row"><button type="button" id="cardClose">Close</button></div>';document.body.appendChild(d);let url='';const bye=()=>{if(url)URL.revokeObjectURL(url);url='';if(d.open)d.close();d.remove()};d.onclose=bye;d.onclick=ev=>{if(ev.target===d)bye()};d.querySelector('#cardClose').onclick=bye;d.showModal();
+ let b=null;try{b=await drawCard(L,ep)}catch(_){}if(!d.isConnected)return;if(!b){d.querySelector('#cardMsg').textContent='This browser cannot make the picture. Use “Copy this life” instead.';return}
+ url=URL.createObjectURL(b);const im=new Image();im.src=url;im.alt='A picture summing up this life';d.querySelector('#cardMsg').before(im);d.querySelector('#cardMsg').textContent='You can also long-press or right-click the picture to save it.';const row=d.querySelector('.row');
+ const s=document.createElement('a');s.href=url;s.download='life-card.jpg';const sb=document.createElement('button');sb.type='button';sb.className='primary';sb.textContent='Save picture';sb.onclick=()=>s.click();row.prepend(sb);
+ let file;try{file=new File([b],'life-card.jpg',{type:'image/jpeg'})}catch(_){}if(file&&navigator.canShare&&navigator.canShare({files:[file]})){const q=document.createElement('button');q.type='button';q.textContent='Share';q.onclick=()=>navigator.share({files:[file]}).catch(()=>{});sb.after(q)}sb.focus()}
 function endScreen(){const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.sc);
  const kid=S.sex==='M'?'son':'daughter';
  let ep=`Born in ${Y0} in ${S.urban&&S.cur===c?'a city':'the countryside'} in ${c.the}, the ${kid} of ${an(famLabel(S.pct))} family. `;
@@ -786,8 +828,8 @@ function endScreen(){const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.
  <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>+${p[1]}</span>`).join('')}<span><b>Merit from this life</b></span><span class="gold"><b>+${e.total}</b></span></div>
  ${e.got.length?`<div class="row">${e.got.map(id=>`<span class="chip gold">Achievement: ${ACH[id][0]}</span>`).join('')}</div>`:''}
  <p class="small dim">${Object.keys(meta.lit).length} / ${C.length} birthplaces lit · ${Object.keys(meta.worlds).length} / ${SC.length} world paths seen · total merit ${meta.karma}</p>
- <div class="row"><button class="primary" id="again" type="button">Next life</button><button id="toShop" type="button">Merit Shop</button><button id="toAtlas" type="button">See this world path</button><button id="copy" type="button">Copy this life</button><button class="ghost" id="home" type="button">Back to the landing</button></div></div>`;
- const sc=S.sc,cc=S.cur;$('#again').onclick=()=>birthScreen();$('#copy').onclick=()=>{const txt='Born in '+Y0+': '+e.title+' | '+c.name+', lived '+a+' years ('+Y0+'–'+(Y0+a)+')\n'+ep+'\nWorld path: '+sc.name+(S&&S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='Copied'},()=>{$('#copy').textContent='Couldn’t copy. Please select the text by hand'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
+ <div class="row"><button class="primary" id="again" type="button">Next life</button><button id="toShop" type="button">Merit Shop</button><button id="toAtlas" type="button">See this world path</button><button id="mkCard" type="button">Make a picture</button><button id="copy" type="button">Copy this life</button><button class="ghost" id="home" type="button">Back to the landing</button></div></div>`;
+ const sc=S.sc,cc=S.cur;$('#again').onclick=()=>birthScreen();$('#mkCard').onclick=()=>shareCard(ep);$('#copy').onclick=()=>{const txt='Born in '+Y0+': '+e.title+' | '+c.name+', lived '+a+' years ('+Y0+'–'+(Y0+a)+')\n'+ep+'\nWorld path: '+sc.name+(S&&S.worldEnd?'. Ending: '+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='Copied'},()=>{$('#copy').textContent='Couldn’t copy. Please select the text by hand'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
 }
 function pickScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>Choose a birthplace</h2>${back}</div>
  <p class="dim small">If you want to know what being born somewhere is like, pick it here. A chosen life still earns merit but does not light up the map. Family means, sex and the world path stay random.</p>
