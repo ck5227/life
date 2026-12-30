@@ -261,7 +261,7 @@ const AU={ctx:null,stage:'title',ai:.3,step:0,next:0,motif:[],
    // a soft ping-pong echo, darker on every repeat
    {const dl=c.createDelay(1.5),dr=c.createDelay(1.5),f1=c.createGain(),f2=c.createGain(),lp=c.createBiquadFilter(),eg=c.createGain(),mk=p=>{if(!c.createStereoPanner)return eg;const n=c.createStereoPanner();n.pan.value=p;n.connect(eg);return n};dl.delayTime.value=.43;dr.delayTime.value=.645;f1.gain.value=.34;f2.gain.value=.34;lp.type='lowpass';lp.frequency.value=1700;eg.gain.value=.5;eg.connect(this.mus);
     this.echo=c.createGain();this.echo.connect(lp);lp.connect(dl);dl.connect(mk(-.7));dl.connect(f1);f1.connect(dr);dr.connect(mk(.7));dr.connect(f2);f2.connect(dl)}
-  this.band=MUS.band(c,this.mus,this.rev);this.next=c.currentTime+.2;this.newMotif();setInterval(()=>this.sched(),110);
+  this.band=MUS.band(c,this.mus,this.rev);this.fx=MUS.effects(c,this.band,this.sfx,this.rev);this.next=c.currentTime+.2;this.newMotif();setInterval(()=>this.sched(),110);
   document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()});
  },
  setSound(on){meta.sound=on;save();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.08);speed=[1,2,4].includes(meta.speed)?meta.speed:1;$('#sndBtn').textContent='聲音：'+(on?'開':'關')},
@@ -287,10 +287,16 @@ const AU={ctx:null,stage:'title',ai:.3,step:0,next:0,motif:[],
  now(){return this.ctx?this.ctx.currentTime:0},
  tick(){if(this.ctx)this.tone(900+R()*300,this.now(),.05,.05,'sine',this.sfx,.1)},
  click(){if(this.ctx)this.tone(520,this.now(),.09,.08,'triangle',this.sfx,.2)},
- good(){if(!this.ctx)return;const t=this.now();[7,9,12].forEach((i,k)=>this.pluck(this.freq(i),t+k*.09,.12,1.2))},
- bad(){if(!this.ctx)return;const t=this.now();this.tone(98,t,.7,.2,'sine',this.sfx,.4);this.tone(104,t,.5,.1,'triangle',this.sfx,.4)},
+ good(){if(this.ctx){this.fx.good();this.dip(.6)}},
+ bad(){if(this.ctx){this.fx.bad();this.dip(.8)}},
  bell(){if(!this.ctx)return;const t=this.now();[1,2.76,5.4].forEach((m,k)=>this.tone(880*m,t,2.4/(k+1),.07/(k+1),'sine',this.sfx,.9))},
- birth(){if(!this.ctx)return;const t=this.now();[0,2,4,5,7,9,10].forEach((i,k)=>this.pluck(this.freq(i,1),t+k*.07,.1,1.4))},
+ birth(){if(this.ctx){this.fx.birth();this.dip(1.6)}},
+ // the score steps back for a moment so that an effect can be heard
+ dip(s){const g=this.mus.gain,t=this.now();if(t<4)return;g.cancelScheduledValues(t);g.setTargetAtTime(.42,t,.05);g.setTargetAtTime(.8,t+s,.5)},
+ PLACE:{park:'birds',school:'birds',farm:'birds',village:'birds',nature:'forest',beach:'waves',water:'waves',street:'city',city:'city',airport:'city',festival:'crowd',market:'crowd',hall:'crowd',stage:'crowd',server:'machine',system:'machine'},
+ place(bg,prop){if(this.ctx)this.fx.place(prop==='rain'||prop==='umbrella'&&bg!=='beach'?'rain':this.PLACE[bg])},
+ spin(s){if(this.ctx)this.fx.spin(s)},
+ farewell(){if(this.ctx){this.fx.farewell();this.dip(3)}},
  gong(){if(!this.ctx)return;const t=this.now();[1,1.48,2.02,2.74,3.9].forEach((m,k)=>this.tone(82*m,t,6/(1+k*.5),.16/(k+1),'sine',this.sfx,1,.02))},
 };
 $('#sndBtn').onclick=()=>{AU.init();AU.setSound(!meta.sound)};
@@ -865,7 +871,7 @@ const ARTMAP={futureme:['school','letter'],futureme2:['home','letter','mid'],bla
 const SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
 const skinOf=()=>{if(S.skin==null)S.skin=pick(SKINS[S.c.reg]||[1]);return S.skin};
 const lookOf=()=>S.look||(S.look=ART.look(S.c.reg,Math.floor(R()*60)));
-function artFor(ev,mood){const a=ARTMAP[ev.id]||['home'],sys=ev.id.startsWith('rule');return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],otherLong:a[2]===stageOf(S.age)?S.sex!=='F':true,long:S.sex==='F',mood,skin:skinOf(),...lookOf(),tint:sys?'#ff9ac4':undefined})}
+function artFor(ev,mood){const a=ARTMAP[ev.id]||['home'],sys=ev.id.startsWith('rule');if(!mood)AU.place(a[0],a[1]);return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],otherLong:a[2]===stageOf(S.age)?S.sex!=='F':true,long:S.sex==='F',mood,skin:skinOf(),...lookOf(),tint:sys?'#ff9ac4':undefined})}
 function ask(ev){S.done[ev.id]=1;(meta.seen=meta.seen||{})[ev.id]=(meta.seen[ev.id]||0)+1;ev.res=0;pending=ev;clearTimeout(timer);AU.click();
  const opts=(typeof ev.o==='function'?ev.o(S):ev.o).filter(o=>!o.w||o.w(S));pending.opts=opts;if((ARTMAP[ev.id]||[])[1]==='rain')SK.rainUntil=performance.now()+7000;
  $('#cardSlot').innerHTML=`<div class="panel card stack" role="dialog" aria-label="抉擇"><div class="art">${artFor(ev)}</div><p class="small dim">${S.age} 歲 · 西元 ${year()}</p><p class="q">${ev.q(S)}</p><div class="choices">${opts.map((o,i)=>`<button type="button" data-i="${i}"><span><kbd>${i+1}</kbd>${o.t}</span>${o.p&&meta.own.eye?`<span class="odds">成功率 ${Math.round(P(o.p(S))*100)}%</span>`:o.p?'<span class="odds">看運氣</span>':''}</button>`).join('')}</div></div>`;
@@ -916,7 +922,7 @@ function titleScreen(){AUTO.set(false);S=null;clearTimeout(timer);SK.tt=.93;SK.r
 }
 function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};if(forced&&forced.a2)newLife(forced);else if(forced==='daily'){forced=null;dailyLife()}else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
  ui.innerHTML=`<div class="panel stack"><p class="small dim" style="padding-right:84px">此刻，地球上每秒約有 ${(TOTAL_BIRTHS/31557600).toFixed(1)} 個嬰兒出生。你是其中一個。</p><canvas id="map"></canvas><div class="spinname" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
- const cv=$('#map'),W=ART.globe(cv,{lng:S.c.lng+150,points:C.map(c=>({lat:c.lat,lng:c.lng,r:1.3+Math.sqrt(c.births/1e6)*.7,c:meta.lit[c.a2]?'#e8c07a':'#bcd0f2',a:meta.lit[c.a2]?1:.6}))});let i=forced?20:0;const hops=20;cv.onclick=()=>{i=hops};if(!forced)W.spin(S.c,3300);
+ const cv=$('#map'),W=ART.globe(cv,{lng:S.c.lng+150,points:C.map(c=>({lat:c.lat,lng:c.lng,r:1.3+Math.sqrt(c.births/1e6)*.7,c:meta.lit[c.a2]?'#e8c07a':'#bcd0f2',a:meta.lit[c.a2]?1:.6}))});let i=forced?20:0;const hops=20;cv.onclick=()=>{i=hops};if(!forced){W.spin(S.c,3300);AU.spin(3.3)}
  (function hop(){if(!S||!cv.isConnected)return;const last=i>=hops,c=last?S.c:drawCountry();$('#spin').textContent=c.name;AU.tick();
   if(last){W.land(S.c,forced?900:450);AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
 }
@@ -977,7 +983,7 @@ async function shareCard(ep){const L=S,d=document.createElement('dialog');d.id='
  url=URL.createObjectURL(b);const im=new Image();im.src=url;im.alt='這一生的分享圖';d.querySelector('#cardMsg').before(im);d.querySelector('#cardMsg').textContent='也可以長按或按右鍵儲存圖片。';const row=d.querySelector('.row');
  const s=document.createElement('a');s.href=url;s.download='life-card.jpg';const sb=document.createElement('button');sb.type='button';sb.className='primary';sb.textContent='儲存圖片';sb.onclick=()=>s.click();if(SITENAV)row.prepend(sb);
  let file;try{file=new File([b],'life-card.jpg',{type:'image/jpeg'})}catch(_){}if(SITENAV&&file&&navigator.canShare&&navigator.canShare({files:[file]})){const q=document.createElement('button');q.type='button';q.textContent='分享';q.onclick=()=>navigator.share({files:[file]}).catch(()=>{});sb.after(q)}(SITENAV?sb:d.querySelector('#cardClose')).focus()}
-function endScreen(){const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.sc);
+function endScreen(){AU.farewell();const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.sc);
  let ep=`生於 ${Y0} 年${c.name}的${S.urban&&S.cur===c?'城市':'鄉間'}，${famLabel(S.pct)}人家的${S.sex==='M'?'兒子':'女兒'}。`;
  if(a<5)ep+=`${she()}只來得及看這個世界幾眼。在${c.name}，這樣的孩子每 1,000 個裡有 ${Math.round(c.u5)} 個。`;
  else{ep+=S.edu===3?'念完了大學，':S.edu===2?'念到中學，':S.edu===1?'只念過小學，':'沒有上過學，';ep+=S.job?`做了一輩子的${S.job}。`:a<20?'還沒來得及長大。':'靠雙手過日子。';

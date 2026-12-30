@@ -138,7 +138,7 @@ const AU={ctx:null,step:0,next:0,
   const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),eg=c.createGain();dl.delayTime.value=.33;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;eg.gain.value=.3;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(eg);eg.connect(this.out);
   this.send=c.createGain();this.send.connect(rv);this.send.connect(dl);
   const nb=c.createBuffer(1,c.sampleRate*.1,c.sampleRate),nd=nb.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=R()*2-1;this.noise=nb;
-  this.band=MUS.band(c,this.out,this.send);this.next=c.currentTime+.1;setInterval(()=>this.sched(),100);document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})},
+  this.mus=c.createGain();this.mus.connect(this.out);this.band=MUS.band(c,this.mus,this.send);this.fx=MUS.effects(c,this.band,this.out,this.send);this.next=c.currentTime+.1;setInterval(()=>this.sched(),100);document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})},
  env(t,a,d,v){const g=this.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g},
  osc(type,f,t,d,g,wet=0,pan=0){const c=this.ctx,o=c.createOscillator();o.type=type;o.frequency.value=f;o.connect(g);let dst=this.out;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;p.connect(this.out);dst=p}g.connect(dst);if(wet){const s=c.createGain();s.gain.value=wet;g.connect(s);s.connect(this.send)}o.start(t);o.stop(t+d+.1);return o},
  hz:m=>440*Math.pow(2,(m-69)/12),
@@ -149,15 +149,19 @@ const AU={ctx:null,step:0,next:0,
  shake(t,v){const c=this.ctx,s=c.createBufferSource(),hp=c.createBiquadFilter(),g=this.env(t,.002,.05,v);s.buffer=this.noise;hp.type='highpass';hp.frequency.value=6500;s.connect(hp);hp.connect(g);g.connect(this.out);s.start(t)},
  kick(t){const c=this.ctx,o=c.createOscillator(),g=this.env(t,.003,.16,.2);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.3)},
  sched(){const c=this.ctx;if(!c||c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;this.plan(c.currentTime+.3)},
- plan(until){while(this.next<until)this.next+=MUS.kids(this.band,this.next,this.step++)},
+ plan(until){while(this.next<until)this.next+=MUS.kids(this.band,this.next,this.step++,{reg:T&&T.c?T.c.reg:''})},
  now(){return this.ctx?this.ctx.currentTime:0},
+ // the band plays softly while somebody is talking
+ duck(on){if(!this.ctx)return;const g=this.mus.gain,t=this.now();g.cancelScheduledValues(t);g.setTargetAtTime(on?.3:1,t,on?.08:.4);if(on)g.setTargetAtTime(1,t+20,.4)},
+ PLACE:{EAS:'birds',ECS:'birds',NAC:'forest',LCN:'forest',MEA:'wind',SAS:'crowd',SSF:'night'},
+ go(n,...a){if(this.ctx)this.fx[n](...a)},
  tick(){this.mar(84+Math.floor(R()*5)*2,this.now(),.06)},
  yes(){const t=this.now();[72,76,79,84].forEach((m,k)=>this.mar(m,t+k*.08,.13))},
  no(){const t=this.now();[67,64].forEach((m,k)=>this.mar(m,t+k*.16,.1))},
  win(){const t=this.now();[72,76,79,84,79,84,88].forEach((m,k)=>this.mar(m,t+k*.1,.13,k%2?.3:-.3))},
  setSound(on){save.sound=on;store();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.05)}
 };
-function say(text){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));u.lang='en-US';u.rate=.92;u.pitch=1.15;s.speak(u)}catch(e){}}
+function say(text){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));u.lang='en-US';u.rate=.92;u.pitch=1.15;u.onstart=()=>AU.duck(1);u.onend=u.onerror=()=>AU.duck(0);s.speak(u)}catch(e){}}
 const canSay=(()=>{try{return 'speechSynthesis' in window}catch(e){return false}})();
 /* ---- confetti ---- */
 const FX={cv:$('#fx'),p:[],run:false,
@@ -247,8 +251,8 @@ function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.lengt
  // lean toward places with more people, but give every place a real chance
  const tot=src.reduce((s,c)=>s+Math.sqrt(c.pop),0);const draw=()=>{let x=R()*tot;for(const c of src){x-=Math.sqrt(c.pop);if(x<=0)return c}return src[0]};const dest=draw();
  ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">Where will Bobo fly?</h2><canvas id="map"></canvas><div class="spin" id="where" aria-live="polite">…</div></div>`;wire();
- const W=world($('#map'));W.spin(HOME,2500);let i=0;const hops=16;(function hop(){if(!$('#map'))return;const last=i===hops,c=last?dest:pick(C);$('#where').textContent=c.name;AU.tick();if(last){AU.yes();$('#where').textContent='Off to '+c.name+'!';if(dest===HOME)W.land(dest,500);else W.fly(HOME,dest,2300);return setTimeout(()=>arrive(dest),dest===HOME?1400:2900)}i++;setTimeout(hop,70+Math.pow(i/hops,3)*380)})()}
-function arrive(c){if(!$('#map'))return;T={c,stars:0,hearts:0,qs:[makeQ(c)],step:0,skin:pick(SKINS[c.reg]),girl:R()<.5,look:ART.look(c.reg,Math.floor(R()*60))};let q2=makeQ(c),g=0;while(q2.q===T.qs[0].q&&g++<9)q2=makeQ(c);T.qs.push(q2);
+ const W=world($('#map'));W.spin(HOME,2500);AU.go('place');AU.go('spin',2.5);let i=0;const hops=16;(function hop(){if(!$('#map'))return;const last=i===hops,c=last?dest:pick(C);$('#where').textContent=c.name;AU.tick();if(last){AU.yes();$('#where').textContent='Off to '+c.name+'!';if(dest===HOME){W.land(dest,500);AU.go('land',.4)}else{W.fly(HOME,dest,2300);AU.go('plane',2.3);AU.go('land',2)}return setTimeout(()=>arrive(dest),dest===HOME?1400:2900)}i++;setTimeout(hop,70+Math.pow(i/hops,3)*380)})()}
+function arrive(c){if(!$('#map'))return;AU.go('steps');AU.go('place',AU.PLACE[c.reg]);T={c,stars:0,hearts:0,qs:[makeQ(c)],step:0,skin:pick(SKINS[c.reg]),girl:R()<.5,look:ART.look(c.reg,Math.floor(R()*60))};let q2=makeQ(c),g=0;while(q2.q===T.qs[0].q&&g++<9)q2=makeQ(c);T.qs.push(q2);
  const bg=c.urb>60?'city':'village',line=`We made it to ${c.name}! It is in ${REG[c.reg][0]}. About ${people(c.pop)} people live here.`;
  ui.innerHTML=`${topBar(true)}<div class="card"><img class="heroimg" src="img/kid-${c.reg}.jpg" alt=""><div class="art">${ART.scene(bg,'balloon','child',{other:'robot',wave:true,skin:T.skin,...T.look,long:T.girl,mood:'good',tint:'#5fd0ff'})}</div><h2>${c.name}</h2><div class="bubble">${line}<br>A child runs over to say hello!</div>
  <div class="row between">${canSay?'<button type="button" id="say">Read to me</button>':'<span></span>'}<button class="big" id="next" type="button">Meet a friend</button></div></div>`;wire();
@@ -281,10 +285,10 @@ function memory(){T=null;let open=[],found=0,tries=0,busy=false;const regs=shuff
  ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">Find the matching animals</h2><div class="mem">${deck.map((r,i)=>`<button type="button" data-m="${i}" aria-label="Card ${i+1}"><span class="mf">?</span><span class="mb" hidden>${ART.animal(r)}</span></button>`).join('')}</div><div class="bubble center" id="memSay" aria-live="polite">Turn over two cards. Are they the same?</div></div>`;wire();
  const bs=[...ui.querySelectorAll('[data-m]')],show=(i,v)=>{const b=bs[i];b.classList.toggle('on',v);b.querySelector('.mf').hidden=v;b.querySelector('.mb').hidden=!v;b.setAttribute('aria-label',v?PAIR[deck[i]][1]:'Card '+(i+1)+'')};
  bs.forEach((b,i)=>b.onclick=()=>{if(busy||b.classList.contains('on'))return;AU.init();AU.tick();show(i,true);open.push(i);if(open.length<2)return;tries++;const[x,y]=open;open=[];
-  if(deck[x]===deck[y]){found++;AU.yes();FX.burst(24);bs[x].classList.add('ok');bs[y].classList.add('ok');$('#memSay').innerHTML=PAIR[deck[x]][0];
+  if(deck[x]===deck[y]){found++;AU.yes();AU.go('animal',deck[x],.45);FX.burst(24);bs[x].classList.add('ok');bs[y].classList.add('ok');$('#memSay').innerHTML=PAIR[deck[x]][0];
    if(found===regs.length){const st=tries<=10?3:tries<=15?2:1;save.stars+=st;store();setTimeout(()=>{if(!$('#memSay'))return;AU.win();FX.burst(90);const d=document.createElement('div');d.className='stackend';d.innerHTML='<h2 class="center">You found them all! '+'★'.repeat(st)+'</h2><div class="row center"><button class="big" id="memAgain" type="button">Play again</button></div>';$('#memSay').after(d);$('#memAgain').onclick=memory;$('#memAgain').focus();d.scrollIntoView({block:'nearest'})},700)}}
   else{busy=true;setTimeout(()=>{busy=false;if(!bs[x].isConnected)return;show(x,false);show(y,false)},950)}})}
-function reward(){const c=T.c,before=GEAR.filter(g=>save.stars>=g[0]).length;save.stars+=T.stars;save.hearts+=T.hearts;save.st[c.a2]=1;store();const now=GEAR.filter(g=>save.stars>=g[0]).length;AU.win();FX.burst(110);
+function reward(){const c=T.c,before=GEAR.filter(g=>save.stars>=g[0]).length;save.stars+=T.stars;save.hearts+=T.hearts;save.st[c.a2]=1;store();const now=GEAR.filter(g=>save.stars>=g[0]).length;AU.win();AU.go('sparkle',.9);AU.go('animal',aniOf(c),1.5);FX.burst(110);
  ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">You got the ${c.name} sticker!</h2><div class="win"><i></i>${sticker(c,'new')}</div><div class="bubble center"><b>${PAIR[aniOf(c)][1]}</b><div>${PAIR[aniOf(c)][0]}</div></div><div class="art">${ART.scene('festival','trophy','child',{other:'child',otherSkin:T.skin,otherLong:T.girl,otherHair:T.look.hair,v:T.look.v,mood:'good'})}</div>
  <p class="center">This trip you earned <b>★ ${T.stars}</b> and <b style="color:#e0457a">♥ ${T.hearts}</b></p>
  ${now>before?`<div class="bubble center">Bobo has something new: ${GEAR[now-1][1]}!<div>${buddy('good')}</div></div>`:''}
@@ -297,7 +301,7 @@ function album(){T=null;const by={};C.forEach(c=>(by[c.reg]=by[c.reg]||[]).push(
  <div class="stickers" style="margin-top:10px">${got.map(c=>sticker(c)).join('')}${got.length<list.length?'<div class="st off">?</div>':''}</div></div>`}).join('')}
  <div class="bubble stsay" id="stSay" aria-live="polite" hidden></div>
  <div class="row center"><button class="big" id="go" type="button">Let's go!</button></div></div>`;wire();$('#go').onclick=()=>{AU.init();spin()};
- const tell=e=>{const d=e.target.closest('[data-st]');if(!d||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const c=C.find(x=>x.a2===d.dataset.st),p=PAIR[aniOf(c)];AU.init();AU.tick();ui.querySelectorAll('.st.on').forEach(x=>x.classList.remove('on'));d.classList.add('on');const b=$('#stSay');b.hidden=false;b.innerHTML=`<span class="ani">${ART.animal(aniOf(c))}</span><div><b>${c.name}: ${p[1]}</b><div>${p[0]}</div></div>`};
+ const tell=e=>{const d=e.target.closest('[data-st]');if(!d||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const c=C.find(x=>x.a2===d.dataset.st),p=PAIR[aniOf(c)];AU.init();AU.tick();AU.go('animal',aniOf(c),.12);ui.querySelectorAll('.st.on').forEach(x=>x.classList.remove('on'));d.classList.add('on');const b=$('#stSay');b.hidden=false;b.innerHTML=`<span class="ani">${ART.animal(aniOf(c))}</span><div><b>${c.name}: ${p[1]}</b><div>${p[0]}</div></div>`};
  ui.querySelectorAll('.stickers').forEach(x=>{x.onclick=tell;x.onkeydown=tell})}
 function grown(){ui.innerHTML=`${topBar(true)}<div class="card"><h2>For grown-ups</h2>
  <p>This is a small game for children of about 5 to 10. Each trip flies to one country or territory, asks two "how many out of 10" questions, offers one choice about helping a friend, and ends with a sticker.</p>
