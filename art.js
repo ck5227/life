@@ -42,8 +42,22 @@ const ART = (() => {
 .a-ray{animation:a-ray 7s ease-in-out infinite}@keyframes a-ray{0%,100%{opacity:.25}50%{opacity:.75}}
 .a-conf{animation:a-conf 3.2s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes a-conf{0%{transform:translateY(-20px) rotate(0) scaleX(1);opacity:0}10%{opacity:1}50%{transform:translate(6px,60px) rotate(180deg) scaleX(.3)}85%{opacity:1}100%{transform:translate(-4px,140px) rotate(380deg) scaleX(1);opacity:0}}
 .new .an-e{animation:a-eye 3.4s linear 1s infinite;transform-box:fill-box;transform-origin:center}.new .an-c{animation:an-c 3.4s linear 1s infinite}@keyframes an-c{0%,92%,98%,100%{opacity:1}94%,96%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.art-svg *{animation:none!important}}`;
-  try { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st) } catch (e) { }
+.a-snow{animation:a-snow 7s linear infinite}@keyframes a-snow{from{transform:translate(10px,-16px)}50%{transform:translate(-6px,66px)}to{transform:translate(8px,150px)}}
+.a-gain{opacity:0;animation:a-gain 2.2s ease-out 3 both}@keyframes a-gain{0%{transform:translate(0,12px) scale(.3);opacity:0}22%{transform:translate(3px,-4px) scale(1.15);opacity:1}60%{transform:translate(-3px,-20px) scale(1);opacity:1}100%{transform:translate(2px,-42px) scale(.8);opacity:0}}
+.a-loss{opacity:0;animation:a-loss 2s ease-in 2 both}@keyframes a-loss{0%{transform:translateY(-14px);opacity:0}20%{opacity:.95}100%{transform:translateY(46px) rotate(50deg);opacity:0}}
+.a-met{opacity:0;animation:a-met 6s ease-in infinite}@keyframes a-met{0%,70%{transform:translate(0,0);opacity:0}74%{opacity:1}86%,100%{transform:translate(-92px,40px);opacity:0}}
+.a-flash{opacity:0;animation:a-flash 8s linear 1.5s infinite}@keyframes a-flash{0%,90%,100%{opacity:0}93%{opacity:.32}}
+.a-ghost{animation:a-ghost 5s ease-in-out infinite}@keyframes a-ghost{0%,100%{opacity:.16}50%{opacity:.6}}
+.a-lamp{animation:a-lamp 13s linear infinite}@keyframes a-lamp{0%{transform:translate(0,40px) scale(1);opacity:0}15%{opacity:1}80%{opacity:.8}100%{transform:translate(14px,-120px) scale(.5);opacity:0}}
+.a-spot{animation:a-spot 6s ease-in-out infinite alternate}@keyframes a-spot{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+.a-gust{animation:a-gust 1.5s linear infinite}@keyframes a-gust{from{transform:translateX(340px);opacity:0}25%{opacity:.6}to{transform:translateX(-120px);opacity:0}}
+.a-heat{animation:a-heat 3s ease-in-out infinite}@keyframes a-heat{50%{transform:translateY(-4px) scaleX(1.05);opacity:.2}}
+.a-blade{animation:a-blade 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}@keyframes a-blade{50%{transform:rotate(7deg)}}
+.pl-b,.pl-f,.pl-m{transition:transform .35s ease-out}.pl-b{transform:translate(calc(var(--px,0)*-3px),calc(var(--py,0)*-1.5px))}.pl-m{transform:translateX(calc(var(--px,0)*2px))}.pl-f{transform:translate(calc(var(--px,0)*8px),calc(var(--py,0)*3px))}
+@media (prefers-reduced-motion:reduce){.pl-b,.pl-m,.pl-f{transform:none!important}.art-svg *{animation:none!important}}`;
+  try { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    // near and far layers slide a little apart as the pointer or a finger moves over a picture
+    document.addEventListener('pointermove', e => { const v = e.target.closest && e.target.closest('.art'); if (!v) return; const b = v.getBoundingClientRect(); v.style.setProperty('--px', ((e.clientX - b.left) / b.width * 2 - 1).toFixed(2)); v.style.setProperty('--py', ((e.clientY - b.top) / b.height * 2 - 1).toFixed(2)); }, { passive: true }) } catch (e) { }
 
   const lin = (id, stops, dir = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}" ${dir}>${stops.map(s => `<stop offset="${s[0]}" stop-color="${s[1]}" stop-opacity="${s[2] ?? 1}"/>`).join('')}</linearGradient>`;
   const rad = (id, stops, at = 'cx=".35" cy=".3" r=".85"') => `<radialGradient id="${id}" ${at}>${stops.map(s => `<stop offset="${s[0]}" stop-color="${s[1]}" stop-opacity="${s[2] ?? 1}"/>`).join('')}</radialGradient>`;
@@ -346,25 +360,68 @@ const ART = (() => {
   if (typeof window !== 'undefined' && typeof Image !== 'undefined') { if (document.readyState !== 'loading') setTimeout(load, 500); else document.addEventListener('DOMContentLoaded', () => setTimeout(load, 500)); }
   const backdrop = (bg, u, still) => painted[bg] ? `<image href="img/bg-${bg}.jpg" x="-4" y="-54" width="328" height="184.5" preserveAspectRatio="xMidYMid slice" ${still ? '' : 'class="a-ken"'}/>${AMB[bg]()}` : (BG[bg] || BG.home)(u);
 
+  // --- time of day, weather and near things ---
+  const OUT = ['park', 'street', 'village', 'city', 'farm', 'beach', 'market', 'nature'], many = (k, f) => Array.from({ length: k }, (_, i) => f(i)).join('');
+  let sg = 0;
+  const soft = (x, y, r, c, o, cls = '') => { const id = 'sg' + (sg++); return `<defs>${rad(id, [[0, c, o], [.45, c, o * .45], [1, c, 0]], 'cx=".5" cy=".5" r=".5"')}</defs><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id})" class="${cls}"/>`; };
+  const TOD = {
+    dusk: () => '<rect width="320" height="130" fill="#ffb27a" style="mix-blend-mode:multiply" opacity=".62"/>' + soft(262, 26, 92, '#ffe2ac', .75, 'a-pulse'),
+    dawn: '<rect width="320" height="130" fill="#ffc9d8" style="mix-blend-mode:multiply" opacity=".55"/><rect width="320" height="130" fill="#fff1d6" opacity=".12"/><g class="a-drift"><ellipse cx="90" cy="92" rx="120" ry="9" fill="#fff" opacity=".2"/><ellipse cx="250" cy="80" rx="100" ry="7" fill="#fff" opacity=".16"/></g>',
+    night: () => `<rect width="320" height="130" fill="#4a5ba6" style="mix-blend-mode:multiply" opacity=".9"/>${stars(26, 44)}${soft(287, 19, 40, '#fff6d8', .5, 'a-pulse')}<path d="M286 10 a10.4 10.4 0 1 0 8 15.6 a8.6 8.6 0 0 1 -8 -15.6Z" fill="#fff3cf"/>${motes('#ffe28a', 10, 10, 60, 300, 50)}`,
+  };
+  const FLAKE = (k, r0) => many(k, i => `<circle class="a-snow" style="animation-delay:-${(i * .61 % 7).toFixed(2)}s;animation-duration:${(5 + i % 5).toFixed(1)}s" cx="${(i * 53 + 7) % 320}" cy="0" r="${(r0 + (i % 3) * .6).toFixed(1)}" fill="#fff" opacity=".9"/>`);
+  const FX_BACK = {
+    snow: () => '<rect width="320" height="130" fill="#8a93a8" style="mix-blend-mode:saturation" opacity=".85"/><rect width="320" height="130" fill="#8fa6dc" style="mix-blend-mode:multiply" opacity=".75"/><rect width="320" height="130" fill="#e3ecff" opacity=".2"/><path d="M0 84 Q70 74 150 86 T320 78 V130 H0Z" fill="#dfe8fb" opacity=".6"/><path d="M0 98 Q80 88 160 98 T320 93 V130 H0Z" fill="#f4f8ff" opacity=".94"/>' + FLAKE(16, .8),
+    storm: () => many(5, i => `<path class="a-gust" style="animation-delay:-${i * .37}s" d="M0 ${18 + i * 21} q22 -5 46 0 t40 -2" fill="none" stroke="#e6efff" stroke-width="1.3" stroke-linecap="round"/>`) + '<rect width="320" height="130" fill="#eaf1ff" class="a-flash"/>',
+    heat: () => '<rect width="320" height="130" fill="#ffd27a" style="mix-blend-mode:multiply" opacity=".6"/>' + soft(268, 18, 96, '#fff6cc', .95, 'a-pulse') + '<circle cx="268" cy="18" r="13" fill="#fffdf0"/>' + many(4, i => `<path class="a-heat" style="animation-delay:-${i * .7}s" d="M${i * 84 - 10} ${92 + i % 2 * 9} q12 -5 24 0 t24 0 t24 0" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"/>`),
+    meteor: () => [[300, 8, 0], [214, 2, 2.1], [330, 34, 4.2]].map(([x, y, d]) => `<g class="a-met" style="animation-delay:-${d}s"><path d="M${x} ${y} l34 -15" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><circle cx="${x}" cy="${y}" r="1.9" fill="#fff"/></g>`).join('') + stars(30, 60),
+    lanterns: () => many(9, i => `<g transform="translate(${18 + i * 71 % 290} ${62 + i % 3 * 12})"><g class="a-lamp" style="animation-delay:-${(i * 1.47).toFixed(2)}s;animation-duration:${11 + i % 4 * 2}s"><circle r="13" fill="#ffb45a" opacity=".22"/><path d="M-4.6 -6 Q0 -8.6 4.6 -6 L3.6 5 H-3.6Z" fill="#ffc978"/><path d="M-2.4 -5 L-1.8 4.6 H1.8 L2.4 -5Z" fill="#fff2c8" opacity=".85"/></g></g>`),
+    memory: () => '<rect width="320" height="130" fill="#b9a2e8" style="mix-blend-mode:multiply" opacity=".6"/>' + soft(250, 66, 96, '#ffe9c4', .7, 'a-pulse') + motes('#fff1cf', 16, 10, 20, 300, 90),
+  };
+  // small things that rise from a person when a choice gives something, or drop away when it costs
+  const ICON = {
+    bond: '<path d="M0 5 c-7 -4.6 -4.6 -10 0 -6.4 c4.6 -3.6 7 1.8 0 6.4Z" fill="#ff6f91" stroke="#fff" stroke-width=".8"/>',
+    wealth: '<circle r="5" fill="#ffcf4a" stroke="#b87a12" stroke-width=".9"/><circle r="3.1" fill="none" stroke="#fff3c0" stroke-width=".9"/>',
+    wis: '<path d="M0 -4 Q-3.4 -6 -7 -4.6 V3.6 Q-3.4 2.4 0 4.4 Q3.4 2.4 7 3.6 V-4.6 Q3.4 -6 0 -4Z" fill="#7ab8ff" stroke="#fff" stroke-width=".8"/><path d="M0 -4 V4.2" stroke="#fff" stroke-width=".8"/>',
+    hp: '<path d="M-1.9 -5.6 H1.9 V-1.9 H5.6 V1.9 H1.9 V5.6 H-1.9 V1.9 H-5.6 V-1.9 H-1.9Z" fill="#5fd49a" stroke="#fff" stroke-width=".8"/>',
+    joy: '<path d="M-1.6 3.6 V-5 L4.8 -6.4 V2" fill="none" stroke="#ffe27a" stroke-width="1.6"/><ellipse cx="-3.4" cy="3.8" rx="2.3" ry="1.7" fill="#ffe27a"/><ellipse cx="3" cy="2.4" rx="2.3" ry="1.7" fill="#ffe27a"/>',
+    deed: '<path d="M0 -6 l1.8 3.9 4.2 .5 -3.1 2.9 .8 4.2 -3.7 -2.1 -3.7 2.1 .8 -4.2 -3.1 -2.9 4.2 -.5Z" fill="#fff0a8" stroke="#e0a030" stroke-width=".8"/>',
+  };
+  const gains = (g, x) => Object.keys(g || {}).filter(k => ICON[k] && g[k]).sort((a, b) => Math.abs(g[b]) - Math.abs(g[a])).slice(0, 2).map((k, j) => many(Math.min(4, 1 + Math.ceil(Math.abs(g[k]) / 3)), i => { const up = g[k] > 0; return `<g transform="translate(${x + (j ? 24 : -24) + (i % 2 ? 9 : -5) + i * 2} ${up ? 52 : 40})"><g class="${up ? 'a-gain' : 'a-loss'}" style="animation-delay:${(.35 + i * .38 + j * .2).toFixed(2)}s${up ? '' : ';filter:saturate(.45) brightness(.8)'}">${ICON[k]}</g></g>`; })).join('');
+  // things close to the eye, softly dark, that move with the wind
+  const blades = (x, c, k = 7) => many(k, i => { const a = x + i * 6, h = 15 + (i * 7) % 13, b = (i % 3 - 1) * 5; return `<path class="a-blade" style="animation-delay:-${(i * .43).toFixed(2)}s" d="M${a - 2} 133 Q${a + b * .3} ${133 - h * .6} ${a + b} ${133 - h} Q${a + b * .3 + 2} ${133 - h * .5} ${a + 2.4} 133Z" fill="${c}"/>`; });
+  const branch = c => `<g class="a-sway" style="transform-origin:0 0"><path d="M-6 6 Q30 4 62 17" fill="none" stroke="#3a2a26" stroke-width="2.4" stroke-linecap="round"/>${many(11, i => { const x = 3 + i * 5.8, y = 6 + i * i * .1; return `<ellipse cx="${x}" cy="${y + (i % 2 ? 6 : -3)}" rx="6.4" ry="3" fill="${c[i % 2]}" transform="rotate(${i % 2 ? 48 : -34} ${x} ${y})"/>`; })}</g>`;
+  const bulbs = () => `<path d="M-4 4 Q80 27 162 8 T324 6" fill="none" stroke="#2b2030" stroke-width="1"/>${many(13, i => { const t = i / 12, x = -4 + t * 328, y = 6 + Math.abs(Math.sin(t * Math.PI * 2)) * 9; return `<circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="6" fill="${['#ffd866', '#ff9ecf', '#8fe3ff'][i % 3]}" opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${(y + 3).toFixed(1)}" r="2.3" fill="${['#ffe9a0', '#ffc2df', '#c4f1ff'][i % 3]}" class="a-blink" style="animation-delay:-${(i * .37).toFixed(2)}s"/>`; })}`;
+  const GRASS = { park: '#2f5a3c', village: '#4a5a34', farm: '#5a5a2c', nature: '#1f4a38', beach: '#6a7a4a' };
+  const near = (bg, tod, fx) => (GRASS[bg] && fx !== 'snow' ? `<g opacity=".88">${blades(-4, GRASS[bg])}${blades(286, GRASS[bg])}</g>` : '') + (['park', 'nature'].includes(bg) ? branch(['#2f6a45', '#4a8a55']) : '') + (['festival', 'market'].includes(bg) || tod === 'night' && bg === 'street' ? bulbs() : '')
+    + (bg === 'stage' ? [[70, '#ffe9a8', 0], [250, '#ffc2e0', 3]].map(([x, c, d]) => `<path class="a-spot" style="transform-origin:${x}px -10px;animation-delay:-${d}s;mix-blend-mode:screen" d="M${x - 4} -10 L${x - 34} 134 H${x + 34} L${x + 4} -10Z" fill="${c}" opacity=".2"/>`).join('') : '')
+    + (bg === 'server' || bg === 'system' ? '<g class="a-scan"><rect width="320" height="10" fill="#8fe8ff" opacity=".12"/><rect y="9" width="320" height="1" fill="#c9f6ff" opacity=".5"/></g>' : '') + (fx === 'snow' ? FLAKE(14, 2) : '');
+
   // One picture: backdrop + main figure (+ second figure or robot) + prop. Everything is clipped to a rounded frame.
   // opts: other ('robot' or a life stage), long, sad, wave, tint, skin, otherSkin, mood ('good' | 'bad').
   function scene(bg = 'home', prop, stage = 'young', o = {}) {
     const u = 'a' + (n++) + '_', px = 196, base = 112, mood = o.mood === 'bad' ? 'sad' : o.mood || (o.sad ? 'sad' : ''), mx = o.other ? 136 : 124;
     let s = `<svg class="art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><defs><clipPath id="${u}c"><rect width="320" height="130" rx="10"/></clipPath>${lin(u + 'v', [[0, '#000', 0], [1, '#000', .2]])}${finDefs(u)}</defs><g clip-path="url(#${u}c)">`;
     if (!BG[bg]) bg = 'home';
-    const P = !!painted[bg]; s += backdrop(bg, u, !!o.mood);
+    const P = !!painted[bg]; const tod = P && OUT.includes(bg) ? o.tod : ''; s += '<g class="pl-b">' + backdrop(bg, u, !!o.mood) + '</g>';
+    if (tod) s += typeof TOD[tod] === 'function' ? TOD[tod]() : TOD[tod] || '';
+    if (FX_BACK[o.fx]) s += FX_BACK[o.fx]();
     // on a painting the figures stand a little larger and nearer, on a soft pool of shade
-    const wet = prop === 'rain' || (prop === 'umbrella' && bg !== 'beach');
+    const wet = prop === 'rain' || (prop === 'umbrella' && bg !== 'beach' && o.fx !== 'heat');
     if (P && wet) s += '<rect width="320" height="130" fill="#a3b4d0" style="mix-blend-mode:multiply"/><rect width="320" height="130" fill="#3a4a6b" opacity=".16"/>';
     if (wet) s += PROP.rain();
-    else if (P && mood !== 'sad' && ['park', 'farm', 'village', 'nature', 'beach', 'school'].includes(bg)) s += `<defs>${lin(u + 'ry', [[0, '#fff3c4', 0], [.5, '#fff3c4', .5], [1, '#fff3c4', 0]], 'x1="0" y1="0" x2="1" y2="0"')}</defs>${[[60, 34, 0], [120, 20, 2.4], [170, 46, 4.6]].map(([a, w, d]) => `<g transform="translate(${a} -30) rotate(-28)"><rect class="a-ray" style="animation-delay:-${d}s" width="${w}" height="210" fill="url(#${u}ry)"/></g>`).join('')}`;
+    else if (P && mood !== 'sad' && tod !== 'night' && !o.fx && ['park', 'farm', 'village', 'nature', 'beach', 'school'].includes(bg)) s += `<defs>${lin(u + 'ry', [[0, '#fff3c4', 0], [.5, '#fff3c4', .5], [1, '#fff3c4', 0]], 'x1="0" y1="0" x2="1" y2="0"')}</defs>${[[60, 34, 0], [120, 20, 2.4], [170, 46, 4.6]].map(([a, w, d]) => `<g transform="translate(${a} -30) rotate(-28)"><rect class="a-ray" style="animation-delay:-${d}s" width="${w}" height="210" fill="url(#${u}ry)"/></g>`).join('')}`;
     if (P) s += '<ellipse cx="' + (o.other ? 130 : 128) + '" cy="121" rx="' + (o.other ? 84 : 58) + '" ry="8" fill="#1a1020" opacity=".2"/><g transform="translate(148 119) scale(1.2) translate(-148 -112)">';
+    s += '<g class="pl-m">';if (o.past) s += `<g class="a-ghost">${person(u, 250, base, o.past.stage || 'old', { flip: true, long: o.past.long, skin: o.past.skin, hair: o.past.hair, v: o.past.v, wave: true })}</g>`;
     if (o.other === 'robot') s += `<g class="a-in-l">${robot(u, 84, base - 4, .85, o.tint, mood === 'good' ? 'good' : mood === 'sad' ? 'sad' : '')}</g>`;
     else if (o.other) s += person(u, 92, base, o.other, { flip: true, long: o.otherLong ?? true, v: ((o.v ?? 0) + 5) % 12, hair: o.otherHair || o.hair, mood: mood === 'good' ? 'good' : '', skin: o.otherSkin ?? o.skin, enter: 'l', wave: o.wave });
     s += person(u, mx, base, stage, { long: o.long, v: o.v, hair: o.hair, mood, wave: o.wave, skin: o.skin, enter: 'r' });
     if (prop && prop !== 'rain' && PROP[prop]) s += `<g class="a-popin">${PROP[prop](px, base - 2)}</g>`;
+    s += gains(o.gain, mx) + '</g>';
     if (mood === 'good') s += [[mx - 30, 40, 1.2, '#ffe08a', 0], [mx + 26, 30, 1, '#fff', .4], [mx + 4, 18, .8, '#ffd0e4', .8], [mx - 64, 34, .8, '#fff', .2], [px + 30, 50, 1, '#ffe08a', .6]].map(p => sparkle(...p)).join('') + motes('#ffe08a', 8, mx - 50, 50, 120, 50) + Array.from({ length: 14 }, (_, i) => `<rect class="a-conf" style="animation-delay:-${(i * .73 % 3.2).toFixed(2)}s;animation-duration:${2.8 + i % 4 * .4}s" x="${12 + i * 61 % 296}" y="-4" width="4.4" height="2.8" rx=".6" fill="${['#ffd24a', '#ff7fa6', '#5fdcb8', '#6aabf1', '#b48cff'][i % 5]}"/>`).join('');
     if (mood === 'sad') { const top = base - 75 * SIZE[stage] - 20, low = Math.max(0, 26 - top); s += `<g transform="translate(${low ? 30 : 0} ${low})"><g class="a-drift" style="animation-duration:3s"><ellipse cx="${mx - 4}" cy="${top}" rx="18" ry="7" fill="#5d647e"/><circle cx="${mx - 12}" cy="${top - 4}" r="7" fill="#5d647e"/><circle cx="${mx + 2}" cy="${top - 7}" r="9" fill="#6b7390"/>${[-10, -2, 6].map((d, i) => `<path class="a-tear" style="animation-delay:-${i * .5}s" d="M${mx + d} ${top + 8} l-1.5 5" stroke="#9fd8ff" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g></g>` }
+    if (P) s += '</g><g class="pl-f">' + near(bg, tod, o.fx) + '</g><g>';
+    if (tod === 'night') s += '<rect width="320" height="130" fill="#28346e" opacity=".2"/>';
     s += P ? `</g><rect width="320" height="130" fill="url(#${u}vg)" opacity=".5"/></g></svg>` : `<rect width="320" height="130" fill="url(#${u}v)"/>${finish(u, 320, 130)}</g></svg>`;
     return s;
   }
