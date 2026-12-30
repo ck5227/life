@@ -67,6 +67,7 @@ button.ghost{background:transparent}
 .between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:10px}
 .wishes button[aria-pressed=true]{outline:2px solid #e8c07a;background:rgba(232,192,122,.18)}#wish{align-self:flex-start}#wish[hidden]{display:none}
+.birthsum{justify-content:center}.more summary{cursor:pointer;padding:10px 4px;color:#e8c07a;font-weight:700}.more[open] summary{margin-bottom:8px}
 .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:rgba(0,0,0,.25)}
 .topbar{position:fixed;top:10px;right:12px;z-index:5;display:flex;gap:6px}
 .topbar button{padding:6px 10px;font-size:13px;background:rgba(11,17,30,.6)}
@@ -451,6 +452,8 @@ const P=p=>clamp(p+S.luck,.03,.97);
 const she=()=>S.sex==='M'?'他':'她';
 
 /* ---- decisions. p = chance that the "y" outcome happens; without p the outcome is certain ---- */
+const pr=()=>meta.prev||{};
+const ECHO={echoPlace:s=>pr().c&&BY[pr().c]&&pr().c!==s.c.a2,echoTree:s=>pr().tree,echoLove:s=>pr().partner&&!s.partner,echoHand:s=>pr().job,echoKind:s=>(pr().deeds||0)>=6};
 const EV=[
 {id:'school',a:[6,6],must:1,q:s=>s.cur.sec<75||s.wealth<28?`到了上學的年紀。在${s.cur.name}，中學粗入學率約 ${s.cur.sec}%。家裡缺人手，爸媽猶豫要不要讓你去學校。`:'你背起書包，第一天上學。老師問大家，長大想做什麼？',
  o:s=>s.cur.sec<75||s.wealth<28?[
@@ -761,6 +764,108 @@ const EV=[
 {id:'ssStory',a:[7,14],w:s=>s.cur.reg==='SSF',q:()=>`晚上，說故事的老人坐在樹下。他說，今晚的故事要由一個孩子來接。`,
  o:[{t:`舉手`,p:s=>.6+s.wis/400,y:{x:`你讓獅子學會了開飛機。全村笑到流眼淚。`,f:{joy:8,wis:4,bond:4}},n:{x:`你說到一半忘了。老人替你接下去，說你開了一個好頭。`,f:{wis:4,bond:2}}},
   {t:`在底下推朋友上去`,y:{x:`朋友瞪了你一眼，然後講得好極了。`,f:{bond:4,joy:3}}}]},
+/* ---- more choices of their own for each region ---- */
+{id:'eaNight',a:[16,60],w:s=>/TW|CN|HK|MO|SG|MY/.test(s.cur.a2),q:s=>`夜市的老攤子要收了。老闆七十歲，沒有人接手。他問你想不想學那鍋滷汁。`,
+ o:[{t:'每個週末來學',y:{x:'三年後，客人說味道一模一樣。老闆偷偷轉過頭去。',f:{bond:7,wealth:5,hp:-3}}},
+  {t:'用影片和 AI 把做法記下來',y:{x:'步驟都記下來了。只有「聞起來對了」那一步，沒辦法寫清楚。',f:{wis:4,deed:2}}},
+  {t:'吃完最後一碗，說謝謝',y:{x:'他多給了你一顆滷蛋，不收錢。',f:{joy:5}}}]},
+{id:'eaElder',a:[45,70],w:s=>s.cur.reg==='EAS',q:s=>`巷口的公園裡，長輩比孩子多。社區想辦一個「老人教小孩、小孩教老人」的下午。`,
+ o:[{t:'幫忙張羅',y:{x:'孩子教手機，老人教摺紙。散場時沒有人想走。',f:{deed:5,bond:6,hp:-2}}},
+  {t:'去當學生',y:{x:'你學會了摺一隻會動翅膀的鶴。',f:{joy:4,wis:3}}},
+  {t:'在家休息',y:{x:'窗外傳來笑聲。你睡了一個很好的午覺。',f:{hp:4}}}]},
+{id:'eaIsland',a:[20,55],w:s=>/TW|CN|HK|MO|SG|MY|VN|KR/.test(s.cur.a2),q:s=>`每年清明或年節，家族都要回老家。今年，大家在群組裡說：線上祭祖就好了吧？`,
+ o:[{t:'訂車票，還是回去',y:{x:'老屋漏水，但一桌子人擠在一起吃飯。',f:{bond:8,wealth:-3}}},
+  {t:'線上參加，把故事錄下來',y:{x:'最老的姑婆對著鏡頭講了兩小時。後來大家一直重看。',f:{wis:4,bond:4}}},
+  {t:'今年先不參加',y:{x:'你好好睡了三天。群組裡少了你的照片。',f:{hp:4,bond:-2}}}]},
+{id:'ecBike',a:[20,60],w:s=>s.cur.reg==='ECS',q:s=>`市政府要把你每天開車的路，改成腳踏車道和樹。鄰居吵成兩派。`,
+ o:[{t:'賣掉車，騎車上班',y:{x:'第一個月腿很痠。第二年，你認得沿路每一棵樹。',f:{hp:8,wealth:2,joy:-1}}},
+  {t:'在說明會上替開車的長輩發言',y:{x:'最後留了一條接送用的車道。',f:{deed:4,bond:3}}},
+  {t:'繞另一條路開',y:{x:'多花十五分鐘，但可以把一整張專輯聽完。',f:{joy:3,hp:-1}}}]},
+{id:'ecChoir',a:[25,75],w:s=>s.cur.reg==='ECS',q:s=>`村裡的合唱團只剩九個人，缺一個聲部。指揮說，會不會唱沒關係。`,
+ o:[{t:'去試試',p:s=>.55+s.bond/300,y:{x:'第一次合聲對上的時候，你起了雞皮疙瘩。',f:{joy:8,bond:6}},n:{x:'你是真的不會唱。他們請你翻譜，你翻得很好。',f:{bond:5,joy:2}}},
+  {t:'讓 AI 補上那個聲部',y:{x:'音很準。指揮說謝謝，然後把音量調小了一點。',f:{wis:3}}},
+  {t:'在台下當聽眾',y:{x:'九個人唱給十一個人聽。你拍手拍得最大聲。',f:{joy:4}}}]},
+{id:'ecBorder',a:[18,45],w:s=>s.cur.reg==='ECS',q:s=>`車站裡，一家人拖著所有的家當下車。他們說的話你聽不懂，孩子手裡抱著一隻貓。`,
+ o:[{t:'先帶他們回家住幾天',y:{x:'幾天變成了四個月。貓一直睡在你的沙發上。',f:{deed:8,bond:6,wealth:-6}}},
+  {t:'陪他們去登記處，用手機翻譯',y:{x:'排了六小時的隊。孩子教你說「貓」。',f:{deed:5,wis:3,hp:-2}}},
+  {t:'捐一點錢給站裡的義工',y:{x:'義工給你一杯熱茶，說今天已經第三班車了。',f:{deed:2,wealth:-1}}}]},
+{id:'naSnow',a:[15,70],w:s=>s.cur.reg==='NAC',q:s=>`暴風雪，停電兩天。整條街只有你家有柴爐。`,
+ o:[{t:'把門打開，叫大家都過來',y:{x:'十四個人、三隻狗，和一鍋越煮越稀的湯。',f:{bond:9,deed:4,wealth:-3}}},
+  {t:'一家一家去看獨居的人',p:s=>.6+s.hp/400,y:{x:'第四戶的老太太正在等人敲門。',f:{deed:7,joy:3}},n:{x:'你在路上滑倒，扭了腳。後來是他們來看你。',f:{hp:-5,deed:4,bond:4}}},
+  {t:'把門關好，省著用柴',y:{x:'你撐了五天都沒問題。',f:{hp:4,wealth:2}}}]},
+{id:'naLibrary',a:[25,65],w:s=>s.cur.reg==='NAC',q:s=>`鎮上的圖書館要關了，理由是大家都直接問 AI。館員說，下個月投票。`,
+ o:[{t:'每晚去敲門拉票',p:s=>.4+s.bond/220,y:{x:'差了十一票，留下來了。',f:{deed:7,joy:6,bond:4}},n:{x:'圖書館關了。館員把鑰匙圈送給你。',f:{deed:4,joy:-3}}},
+  {t:'提議把它改成修理和學習的地方',y:{x:'書留下一半，另一半是工具。人比以前還多。',f:{deed:5,wis:3}}},
+  {t:'去借最後一次書',y:{x:'書裡夾著一張三十年前的借書單，上面有你認識的名字。',f:{joy:3,wis:2}}}]},
+{id:'naLand',a:[20,60],w:s=>s.cur.reg==='NAC',q:s=>`河邊的土地要蓋資料中心。原本住在這裡的部族說，那是祖先的地方。`,
+ o:[{t:'去聽他們怎麼說',y:{x:'老人沒有講道理，只是帶你沿著河走了一圈，說出每個彎的名字。',f:{wis:6,bond:4}}},
+  {t:'連署，要求換地方蓋',p:s=>.4+s.wis/300,y:{x:'資料中心搬到了舊停車場。河還是河。',f:{deed:7,joy:4}},n:{x:'還是蓋了。但合約裡多了一條：每年秋天要停工一週。',f:{deed:4}}},
+  {t:'應徵工地的工作',y:{x:'薪水很好。下班時你總是繞開河邊走。',f:{wealth:7,joy:-2}}}]},
+{id:'laMarket',a:[14,60],w:s=>s.cur.reg==='LCN',q:s=>`阿嬤的市場攤位旁邊開了一家無人商店，什麼都便宜一點。`,
+ o:[{t:'幫阿嬤做外送和線上訂單',p:s=>.45+s.wis/250,y:{x:'她最喜歡在留言區跟客人聊天。生意好了兩倍。',f:{wealth:8,bond:5}},n:{x:'訂單常常送錯。客人笑著說沒關係，反正是來看阿嬤的。',f:{bond:6,wealth:-2}}},
+  {t:'教她把每種水果的故事寫在紙板上',y:{x:'「這顆芒果來自我出生的村子。」有人特地搭車來買。',f:{joy:5,bond:4,wealth:2}}},
+  {t:'勸她退休',y:{x:'她休息了三天，第四天又去市場找朋友聊天。',f:{hp:2,bond:2}}}]},
+{id:'laForest',a:[18,55],w:s=>s.cur.reg==='LCN',q:s=>`衛星 AI 發出警報：有人在保護區裡砍樹。最近的巡守員，要走兩天才到。`,
+ o:[{t:'跟巡守隊一起進去',p:s=>.5+s.hp/350,y:{x:'砍樹的人已經走了。你們在樹樁旁邊種下新的。',f:{deed:8,wis:2,hp:-3}},n:{x:'你發了高燒，被抬出來。隊友說，下次再來。',f:{hp:-8,deed:5}}},
+  {t:'把影像傳給記者',y:{x:'新聞登出來的那天，砍樹的公司換了名字。',f:{deed:4,wis:3}}},
+  {t:'這種事太危險了',y:{x:'你把警報關掉。那一晚，你聽見很遠的鳥叫。',f:{hp:2,joy:-3}}}]},
+{id:'laMural',a:[13,40],w:s=>s.cur.reg==='LCN',q:s=>`學校後面那面灰牆，市政府說可以隨便畫。`,
+ o:[{t:'找整條街的人一起畫',y:{x:'每個人畫一扇窗。現在那面牆有九十三扇窗。',f:{bond:7,joy:5,wealth:-2}}},
+  {t:'畫一個已經不在的鄰居',y:{x:'他的太太每天經過時，都會跟牆說早安。',f:{deed:4,joy:3}}},
+  {t:'請 AI 設計，自己動手畫',y:{x:'大家說很漂亮，問你想表達什麼。你想了很久。',f:{wis:3,joy:2}}}]},
+{id:'meDesert',a:[18,50],w:s=>s.cur.reg==='MEA',q:s=>`沙漠裡要蓋一座全由 AI 管理的新城市。他們在找第一批居民，房租免費三年。`,
+ o:[{t:'搬進去',p:s=>.55,y:{x:'街道很涼，車子從不塞。你是第一個在那裡種菜的人。',f:{wealth:9,wis:3,bond:-3}},n:{x:'蓋到一半就停了。你在空蕩蕩的大樓裡住了八個月。',f:{wealth:-3,bond:-3,wis:3}}},
+  {t:'留在老城區，開一間小茶館',y:{x:'杯子不成套，椅子也不成套。每天都坐滿。',f:{bond:7,wealth:2,hp:-2}}},
+  {t:'去幫忙設計，但不住',y:{x:'你堅持每條街都要有一張可以坐的長椅。',f:{wis:4,wealth:3}}}]},
+{id:'meGirl',a:[14,40],w:s=>s.cur.reg==='MEA',q:s=>`表妹想學寫程式，家裡有人說沒有必要。她問你，你覺得呢？`,
+ o:[{t:'在飯桌上替她說話',p:s=>.5+s.bond/250,y:{x:'安靜了很久。然後外婆說：「讓她學。」',f:{deed:6,bond:4,joy:3}},n:{x:'那頓飯吃得很僵。但第二天，舅舅問她電腦要多少錢。',f:{deed:4,bond:-3}}},
+  {t:'每個禮拜偷偷教她',y:{x:'兩年後，她寫的程式替外婆提醒吃藥。',f:{deed:4,wis:4}}},
+  {t:'說這要問她爸媽',y:{x:'她說好，然後沒有再問過你別的事。',f:{bond:-3}}}]},
+{id:'meStar',a:[10,65],w:s=>s.cur.reg==='MEA',q:s=>`停電的夜裡，整座城市都暗了。抬頭一看，是你從沒見過的那麼多星星。`,
+ o:[{t:'叫全家人到屋頂上看',y:{x:'爺爺認得每一顆，名字都是很久以前的人取的。',f:{bond:6,joy:6}}},
+  {t:'去看看電梯裡有沒有人',y:{x:'三樓的先生被困了一小時。你隔著門陪他聊天。',f:{deed:5,bond:2}}},
+  {t:'躺著睡覺，難得這麼安靜',y:{x:'你睡了這一年最好的一覺。',f:{hp:5}}}]},
+{id:'saTea',a:[18,55],w:s=>s.cur.reg==='SAS',q:s=>`街角的茶攤，是整條街聽消息的地方。最近，大家開始問 AI，茶攤冷清了。`,
+ o:[{t:'每天早上約朋友去那裡',y:{x:'一個月後，又得站著喝了。',f:{bond:7,hp:-1,wealth:-1}}},
+  {t:'幫老闆裝一塊「今天問什麼」的黑板',y:{x:'有人問雨什麼時候來，有人問愛是什麼。答案寫滿了三面牆。',f:{joy:5,wis:3}}},
+  {t:'在家自己泡',y:{x:'便宜，也安靜。你的茶越泡越好了。',f:{wealth:2,joy:2}}}]},
+{id:'saHeat',a:[20,65],w:s=>s.cur.reg==='SAS',q:s=>`${year()} 年，五月熱得破了紀錄。對面工地的人，中午還在搬磚。`,
+ o:[{t:'每天端一桶涼水過去',y:{x:'工頭後來把休息時間改到中午。',f:{deed:6,hp:-2,bond:3}}},
+  {t:'查法規，幫他們寫申訴',p:s=>.4+s.wis/220,y:{x:'全市的工地，高溫時都要停工兩小時。',f:{deed:9,wis:2}},n:{x:'申訴石沉大海。但他們學會了自己寫下一封。',f:{deed:4,wis:2}}},
+  {t:'拉上窗簾，開風扇',y:{x:'風扇轉了一整天。你也盯著它看了一整天。',f:{hp:3,joy:-2}}}]},
+{id:'saWedding',a:[16,60],w:s=>s.cur.reg==='SAS',q:s=>`堂哥的婚禮，請了六百個人。舞台上缺一個跳舞的。`,
+ o:[{t:'跳上去',p:s=>.55+s.joy/300,y:{x:'你跳錯了三次，全場跟著你一起錯。影片到現在還有人看。',f:{joy:9,bond:6}},n:{x:'你跌下台，跌進一盤甜點裡。新娘笑到妝都花了。',f:{joy:4,bond:6,hp:-2}}},
+  {t:'去廚房幫忙',y:{x:'你學到了外婆從不寫下來的那道菜。',f:{wis:4,bond:4}}},
+  {t:'坐在長輩那桌聽故事',y:{x:'原來爺爺年輕時，也從那個舞台上跌下來過。',f:{bond:5,joy:3}}}]},
+{id:'ssSolar',a:[16,45],w:s=>s.cur.reg==='SSF',q:s=>`有人要教你裝太陽能板。在${s.cur.name}，${Math.round(s.cur.elec)}% 的人家裡有電。`,
+ o:[{t:'學起來，一村一村去裝',p:s=>.55+s.wis/300,y:{x:'燈亮的那一刻，每個村子的孩子都會尖叫。你聽不膩。',f:{wealth:7,deed:6,joy:4}},n:{x:'第一批板子是瑕疵品。你一片一片修到會亮。',f:{wealth:-3,wis:6,deed:3}}},
+  {t:'開一間充電小店',y:{x:'一排手機、三盞燈，和一群寫功課的孩子。',f:{wealth:6,bond:4,hp:-2}}},
+  {t:'讓弟弟去學',y:{x:'他學成回來，第一盞燈裝在你的床頭。',f:{bond:5,joy:2}}}]},
+{id:'ssVoice',a:[20,60],w:s=>s.cur.reg==='SSF',q:s=>`AI 聽不懂你們的語言。有個計畫想找一百個人，錄下自己說的話。`,
+ o:[{t:'去錄，也帶奶奶去',y:{x:'奶奶講了一個下午的諺語。後來，AI 第一次用她的口音說了早安。',f:{deed:5,bond:5,wis:2}}},
+  {t:'要求資料歸大家所有，才肯錄',p:s=>.4+s.wis/230,y:{x:'他們改了合約。每賣出一次，村裡的學校就多一批書。',f:{deed:8,wealth:4}},n:{x:'他們去找了別的村子。那個村子後來打電話來，問你合約該怎麼寫。',f:{wis:5,deed:3}}},
+  {t:'我們的話，自己人懂就好',y:{x:'晚上大家在樹下聊天，沒有一台機器聽得懂。',f:{bond:4,joy:3}}}]},
+{id:'ssRun',a:[9,20],w:s=>s.cur.reg==='SSF',q:s=>`每天去學校要跑五公里。體育老師看著錶，說你再跑一次。`,
+ o:[{t:'認真練，去比全國賽',p:s=>.35+s.hp/250,y:{x:'最後一圈，你聽見整個看台在喊你們村子的名字。',f:{joy:9,hp:5,wealth:5}},n:{x:'你跑了第九名。第八名和第十名，後來都是你一輩子的朋友。',f:{hp:4,bond:6}}},
+  {t:'帶著同學一起跑',y:{x:'你們一路唱歌。再也沒有人遲到。',f:{bond:7,hp:3}}},
+  {t:'想存錢買腳踏車',y:{x:'存了一年。後座永遠坐著別人。',f:{joy:4,bond:3,wealth:-2}}}]},
+/* ---- memories that leak from the life before (at most one a life) ---- */
+{id:'echoPlace',pri:1,a:[18,60],w:s=>s.echo==='echoPlace',q:()=>`你又做了同一個夢：一個從沒去過的地方，街道卻走得很熟。醒來一查，那是${BY[pr().c].name}。`,
+ o:[{t:'存錢去看一次',y:{x:'你在一個轉角停下來，忽然很想哭。一個老人對你點點頭，好像等了很久。',f:{joy:8,wis:4,wealth:-5}}},
+  {t:'把夢寫下來',y:{x:'寫到第三頁，你發現自己寫了一個不認識的名字。',f:{wis:5,joy:2}}},
+  {t:'只是夢而已',y:{x:'夢後來就不來了。你偶爾會想念它。',f:{hp:2}}}]},
+{id:'echoTree',pri:1,a:[8,70],w:s=>s.echo==='echoTree',q:()=>`路邊有一棵很高的樹。你從沒來過這裡，卻知道樹幹後面有一道刻痕。繞過去看，真的有。`,
+ o:[{t:'在旁邊再種一棵',y:{x:'兩棵樹的影子，傍晚的時候會疊在一起。',f:{deed:5,joy:4}}},
+  {t:'靠著它坐一下午',y:{x:'風吹過來的聲音，好像有人在說：「你來啦。」',f:{joy:7,hp:3}}}]},
+{id:'echoLove',pri:1,a:[17,45],w:s=>s.echo==='echoLove',q:()=>`人群裡有個人回頭看你。你們同時開口：「我們是不是見過？」`,
+ o:[{t:'「好像是。」',p:s=>.7,y:{x:'你們聊到天亮，沒有一句話需要解釋。',f:{joy:10,bond:8},do:s=>s.partner=true},n:{x:'車來了，門關上。你記住了那個笑容。',f:{joy:3,wis:2}}},
+  {t:'「應該是認錯了。」',y:{x:'走了十步，你回頭。那個人也正好回頭。',f:{joy:-2,wis:3}}}]},
+{id:'echoHand',pri:1,a:[10,40],w:s=>s.echo==='echoHand',q:()=>`第一次拿起這個工具，你的手卻自己動了起來。師傅問你在哪裡學的。你說沒有學過。`,
+ o:[{t:'繼續做下去',y:{x:'做完的那件東西，像是有人握著你的手做的。',f:{wis:6,wealth:4}}},
+  {t:'把手停下來，去學一件全新的事',y:{x:'這一次，每一步都笨手笨腳。你笑得很開心。',f:{joy:7,wis:2}}}]},
+{id:'echoKind',pri:1,a:[25,80],w:s=>s.echo==='echoKind',q:()=>`你在外地弄丟了錢包。一個陌生人付了你的車票，說：「很久以前，有人也這樣幫過我們家。」`,
+ o:[{t:'記下地址，把錢寄回去',y:{x:'錢被退回來了，信封上寫著：「傳下去。」',f:{bond:5,joy:4}}},
+  {t:'把同樣的事，做給下一個人',y:{x:'你一直沒有告訴任何人。',f:{deed:7,joy:3,wealth:-1}}}]},
 {id:'ssClinic',a:[24,58],w:s=>s.cur.reg==='SSF',q:s=>`鎮上的診所常常停電，疫苗放不住。在${s.cur.name}，每 1,000 人有 ${s.cur.phys} 位醫師。`,
  o:[{t:`召集大家，替診所裝太陽能冰箱`,p:s=>.45+s.bond/250,y:{x:`冰箱嗡嗡響的那一晚，護理師抱著你哭了。`,f:{deed:9,bond:6,wealth:-2}},n:{x:`錢只湊到一半。你們先買了一個大保冷箱。`,f:{deed:5,wealth:-2}}},
   {t:`去受訓，當社區健康員`,y:{x:`你走遍每一戶。孩子們遠遠看到你就跑，怕打針。`,f:{deed:7,wis:6,hp:-1}}},
@@ -847,7 +952,7 @@ function hud(){if(!$('#age'))return;if($('#age').textContent!=S.age){$('#age').c
  SK.tt=clamp(S.age/88,0,.97);SK.aiT=a;AU.ai=a/100;AU.stage=S.age<13?'child':S.age<36?'young':S.age<60?'mid':'old'}
 function schedule(){clearTimeout(timer);if(!S||S.dead||paused||pending)return;timer=setTimeout(()=>document.hidden?schedule():tick(),(quiet?620:1250)/speed)}
 let quiet=false;
-function fresh(pool){const m=meta.seen||{},rc=meta.recent||[],w=pool.map(e=>(rc.includes(e.id)?.12:1)/Math.pow(1+(m[e.id]||0),3));let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
+function fresh(pool){const m=meta.seen||{},rc=meta.recent||[],w=pool.map(e=>(/^(ea|ec|na|la|me|sa|ss)[A-Z]/.test(e.id)?2.5:1)*(rc.includes(e.id)?.12:1)/Math.pow(1+(m[e.id]||0),3));let x=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
 function tick(){quiet=true;
  // survive this year? real life-table odds, shifted by health, AI medicine and upheaval
  const t=year()-2026,a=aiNow();const ag=Math.min(S.age,120);let q=(S.q50?lerp(S.q[ag],S.q50[ag],Math.min(1,t/24)):S.q[ag])*Math.exp((58-S.hp)/45);
@@ -875,7 +980,7 @@ function tick(){quiet=true;
  if(R()<.55){const useAI=S.age>12&&ac>40&&R()<.25,[tx,f]=pick(useAI?AIFLAVOR:FLAVOR[st]);for(const k in f)S[k]=clamp(S[k]+f[k]);log(tx);hud()}
  schedule();
 }
-const ARTMAP={futureme:['school','letter'],futureme2:['home','letter','mid'],blame:['school','gear','child'],blame2:['street','heart','mid'],tree:['park','sprout'],tree2:['park','sprout','child'],fastloan:['home','phone'],fastloan2:['home','coin','mid'],recipe:['home','heart','old'],recipe2:['home','cake','child'],prank:['school','phone','teen'],prank2:['work','letter','robot'],mentor:['work','gear','young'],mentor2:['clinic','cross','mid'],smallsave:['home','coin'],smallsave2:['home','coin'],eaCram:['school','clock'],eaTyphoon:['street','rain','old'],eaSchool:['school','sprout','child'],ecRail:['airport','case'],ecHeat:['home','bulb','old'],ecRepair:['festival','gear','child'],naBill:['clinic','letter'],naFire:['street','car','mid'],naRoad:['street','car'],laScout:['park','trophy','mid'],laCarnival:['festival','guitar','young'],laCoop:['farm','sprout','mid'],meTable:['festival','cake','mid'],meWater:['beach','panel','mid'],mePoem:['village','book','old'],saRain:['village','rain','child'],saCricket:['street','trophy','teen'],saMatch:['home','heart','young'],ssMoney:['market','phone'],ssStory:['village','lantern','old'],ssClinic:['clinic','panel','mid'],nightbot:['work','lantern','robot'],chessbot:['park','chip','old'],lostchild:['airport','heart','child'],sabbat:['work','sprout'],
+const ARTMAP={eaNight:['market','cake','old'],eaElder:['park','lantern','old'],eaIsland:['village','lantern','mid'],ecBike:['city','bike','mid'],ecChoir:['stage','mic','old'],ecBorder:['airport','case','child'],naSnow:['home','bulb','mid'],naLibrary:['hall','book','old'],naLand:['nature','server','old'],laMarket:['market','sprout','old'],laForest:['nature','globe','mid'],laMural:['street','brush','young'],meDesert:['city','chip','robot'],meGirl:['home','chip','young'],meStar:['village','star','old'],saTea:['street','cake','mid'],saHeat:['street','umbrella','mid'],saWedding:['festival','star','young'],ssSolar:['village','panel','young'],ssVoice:['village','mic','old'],ssRun:['park','trophy','child'],echoPlace:['water','lantern'],echoTree:['park','sprout'],echoLove:['street','heart','young'],echoHand:['work','gear','old'],echoKind:['airport','heart','old'],futureme:['school','letter'],futureme2:['home','letter','mid'],blame:['school','gear','child'],blame2:['street','heart','mid'],tree:['park','sprout'],tree2:['park','sprout','child'],fastloan:['home','phone'],fastloan2:['home','coin','mid'],recipe:['home','heart','old'],recipe2:['home','cake','child'],prank:['school','phone','teen'],prank2:['work','letter','robot'],mentor:['work','gear','young'],mentor2:['clinic','cross','mid'],smallsave:['home','coin'],smallsave2:['home','coin'],eaCram:['school','clock'],eaTyphoon:['street','rain','old'],eaSchool:['school','sprout','child'],ecRail:['airport','case'],ecHeat:['home','bulb','old'],ecRepair:['festival','gear','child'],naBill:['clinic','letter'],naFire:['street','car','mid'],naRoad:['street','car'],laScout:['park','trophy','mid'],laCarnival:['festival','guitar','young'],laCoop:['farm','sprout','mid'],meTable:['festival','cake','mid'],meWater:['beach','panel','mid'],mePoem:['village','book','old'],saRain:['village','rain','child'],saCricket:['street','trophy','teen'],saMatch:['home','heart','young'],ssMoney:['market','phone'],ssStory:['village','lantern','old'],ssClinic:['clinic','panel','mid'],nightbot:['work','lantern','robot'],chessbot:['park','chip','old'],lostchild:['airport','heart','child'],sabbat:['work','sprout'],
  school:['school','book'],tutor:['school','chip','robot'],bully:['park','heart','child'],wallet:['street','coin'],middle:['school','cap'],homework:['home','book','robot'],love:['park','heart','teen'],college:['hall','cap'],city:['airport','case'],job:['work','key'],migrate:['airport','globe'],meet2:['market','cake','mid'],baby2:['home','heart','child'],marry:['festival','ring','young'],baby:['home','baby','young'],loan:['home','coin','mid'],automation:['work','gear','robot'],deepfake:['home','phone'],invest:['work','chart'],companion:['home','heart','robot'],vaccine:['clinic','cross','mid'],teledoc:['home','phone','robot'],braindrain:['airport','case'],caregiver:['home','heart','old'],donate:['clinic','heart'],fever:['clinic','cross','mid'],surgery:['clinic','pill'],chronic:['clinic','pill','old'],checkup:['clinic','cross'],parents:['home','heart','old'],stranger:['street','cross'],vote:['hall','ballot'],teach:['school','book','child'],habit:['park','bike'],kidask:['home','coin','young'],oldfriend:['clinic','heart','old'],retire:['beach','fish'],legacy:['water','letter'],last:['water','lantern','young'],flood:['street','rain'],dog:['park','dog'],sibling:['village','gift','child'],show:['stage','mic'],phone:['home','phone'],work15:['work','gear'],runaway:['street','case'],leak:['school','letter'],aiart:['home','brush'],match:['city','heart','robot'],gig:['street','rain'],house:['city','house'],startup:['server','rocket'],whistle:['work','letter'],data:['server','phone','robot'],cold:['home','heart','mid'],burnout:['beach','clock'],kidschool:['school','book','robot'],neighbor:['market','heart','mid'],blackout:['village','bulb'],drought:['farm','sprout'],crash:['street','car'],implant:['clinic','chip','robot'],lotto:['market','coin'],grandkid:['park','balloon','child'],longevity:['clinic','pill','robot'],memoir:['home','book'],
  rule0:['hall','ballot','robot'],rule1:['system','letter','robot'],rule2:['street','lantern','mid'],rule3:['system','ballot','robot'],ruleJob:['system','sprout','robot'],ruleLove:['home','heart','mid'],ruleKid:['system','cap','child'],ruleTriage:['clinic','cross','old'],ruleMood:['system','pill','robot'],ruleAsk:['system','star','robot'],ruleEnd:['system','lantern','robot']};
 const SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
@@ -923,7 +1028,7 @@ function causeOf(){const a=S.age,poor=S.cur.u5>30;if(a<5)return poor?'一場本�
 function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.lantern(1);
  const a=S.age,avgJoy=a?S.joySum/a:S.joy,cause=causeOf();
  // of every title this life earned, prefer one not collected yet, then one not used lately
- backTitles();const won=a<5?[TITLES[0]]:a<18?[TITLES[1]]:TITLES.slice(2).filter(t=>t[3](a,avgJoy)),had=meta.titles||(meta.titles={}),late=meta.lives.slice(0,4).map(l=>l.title),tt=won.find(t=>!had[t[0]]&&t[0]!=='plain')||won.find(t=>!late.includes(t[1]))||won[0],title=tt[1],newTitle=!had[tt[0]];had[tt[0]]=1;meta.recent=Object.keys(S.done);
+ backTitles();const won=a<5?[TITLES[0]]:a<18?[TITLES[1]]:TITLES.slice(2).filter(t=>t[3](a,avgJoy)),had=meta.titles||(meta.titles={}),late=meta.lives.slice(0,4).map(l=>l.title),tt=won.find(t=>!had[t[0]]&&t[0]!=='plain')||won.find(t=>!late.includes(t[1]))||won[0],title=tt[1],newTitle=!had[tt[0]];had[tt[0]]=1;meta.recent=Object.keys(S.done);if(S.echo&&S.done[S.echo])meta.lastEcho=S.echo;if(a>=15)meta.prev={c:S.cur.a2,job:S.job,partner:!!S.partner,tree:!!S.flags.tree,deeds:S.deeds};
  const got=[],A=id=>{if(!meta.ach[id]){meta.ach[id]=1;got.push(id)}};
  if(S.worldEnd)meta.endings[S.worldEnd]=1;const nEnd=Object.keys(meta.endings).length;if(nEnd>=3)A('ends3');if(nEnd>=6)A('ends6');
  if(!S.picked)meta.lit[S.c.a2]=(meta.lit[S.c.a2]||0)+1;meta.worlds[S.sc.id]=1;
@@ -988,7 +1093,10 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
  $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf(),...lookOf()})}</div>
  <p class="lead" style="text-align:center">你出生在${c.name}的${S.urban?'城市':'鄉村'}，是個${S.sex==='M'?'男孩':'女孩'}。${first?'<span class="chip gold">新的出生地</span>':''}</p>
  <p class="small dim" style="text-align:center">全世界每 1,000 個新生兒，${share<.1?'不到 0.1':share.toFixed(1)} 個出生在這裡。</p>
- ${S.daily?`<p class="small gold" style="text-align:center">今日投胎 · ${S.daily}。今天每個人都從這裡開始，道具這一世不生效。</p>`:''}<img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
+ ${S.daily?`<p class="small gold" style="text-align:center">今日投胎 · ${S.daily}。今天每個人都從這裡開始，道具這一世不生效。</p>`:''}
+ <div class="row birthsum"><span class="chip">${famLabel(S.pct)}</span><span class="chip">AI 第 ${rank} 名</span><span class="chip">平均壽命 ${S.le} 歲</span><span class="chip">${S.talent[0]}</span></div>
+ <div class="stack wishes"><p class="small dim">許一個這一世的心願，達成會多得功德（可以不選）：</p><div class="row" role="group" aria-label="心願">${(S.offer=offerWish()).map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="false">${w[1]} <span class="gold">+${w[3]}</span></button>`).join('')}</div></div>
+ <details class="more"><summary>看這個地方的真實數據</summary><img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
  <div class="facts">
   <div class="fact"><span class="small dim">家境</span><b>${famLabel(S.pct)}</b><span class="small dim">在當地贏過 ${Math.round(S.pct*100)}% 的人，人均年所得約 $${fmt(S.inc)}（PPP）</span></div>
   <div class="fact"><span class="small dim">AI 資源</span><b>${Math.round(c.ai)} / 100 · 第 ${rank} 名</b><span class="small dim">網路使用率 ${c.net}%，電力普及 ${c.elec}%</span></div>
@@ -997,13 +1105,13 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
   <div class="fact"><span class="small dim">家人與天賦</span><b>${S.sib?S.sib+' 個兄弟姊妹':'獨生'} · ${S.talent[0]}</b><span class="small dim">當地每位女性平均生 ${c.tfr} 個孩子</span></div>
  </div>
  ${c.est?'<p class="small dim">＊這個地方有部分數字缺漏，以區域平均或概略值補上。</p>':''}
+</details>
  ${S.picked?'<p class="small dim">這是你自己選的出生地，不會點亮地圖。家境、性別與世界走向仍然由不得你。</p>':''}<p class="small dim">這一世的世界會往哪裡走，你現在還不知道。</p>
- <div class="stack wishes"><p class="small dim">許一個這一世的心願，達成會多得功德（可以不選）：</p><div class="row" role="group" aria-label="心願">${(S.offer=offerWish()).map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="false">${w[1]} <span class="gold">+${w[3]}</span></button>`).join('')}</div></div>
  <div class="row stick"><button class="primary" id="live" type="button">開始這一生</button>${rr?`<button id="reroll" type="button">再抽一次（剩 ${rr}）</button>`:''}</div></div>`;
  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=S.offer[+b.dataset.w];S.wish=S.wish===w?null:w;AU.click();document.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',S.offer[+x.dataset.w]===S.wish))});
  $('#live').onclick=()=>{if(AUTO.on&&!S.wish)S.wish=S.offer[0];if(!S.daily)applyPerks();lifeScreen()};if(rr)$('#reroll').onclick=()=>{meta.stock.reroll--;save();birthScreen()};$('#live').focus();
 }
-function lifeScreen(){paused=false;pending=null;
+function lifeScreen(){paused=false;pending=null;if(!S.daily&&meta.prev&&R()<.5){const e=Object.keys(ECHO).filter(k=>ECHO[k](S)&&k!==meta.lastEcho);if(e.length)S.echo=pick(e)}
  ui.innerHTML=`<div class="agebox"><div class="row" style="align-items:baseline"><span class="age" id="age">0</span><span class="lead">歲</span></div><p class="lead" id="where"></p><p class="small" id="yr"></p></div>
  <div class="spacer"></div>
  <div id="cardSlot"></div>
