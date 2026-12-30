@@ -360,11 +360,12 @@ const SK={crew:{stage:'young'},parts:[],ringA:0,ringT:0,ringBroken:false,rainUnt
    const fig=(fx,sc,c1,c2,hair)=>{const bob=Math.sin(T*2+fx)*.5,bg=x.createLinearGradient(fx-4*sc,0,fx+4*sc,0);bg.addColorStop(0,c1);bg.addColorStop(1,c2);x.fillStyle=bg;x.beginPath();x.roundRect(fx-4*sc,-1-13*sc+bob,8*sc,14*sc,3.5*sc);x.fill();
     const hd=x.createRadialGradient(fx-1.2*sc,-18*sc+bob,0,fx,-17*sc+bob,4.6*sc);hd.addColorStop(0,'#ffe3cc');hd.addColorStop(1,'#cf9572');x.fillStyle=hd;x.beginPath();x.arc(fx,-1-16.5*sc+bob,3.9*sc,0,7);x.fill();
     x.fillStyle=hair;x.beginPath();x.arc(fx,-1-17.3*sc+bob,4*sc,Math.PI,0);x.fill()};
+   const me=S&&S.look&&S.skin!=null?{long:S.sex==='F',skin:S.skin,...S.look}:{long:true,skin:0,v:0},who=(fx,g,o,...z)=>{const im=ART.sprite(g,o);if(!im)return fig(fx,...z);const q=.36;x.drawImage(im,0,0,208,332,fx-26*q,6.5-100*q+Math.sin(T*2+fx)*.5,52*q,83*q)};
    const st=cw.stage||'young',sz={baby:.5,child:.62,teen:.82,young:1,mid:1,old:.92}[st],col={baby:['#ffe2b8','#e9b97a'],child:['#ffd166','#e09a2b'],teen:['#7cc6f2','#2f7fc0'],young:['#8fd9c0','#2f9a80'],mid:['#b9a4ee','#6a4fc0'],old:['#d9c2a0','#9a7b52']}[st];
-   if(st==='baby')fig(-6,1,'#b9a4ee','#6a4fc0','#2a2230');
-   if(cw.partner)fig(-8,1,'#f6a6b8','#c95f7c','#2a2230');
-   for(let i=0;i<Math.min(cw.kids||0,3);i++)fig([11,-15,15][i],.55,'#ffd166','#e09a2b','#2a2230');
-   fig(3,sz,col[0],col[1],st==='old'?'#d9dde4':'#2a2230');
+   if(st==='baby')who(-7,'young',{...me,long:true,v:(me.v+5)%12},1,'#b9a4ee','#6a4fc0','#2a2230');
+   if(cw.partner)who(-9,st==='old'?'old':st==='mid'?'mid':'young',{...me,long:!me.long,v:(me.v+5)%12},1,'#f6a6b8','#c95f7c','#2a2230');
+   for(let i=0;i<Math.min(cw.kids||0,3);i++)who([12,-17,17][i],'child',{...me,long:i%2===0,v:(me.v+3+i)%12},.55,'#ffd166','#e09a2b','#2a2230');
+   who(3,st,me,sz,col[0],col[1],st==='old'?'#d9dde4':'#2a2230');
    const hg=x.createLinearGradient(0,-4,0,9);hg.addColorStop(0,'#8a5c3c');hg.addColorStop(1,'#2a1a12');x.fillStyle=hg;x.beginPath();x.moveTo(-25,-4);x.quadraticCurveTo(-19,9,0,9);x.quadraticCurveTo(21,9,28,-6);x.lineTo(21,-1);x.lineTo(-19,-1);x.closePath();x.fill();
    x.fillStyle='rgba(255,220,170,.4)';x.fillRect(-19,-1.8,40,1.2);
    x.strokeStyle='#3a2a1e';x.lineWidth=1.2;x.beginPath();x.moveTo(21,-22);x.lineTo(21,-2);x.stroke();x.fillStyle=lit>0?'#ffc46e':'#c9a66b';x.beginPath();x.roundRect(18.5,-28,5,7,2);x.fill();x.restore()}
@@ -859,7 +860,7 @@ function tick(){quiet=true;
  if(S.age===Math.round(S.le))log(`You have reached the life expectancy in ${S.c.the}${S.sex==='M'?' for men':' for women'}: ${S.le} years. Every year from here on is extra.`,'data');
  if(S.age===6&&!S.done.school){}
  hud();
- if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>&ensp;${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf()})}</div>`,'data');AU.bell&&AU.bell();SK.burst('good')}
+ if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>&ensp;${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.bell&&AU.bell();SK.burst('good')}
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
  let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>e.pri&&ok(e)):null);
@@ -873,7 +874,8 @@ const ARTMAP={futureme:['school','letter'],futureme2:['home','letter','mid'],bla
  rule0:['hall','ballot','robot'],rule1:['system','letter','robot'],rule2:['street','lantern','mid'],rule3:['system','ballot','robot'],ruleJob:['system','sprout','robot'],ruleLove:['home','heart','mid'],ruleKid:['system','cap','child'],ruleTriage:['clinic','cross','old'],ruleMood:['system','pill','robot'],ruleAsk:['system','star','robot'],ruleEnd:['system','lantern','robot']};
 const SKINS={EAS:[0,1],ECS:[0,0,1],NAC:[0,1,2,3],LCN:[1,2,3],MEA:[1,2],SAS:[2,3],SSF:[3,4]};
 const skinOf=()=>{if(S.skin==null)S.skin=pick(SKINS[S.c.reg]||[1]);return S.skin};
-function artFor(ev,mood){const a=ARTMAP[ev.id]||['home'],sys=ev.id.startsWith('rule');return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],long:S.sex==='F',mood,skin:skinOf(),tint:sys?'#ff9ac4':undefined})}
+const lookOf=()=>S.look||(S.look=ART.look(S.c.reg,Math.floor(R()*60)));
+function artFor(ev,mood){const a=ARTMAP[ev.id]||['home'],sys=ev.id.startsWith('rule');return ART.scene(a[0],a[1],stageOf(S.age),{other:a[2],otherLong:a[2]===stageOf(S.age)?S.sex!=='F':true,long:S.sex==='F',mood,skin:skinOf(),...lookOf(),tint:sys?'#ff9ac4':undefined})}
 function ask(ev){S.done[ev.id]=1;(meta.seen=meta.seen||{})[ev.id]=(meta.seen[ev.id]||0)+1;ev.res=0;pending=ev;clearTimeout(timer);AU.click();
  const opts=(typeof ev.o==='function'?ev.o(S):ev.o).filter(o=>!o.w||o.w(S));pending.opts=opts;if((ARTMAP[ev.id]||[])[1]==='rain')SK.rainUntil=performance.now()+7000;
  $('#cardSlot').innerHTML=`<div class="panel card stack" role="dialog" aria-label="A choice"><div class="art">${artFor(ev)}</div><p class="small dim">Age ${S.age} · ${year()}</p><p class="q">${ev.q(S)}</p><div class="choices">${opts.map((o,i)=>`<button type="button" data-i="${i}"><span><kbd>${i+1}</kbd>${o.t}</span>${o.p&&meta.own.eye?`<span class="odds">${Math.round(P(o.p(S))*100)}% chance</span>`:o.p?'<span class="odds">Down to luck</span>':''}</button>`).join('')}</div></div>`;
@@ -930,7 +932,7 @@ function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby
 }
 function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked||S.daily?0:(meta.stock.reroll||0);
  const rank=[...C].sort((a,b)=>b.ai-a.ai).indexOf(c)+1;
- $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf()})}</div>
+ $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf(),...lookOf()})}</div>
  <p class="lead" style="text-align:center">You are born in ${c.the}, in ${S.urban?'a city':'the countryside'}: a ${S.sex==='M'?'boy':'girl'}.${first?'<span class="chip gold">New birthplace</span>':''}</p>
  <p class="small dim" style="text-align:center">Of every 1,000 babies born in the world, ${share<.1?'fewer than 0.1':share.toFixed(1)} are born here.</p>
  ${S.daily?`<p class="small gold" style="text-align:center">Today’s birth · ${S.daily}. Everyone starts here today. Shop items do not apply to this life.</p>`:''}<img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
@@ -996,9 +998,9 @@ function endScreen(){const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.
  ui.innerHTML=`<div class="spacer" style="min-height:40px;flex:0 0 5vh"></div><div class="panel stack">
  <div class="row" style="gap:16px;flex-wrap:nowrap;align-items:flex-start">${sealHTML(e.title)}
   <div class="stack" style="gap:4px"><h2>Lived <span class="num">${a}</span> years</h2><p class="dim">${c.name} · ${Y0}–${Y0+a}</p><p class="small dim">Life expectancy here: ${S.le} years${a>=S.le?`; you outlived it by ${Math.round(a-S.le)} year${Math.round(a-S.le)===1?'':'s'}`:''}</p></div></div>
- <div class="art">${ART.scene('water',a<18?'star':'lantern',stageOf(a),{long:S.sex==='F',skin:skinOf(),wave:true})}</div>
+ <div class="art">${ART.scene('water',a<18?'star':'lantern',stageOf(a),{long:S.sex==='F',skin:skinOf(),...lookOf(),wave:true})}</div>
  <p class="epitaph">${ep}</p>
- <div class="art">${ART.strip(stageOf(a),Object.values(STAGE_ZH),{long:S.sex==='F',skin:skinOf()})}</div>
+ <div class="art">${ART.strip(stageOf(a),Object.values(STAGE_ZH),{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>
  <div class="fact"><span class="small dim">The world path of this life</span><b style="color:${S.sc.color}">${S.sc.name}</b>${S.worldEnd?'':`<img class="endimg wide" src="img/world-${S.sc.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`}<span class="small dim">${S.sc.desc} ${cap(S.cur.the)} saw its AI resources go from ${Math.round(S.cur===c?a0:S.cur.ai)} to ${Math.round(a1)}.</span>${S.sc.id==='rule'?(S.worldEnd?`<b style="margin-top:6px">How the world ended: ${ENDINGS[S.worldEnd][0]}</b><img class="endimg" src="img/end-${S.worldEnd}.jpg" alt="" loading="lazy"><span class="small dim">${ENDINGS[S.worldEnd][1]} (${Object.keys(meta.endings).length} / 6 endings seen)</span>`:'<span class="small dim" style="display:block;margin-top:6px">You did not live to 2082, and never saw what this world finally decided.</span>'):''}</div>
  ${(S.turns||[]).length?`<div class="fact"><span class="small dim">The choices that changed this life</span><div class="stack" style="gap:2px;margin-top:4px">${S.turns.slice(0,8).map(t=>`<span class="small"><span class="num dim">Age ${t[0]}</span>&ensp;${t[1]}${t[2]?'':'<span class="dim"> (it didn’t work out)</span>'}</span>`).join('')}</div></div>`:''}
  <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>${p[1]>0?'+':''}${p[1]}</span>`).join('')}<span><b>Merit from this life</b></span><span class="gold"><b>+${e.total}</b></span></div>
