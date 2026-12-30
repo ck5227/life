@@ -66,6 +66,7 @@ button.ghost{background:transparent}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .between{justify-content:space-between}
 .stack{display:flex;flex-direction:column;gap:10px}
+.wishes button[aria-pressed=true]{outline:2px solid #e8c07a;background:rgba(232,192,122,.18)}#wish{align-self:flex-start}#wish[hidden]{display:none}
 .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:rgba(0,0,0,.25)}
 .topbar{position:fixed;top:10px;right:12px;z-index:5;display:flex;gap:6px}
 .topbar button{padding:6px 10px;font-size:13px;background:rgba(11,17,30,.6)}
@@ -842,7 +843,7 @@ const STAGE_ZH={baby:'幼年',child:'童年',teen:'少年',young:'青年',mid:'�
 function log(html,cls=''){quiet=false;const el=$('#log');if(!el)return;const d=document.createElement('div');d.className=cls;d.innerHTML=`<span class="y">${S.age} 歲</span>${html}`;el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
 function hud(){if(!$('#age'))return;if($('#age').textContent!=S.age){$('#age').classList.remove('tick');void $('#age').offsetWidth;$('#age').classList.add('tick')}$('#age').textContent=S.age;SK.crew={stage:stageOf(S.age),partner:S.partner,kids:S.kids};SK.season=S.age%4;SK.ringT=S.sc.id==='rule'&&!S.flags.ringGone?clamp((year()-2038)/14,0,1):0;if(S.worldEnd!=='reboot')SK.ringBroken=false;$('#yr').textContent=`西元 ${year()} · ${STAGE_ZH[stageOf(S.age)]}`;$('#where').textContent=S.cur.name+(S.cur!==S.c?`（生於${S.c.name}）`:'')+(S.urban?' · 城市':' · 鄉村');
  for(const k in STAT){$('#b-'+k).style.width=S[k]+'%';$('#v-'+k).textContent=Math.round(S[k])}
- const a=aiNow();$('#aib').style.width=a+'%';$('#aiu').style.left=clamp(acc(),0,99)+'%';$('#aiv').textContent=Math.round(rawNow());$('#kv').textContent=S.karma;
+ const a=aiNow();$('#aib').style.width=a+'%';$('#aiu').style.left=clamp(acc(),0,99)+'%';$('#aiv').textContent=Math.round(rawNow());$('#kv').textContent=S.karma;wishHud();
  SK.tt=clamp(S.age/88,0,.97);SK.aiT=a;AU.ai=a/100;AU.stage=S.age<13?'child':S.age<36?'young':S.age<60?'mid':'old'}
 function schedule(){clearTimeout(timer);if(!S||S.dead||paused||pending)return;timer=setTimeout(()=>document.hidden?schedule():tick(),(quiet?620:1250)/speed)}
 let quiet=false;
@@ -868,7 +869,7 @@ function tick(){quiet=true;
  if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>　${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.bell&&AU.bell();SK.burst('good')}
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
- let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>e.pri&&ok(e)):null);
+ let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>S.wish&&!S.wishDone&&NEEDS[S.wish[0]]===e.id&&ok(e))||EV.find(e=>e.pri&&ok(e)):null);
  const quietY=S.age-(S.lastAsk||0);if(!ev&&R()<(quietY>=6?1:quietY>=4?.6:.3)){let pool=EV.filter(e=>!e.must&&ok(e)&&(!e.rare||R()<e.rare));if(!pool.length&&quietY>=6)pool=EV.filter(e=>!e.must&&ok(e));if(pool.length)ev=fresh(pool)}
  if(ev)return ask(ev);
  if(R()<.55){const useAI=S.age>12&&ac>40&&R()<.25,[tx,f]=pick(useAI?AIFLAVOR:FLAVOR[st]);for(const k in f)S[k]=clamp(S[k]+f[k]);log(tx);hud()}
@@ -929,7 +930,7 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
  if(a>=90)A('old90');if(a>=100)A('cent');if(S.startWealth<30&&S.wealth>=70&&a>=40)A('rags');if(S.edu===3&&S.c.ter<20)A('scholar');if(S.deeds>=10)A('saint');if(S.kids>=3)A('family');if(S.flags.mig)A('migrant');
  if(a>=S.le+15)A('defy');if(S.peak.wealth>=90)A('rich');if(S.peak.wis>=90)A('wise');if(S.peak.bond>=90)A('loved');if(avgJoy>=75&&a>=30)A('happy');if(S.flags.eng)A('engineer');if(S.flags.unplug)A('unplug');if(S.flags.offgrid)A('offgrid');if(S.job==='創業者')A('founder');if(S.peak.wealth>=90&&S.done.lotto&&S.flags.jack)A('jackpot');
  const nLit=Object.keys(meta.lit).length;if(nLit>=5)A('lit5');if(nLit>=20)A('lit20');if(meta.lives.length+1>=10)A('lives10');if(Object.keys(meta.worlds).length>=SC.length)A('worlds4');
- const parts=[['一生行善',S.karma],['歲月',Math.floor(a/10)],['心境',avgJoy>=70?5:avgJoy>=50?2:0],['新成就',got.length*5]];if(a<15)parts.push(['來世補償',8]);
+ const parts=[['一生行善',S.karma],['歲月',Math.floor(a/10)],['心境',avgJoy>=70?5:avgJoy>=50?2:0],['新成就',got.length*5]];if(a<15)parts.push(['來世補償',8]);if(S.wishDone)parts.push(['心願達成',S.wish[3]]);
  {const sum=parts.reduce((s,p)=>s+p[1],0);if((S.autoN||0)*2>Object.keys(S.done).length)parts.push(['自動玩（功德減半）',-Math.floor(sum/2)])}const total=parts.reduce((s,p)=>s+p[1],0);meta.karma+=total;
  meta.count=(meta.count||meta.lives.length)+1;meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
  S.end={newTitle,title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}const me=S;setTimeout(()=>{if(S===me)endScreen()},a<5?900:1500);
@@ -964,6 +965,24 @@ function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby
  (function hop(){if(!S||!cv.isConnected)return;const last=i>=hops,c=last?S.c:drawCountry();$('#spin').textContent=c.name;AU.tick();
   if(last){W.land(S.c,forced?900:450);AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
 }
+/* ---- one wish for this life: id, text, [now, goal], karma ---- */
+const WISH=[
+ ['old','活到 85 歲',()=>[S.age,85],12],
+ ['kids','養大 2 個孩子',()=>[S.kids,2],10],
+ ['deeds','做 9 件好事',()=>[S.deeds,9],10],
+ ['rich','財富到 75',()=>[S.wealth,75],14],
+ ['wise','學識到 85',()=>[S.wis,85],10],
+ ['loved','人緣到 99',()=>[S.bond,99],7],
+ ['joy','快樂到 96',()=>[S.joy,96],8],
+ ['far','到別的國家生活',()=>[S.flags.mig?1:0,1],14],
+ ['uni','念完大學',()=>[S.edu===3?1:0,1],12],
+ ['brave','冒險成功 10 次',()=>[S.win||0,10],10],
+ ['cent','活到 100 歲',()=>[S.age,100],25],
+ ['found','自己創業',()=>[S.job===JOBF?1:0,1],20]];
+const NEEDS={far:'migrate',found:'startup'};
+function offerWish(){const p=WISH.filter(w=>{const[a,b]=w[2]();return a<b*.75&&(w[0]!=='far'||S.c.gni<22000)}),o=[];while(o.length<3&&p.length)o.push(p.splice(Math.floor(R()*p.length),1)[0]);return o}
+function wishHud(){const el=$('#wish');if(!S.wish){if(el)el.hidden=true;return}const[a,b]=S.wish[2]();if(!S.wishDone&&a>=b&&!S.dead){S.wishDone=S.age||1;log('<b class="gold">心願達成</b>　'+S.wish[1],'good');SK.burst('good');AU.good()}
+ if(el){el.hidden=false;el.classList.toggle('gold',!!S.wishDone);el.textContent='心願：'+S.wish[1]+(S.wishDone?' ✓':b>1?' ('+Math.floor(a)+' / '+b+')':'')}}
 function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked||S.daily?0:(meta.stock.reroll||0);
  const rank=[...C].sort((a,b)=>b.ai-a.ai).indexOf(c)+1;
  $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf(),...lookOf()})}</div>
@@ -979,8 +998,10 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
  </div>
  ${c.est?'<p class="small dim">＊這個地方有部分數字缺漏，以區域平均或概略值補上。</p>':''}
  ${S.picked?'<p class="small dim">這是你自己選的出生地，不會點亮地圖。家境、性別與世界走向仍然由不得你。</p>':''}<p class="small dim">這一世的世界會往哪裡走，你現在還不知道。</p>
+ <div class="stack wishes"><p class="small dim">許一個這一世的心願，達成會多得功德（可以不選）：</p><div class="row" role="group" aria-label="心願">${(S.offer=offerWish()).map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="false">${w[1]} <span class="gold">+${w[3]}</span></button>`).join('')}</div></div>
  <div class="row stick"><button class="primary" id="live" type="button">開始這一生</button>${rr?`<button id="reroll" type="button">再抽一次（剩 ${rr}）</button>`:''}</div></div>`;
- $('#live').onclick=()=>{if(!S.daily)applyPerks();lifeScreen()};if(rr)$('#reroll').onclick=()=>{meta.stock.reroll--;save();birthScreen()};$('#live').focus();
+ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=S.offer[+b.dataset.w];S.wish=S.wish===w?null:w;AU.click();document.querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',S.offer[+x.dataset.w]===S.wish))});
+ $('#live').onclick=()=>{if(AUTO.on&&!S.wish)S.wish=S.offer[0];if(!S.daily)applyPerks();lifeScreen()};if(rr)$('#reroll').onclick=()=>{meta.stock.reroll--;save();birthScreen()};$('#live').focus();
 }
 function lifeScreen(){paused=false;pending=null;
  ui.innerHTML=`<div class="agebox"><div class="row" style="align-items:baseline"><span class="age" id="age">0</span><span class="lead">歲</span></div><p class="lead" id="where"></p><p class="small" id="yr"></p></div>
@@ -991,7 +1012,7 @@ function lifeScreen(){paused=false;pending=null;
   <div class="bars">${Object.keys(STAT).map(k=>`<div class="bar"><label><span>${STAT[k][0]}</span><span class="num" id="v-${k}"></span></label><i><b id="b-${k}" style="background:${STAT[k][1]}"></b></i></div>`).join('')}</div>
   <div class="aimeter" title="藍條是當地的 AI 資源，金線是你實際用得到的程度"><span>當地 AI 資源 <b class="num" id="aiv"></b></span><i><b id="aib"></b><u id="aiu"></u></i><span>金線：你用得到的</span></div>
   <div class="row between"><div class="row focus" role="group" aria-label="今年的重心"><span class="small dim" title="重心只會慢慢微調數值；真正改變人生走向的是抉擇">微調</span>${FOCUS.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="false">${f[1]}</button>`).join('')}</div>
-  <div class="row"><span class="chip">功德 <b class="gold num" id="kv">0</b></span><button type="button" id="autoBtn"${AUTO.on?' hidden':''}>自動玩</button><button type="button" id="pause">暫停</button><button type="button" id="spd">速度 1×</button></div></div>
+  <span class="chip" id="wish" hidden></span><div class="row"><span class="chip">功德 <b class="gold num" id="kv">0</b></span><button type="button" id="autoBtn"${AUTO.on?' hidden':''}>自動玩</button><button type="button" id="pause">暫停</button><button type="button" id="spd">速度 1×</button></div></div>
  </div>`;
  document.querySelectorAll('.focus button').forEach(b=>b.onclick=()=>{S.focus=S.focus===b.dataset.f?null:b.dataset.f;document.querySelectorAll('.focus button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===S.focus));AU.click()});
  $('#autoBtn').onclick=()=>AUTO.set(true);$('#pause').onclick=togglePause;$('#spd').onclick=()=>{speed=speed===1?2:speed===2?4:1;meta.speed=speed;save();$('#spd').textContent=`速度 ${speed}×`};$('#spd').textContent=`速度 ${speed}×`;
@@ -1037,7 +1058,7 @@ function endScreen(){AU.farewell();const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S
  <div class="fact"><span class="small dim">這一世的世界走向</span><b style="color:${S.sc.color}">${S.sc.name}</b>${S.worldEnd?'':`<img class="endimg wide" src="img/world-${S.sc.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`}<span class="small dim">${S.sc.desc}${S.cur.name}的 AI 資源從 ${Math.round(S.cur===c?a0:S.cur.ai)} 走到 ${Math.round(a1)}。</span>${S.sc.id==='rule'?(S.worldEnd?`<b style="margin-top:6px">世界的結局：${ENDINGS[S.worldEnd][0]}</b><img class="endimg" src="img/end-${S.worldEnd}.jpg" alt="" loading="lazy"><span class="small dim">${ENDINGS[S.worldEnd][1]}（已看過 ${Object.keys(meta.endings).length} / 6 種結局）</span>`:'<span class="small dim" style="display:block;margin-top:6px">你沒能活到 2082 年，沒看到這個世界最後的決定。</span>'):''}</div>
  ${(S.turns||[]).length?`<div class="fact"><span class="small dim">改變這一生的抉擇</span><div class="stack" style="gap:2px;margin-top:4px">${S.turns.slice(0,8).map(t=>`<span class="small"><span class="num dim">${t[0]} 歲</span>　${t[1]}${t[2]?'':'<span class="dim">（沒有成功）</span>'}</span>`).join('')}</div></div>`:''}
  <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>${p[1]>0?'+':''}${p[1]}</span>`).join('')}<span><b>這一世的功德</b></span><span class="gold"><b>+${e.total}</b></span></div>
- ${e.newTitle||e.got.length?`<div class="row">${e.newTitle?`<span class="chip gold">新稱號：${e.title}（${Object.keys(meta.titles).length} / ${TITLES.length}）</span>`:''}${e.got.map(id=>`<span class="chip gold">成就：${ACH[id][0]}</span>`).join('')}</div>`:''}
+ ${S.wish&&!S.wishDone?`<p class="small dim">這一世的心願「${S.wish[1]}」沒有達成。也許下一世。</p>`:''}${e.newTitle||e.got.length?`<div class="row">${e.newTitle?`<span class="chip gold">新稱號：${e.title}（${Object.keys(meta.titles).length} / ${TITLES.length}）</span>`:''}${e.got.map(id=>`<span class="chip gold">成就：${ACH[id][0]}</span>`).join('')}</div>`:''}
  <p class="small dim">已點亮 ${Object.keys(meta.lit).length} / ${C.length} 個出生地 · 見過 ${Object.keys(meta.worlds).length} / ${SC.length} 種世界走向 · 功德共 ${meta.karma}</p>
  <div class="row stick"><button class="primary" id="again" type="button">下一世</button><button id="toShop" type="button">功德鋪</button><button id="toAtlas" type="button">看這條世界線</button><button id="mkCard" type="button">做成分享圖</button><button id="copy" type="button">複製這一生</button><button class="ghost" id="home" type="button">回渡口</button></div></div>`;
  const sc=S.sc,cc=S.cur;$('#again').onclick=()=>birthScreen();$('#mkCard').onclick=()=>shareCard(ep);$('#copy').onclick=()=>{const txt='【生於 '+Y0+'】'+e.title+'｜'+c.name+'，享年 '+a+' 歲（'+Y0+'–'+(Y0+a)+'）\n'+ep+'\n世界走向：'+sc.name+(S&&S.worldEnd?'，結局：'+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='已複製'},()=>{$('#copy').textContent='無法複製，請手動選取文字'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
