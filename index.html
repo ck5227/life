@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>生於 2027：AI 年代的一生</title>
+<link rel="manifest" href="index.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="每個人都從 2027 年出生。依真實統計投胎到世界某處，用一連串抉擇走過 AI 年代的一生。">
 <link rel="icon" type="image/svg+xml" href="img/icon.svg">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -1094,5 +1096,6 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({meta}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 </script>
+<script>if('serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const n=navigator.connection;if(n&&(n.saveData||/2g/.test(n.effectiveType||'')))return;setTimeout(()=>r.active&&r.active.postMessage({warm:['img/bg-airport.jpg','img/bg-beach.jpg','img/bg-city.jpg','img/bg-clinic.jpg','img/bg-farm.jpg','img/bg-festival.jpg','img/bg-hall.jpg','img/bg-home.jpg','img/bg-market.jpg','img/bg-nature.jpg','img/bg-park.jpg','img/bg-school.jpg','img/bg-server.jpg','img/bg-stage.jpg','img/bg-street.jpg','img/bg-system.jpg','img/bg-village.jpg','img/bg-water.jpg','img/bg-work.jpg','img/end-cogov.jpg','img/end-garden.jpg','img/end-leave.jpg','img/end-merge.jpg','img/end-reboot.jpg','img/end-wild.jpg','img/hero.jpg','img/reg-EAS.jpg','img/reg-ECS.jpg','img/reg-LCN.jpg','img/reg-MEA.jpg','img/reg-NAC.jpg','img/reg-SAS.jpg','img/reg-SSF.jpg','img/world-conc.jpg','img/world-frag.jpg','img/world-rule.jpg','img/world-share.jpg','img/world-slow.jpg','img/world-trend.jpg']}),4000)}).catch(()=>{})})</script>
 </body>
 </html>
