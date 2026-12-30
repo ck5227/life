@@ -90,6 +90,8 @@ button.right{background:#c9f5e6;box-shadow:0 5px 0 #7fd9bd} button.wrong{backgro
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .heroimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block;margin-bottom:4px}
 .sitenav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 4px}.sitenav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:999px;background:#fff;color:#2f56a8;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 0 rgba(40,80,140,.18)}.sitenav a:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+#autoBar{position:fixed;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;font-size:14px;font-weight:700}
+#autoBar{left:50%;bottom:14px;transform:translateX(-50%);background:#fff;color:#2f56a8;box-shadow:0 6px 18px rgba(30,60,120,.3);white-space:nowrap}#autoBar button{min-height:44px}body.auto{padding-bottom:84px}.will{outline:4px solid #ffb020;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -212,14 +214,23 @@ const stCount=()=>Object.keys(save.st).length;
 const topBar=(back)=>`<div class="top"><div class="row"><span class="pill" title="星星">★ ${save.stars}</span><span class="pill" title="愛心" style="color:#e0457a">♥ ${save.hearts}</span><span class="pill">貼紙 ${stCount()}</span></div><div class="row">${back?'<button type="button" id="home">回家</button>':''}<button type="button" id="snd">${save.sound?'聲音 開':'聲音 關'}</button></div></div>`;
 function wire(){const s=$('#snd');if(s)s.onclick=()=>{AU.init();AU.setSound(!save.sound);s.textContent=save.sound?'聲音 開':'聲音 關'};const h=$('#home');if(h)h.onclick=home}
 const SITENAV=/(^|\.)tox\.tw$|^localhost$|\.github\.io$/.test(location.hostname)?'<nav class="sitenav" aria-label="其他版本"><a href="kids-en.html" hreflang="en" lang="en">English</a><a href="kids-bi.html" hreflang="zh-Hant" lang="zh-Hant">中英對照</a><a href="./" hreflang="zh-Hant" lang="zh-Hant">大人版：生於 2027</a></nav>':'';
-function home(){T=null;const next=GEAR.find(g=>save.stars<g[0]);
+const AUTO={on:false,iv:0,el:null,t0:0,n:0,pick:null,
+ set(v){if(v===this.on)return;this.on=v;clearInterval(this.iv);this.el=null;this.n=0;document.body.classList.toggle('auto',v);const b=$('#autoBar');if(b)b.remove();if(!v){try{speechSynthesis.cancel()}catch(e){}return}
+  const d=document.createElement('div');d.id='autoBar';d.innerHTML='<span>波波自動玩</span><button type="button">我來玩</button>';d.querySelector('button').onclick=()=>this.set(false);document.body.appendChild(d);this.iv=setInterval(()=>this.step(),250)},
+ step(){if(document.hidden){this.t0+=250;return}const u=ui,nx=u.querySelector('#next'),ag=u.querySelector('#again'),qs=[...u.querySelectorAll('[data-v]:not(:disabled),[data-i]:not(:disabled)')],el=nx||ag||qs[0];if(!el){this.el=null;return}
+  const now=performance.now();if(el!==this.el){this.el=el;this.t0=now;const s=u.querySelector('#say2')||u.querySelector('#say');if(s&&save.sound)s.click();this.pick=null;
+   if(!nx&&!ag){this.pick=qs[Math.random()*qs.length|0];if(qs[0].dataset.v!=null&&R()<.75){const m=u.innerText.match(/([12]) \/ 2/),Q=T&&T.qs[m?m[1]-1:0];this.pick=qs.find(b=>Q&&+b.dataset.v===Q.n)||this.pick}}
+   el.scrollIntoView({block:'center',behavior:'smooth'})}
+  const w=now-this.t0;let talk=false;try{talk=save.sound&&speechSynthesis.speaking}catch(e){}const min=ag?5000:4500;if(w>min-1300&&this.pick)this.pick.classList.add('will');if(w<min||(talk&&w<20000))return;
+  this.el=null;if(ag){if(++this.n>=5){this.set(false);const d=document.createElement('div');d.className='bubble center';d.innerHTML='逛了五個地方，眼睛休息一下吧！';ag.closest('.card').prepend(d);d.scrollIntoView({block:'center'});return}ag.click()}else(this.pick||el).click()}};
+function home(){AUTO.set(false);T=null;const next=GEAR.find(g=>save.stars<g[0]);
  ui.innerHTML=`${topBar()}<h1>Cathy 和 Sequoia 環遊世界</h1>
  <div class="card"><img class="heroimg" src="img/kids.jpg" alt=""><div>${buddy()}</div>
  <div class="bubble center">嗨！我是波波。我們一起去認識世界各地的朋友吧！</div>
- <div class="row center"><button class="big" id="go" type="button">出發！</button></div>
+ <div class="row center"><button class="big" id="go" type="button">出發！</button><button type="button" id="autoStart">看波波自動玩</button></div>
  ${next?`<p class="small dim center">再拿到 ${next[0]-save.stars} 顆星星，波波就有「${next[1]}」。</p>`:'<p class="small dim center">波波已經拿到全部的裝扮了！</p>'}
  <div class="row center"><button type="button" id="album">我的貼紙簿</button><button type="button" id="grown">給大人看的說明</button></div></div>${SITENAV}`;
- wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown}
+ wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown;$('#autoStart').onclick=()=>{AU.init();AUTO.set(true);spin()}}
 function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.length?pool:C;
  // lean toward places with more people, but give every place a real chance
  const tot=src.reduce((s,c)=>s+Math.sqrt(c.pop),0);const draw=()=>{let x=R()*tot;for(const c of src){x-=Math.sqrt(c.pop);if(x<=0)return c}return src[0]};const dest=draw();

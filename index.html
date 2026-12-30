@@ -150,6 +150,11 @@ svg text{font-family:var(--f-body);font-size:11px;fill:var(--dim)}
 @media(prefers-reduced-motion:reduce){#endflash,#endflash img{transition:none}}
 .sitenav{display:flex;flex-wrap:wrap;gap:8px}.sitenav a{display:inline-flex;align-items:center;min-height:40px;padding:2px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.32);background:rgba(12,15,34,.55);color:#f4ecd8;font-size:14px;font-weight:700;text-decoration:none}.sitenav a:hover{border-color:#e9c27a;color:#e9c27a}.sitenav a:focus-visible{outline:2px solid #e9c27a;outline-offset:2px}
 #card{border:1px solid var(--line);border-radius:18px;background:#111a2c;color:var(--text);padding:16px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#card::backdrop{background:rgba(4,8,16,.78)}#card img{display:block;width:auto;max-width:100%;max-height:62dvh;margin:10px auto;border-radius:12px}
+#autoBar{position:fixed;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;font-size:14px;font-weight:700}
+#autoBar{right:12px;top:58px;background:rgba(11,17,30,.9);border:1px solid var(--gold);color:var(--gold)}#autoBar select{font:inherit;color:var(--text);background:#1b2540;border:1px solid var(--line);border-radius:999px;padding:5px 8px;min-height:34px}#autoBar button{min-height:34px;padding:2px 12px}
+.choices button.will{border-color:var(--gold);box-shadow:0 0 0 2px rgba(232,192,122,.45)}
+body.auto #ui>.panel:first-child{margin-top:98px}
+.stick{position:sticky;bottom:8px;z-index:3;padding:10px;margin:0 -10px;border-radius:14px;background:rgba(14,21,38,.92)}
 </style>
 </head>
 <body>
@@ -257,7 +262,7 @@ const AU={ctx:null,stage:'title',ai:.3,step:0,next:0,motif:[],
   this.next=c.currentTime+.2;this.newMotif();setInterval(()=>this.sched(),110);
   document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()});
  },
- setSound(on){meta.sound=on;save();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.08);$('#sndBtn').textContent='聲音：'+(on?'開':'關')},
+ setSound(on){meta.sound=on;save();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.08);speed=[1,2,4].includes(meta.speed)?meta.speed:1;$('#sndBtn').textContent='聲音：'+(on?'開':'關')},
  scale:[0,2,4,7,9],
  freq(i,oct=0){const n=this.scale.length,o=Math.floor(i/n),d=((i%n)+n)%n;return 293.66*Math.pow(2,(this.scale[d]+12*(o+oct))/12)},
  newMotif(){let p=3+Math.floor(R()*4);this.motif=Array.from({length:8},()=>{p=clamp(p+Math.floor(R()*5)-2,0,11);return p})},
@@ -393,6 +398,21 @@ function drawMap(cv,o={}){const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientW
 }
 
 /* ================= one life ================= */
+const AUTO={on:false,iv:0,el:null,t0:0,dwell:0,pick:-1,
+ set(v){if(v===this.on)return;this.on=v;clearInterval(this.iv);this.el=null;document.body.classList.toggle('auto',v);let b=$('#autoBar');if(b)b.remove();document.querySelectorAll('.will').forEach(x=>x.classList.remove('will'));if($('#autoBtn'))$('#autoBtn').hidden=v;
+  if(!v)return;b=document.createElement('div');b.id='autoBar';b.innerHTML='<span id="autoTx">自動玩</span><select id="autoSty" aria-label="個性">'+Object.entries({"free":"隨緣","kind":"善良","bold":"冒險","safe":"穩健"}).map(([k,n])=>'<option value="'+k+'"'+(k===(meta.autoSty||'free')?' selected':'')+'>'+n+'</option>').join('')+'</select><button type="button" id="autoOff">停止</button>';document.body.appendChild(b);
+  $('#autoOff').onclick=()=>this.set(false);$('#autoSty').onchange=e=>{meta.autoSty=e.target.value;save();this.el=null};this.iv=setInterval(()=>this.step(),200)},
+ // Rate an option by what it is expected to do to this life, weighted by temperament.
+ rate(o){const k=meta.autoSty||'free';if(k==='free')return R();const W={kind:{deed:4,bond:1.2,joy:.4,hp:.4,wis:.3,wealth:.1},bold:{deed:.6,bond:.5,joy:1.2,hp:.2,wis:1,wealth:1},safe:{deed:.5,bond:.8,joy:.6,hp:1.6,wis:.7,wealth:1.1}}[k];
+  const v=r=>{let s=0;for(const q in(r&&r.f)||{})s+=(W[q]||0)*r.f[q];return s+(r&&r.do?(k==='bold'?5:1):0)};let pr=1;if(o.p)pr=P(o.p(S));return pr*v(o.y)+(1-pr)*v(o.n)+(o.p?(k==='bold'?7:k==='safe'?-3:0):0)+R()*2},
+ step(){if(document.hidden||$('#card')||$('#endflash')||(S&&paused)){this.t0+=200;return}
+  const ch=pending&&!pending.res?document.querySelector('#cardSlot .choices'):null,el=ch||(pending&&pending.res&&$('#go'))||$('#live')||$('#again');if(!el){this.el=null;$('#autoTx').textContent='自動玩';return}
+  const now=performance.now(),sf=speed===4?3:speed===2?1.7:1;
+  if(el!==this.el){this.el=el;this.t0=now;const n=($('#cardSlot')||{innerText:''}).innerText.length*38;this.dwell=(ch?1600+n:el.id==='go'?1100+n:el.id==='live'?5000:10000)/sf;if(ch||el.id==='go')this.dwell=Math.min(this.dwell,9000/sf);
+   if(ch){const r=pending.opts.map(o=>this.rate(o));this.pick=r.indexOf(Math.max(...r))}}
+  const left=this.dwell-(now-this.t0);if(ch&&left<this.dwell*.45){const b=ch.children[this.pick];if(b)b.classList.add('will')}
+  if(el.id==='again'){const n=Math.max(1,Math.ceil(left/1000));$('#autoTx').textContent=`${n} 秒後下一世`}else $('#autoTx').textContent='自動玩';
+  if(left<=0){this.el=null;if(ch)choose(this.pick);else el.click()}}};
 let S=null,timer=null,speed=1,paused=false,pending=null;
 const STAT={hp:['健康','#86d0b8'],joy:['快樂','#f2c879'],wealth:['財富','#e0a05a'],wis:['學識','#8fb6ee'],bond:['人緣','#ef9fb4']};
 const TALENTS=[['過目不忘','wis'],['鐵打的身體','hp'],['天生笑臉','bond'],['生意頭腦','wealth'],['樂天','joy'],['沒什麼特別',null],['沒什麼特別',null]];
@@ -650,13 +670,14 @@ const stageOf=a=>a<6?'baby':a<13?'child':a<20?'teen':a<36?'young':a<58?'mid':'ol
 const STAGE_LINE={child:'你會跑、會問為什麼了。',teen:'聲音變了，心事也多了。',young:'路開始自己選了。',mid:'肩膀上的東西變重了。',old:'頭髮白了，日子慢了下來。'};
 const STAGE_ZH={baby:'幼年',child:'童年',teen:'少年',young:'青年',mid:'壯年',old:'老年'};
 
-function log(html,cls=''){const el=$('#log');if(!el)return;const d=document.createElement('div');d.className=cls;d.innerHTML=`<span class="y">${S.age} 歲</span>${html}`;el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
+function log(html,cls=''){quiet=false;const el=$('#log');if(!el)return;const d=document.createElement('div');d.className=cls;d.innerHTML=`<span class="y">${S.age} 歲</span>${html}`;el.prepend(d);while(el.children.length>60)el.lastChild.remove()}
 function hud(){if(!$('#age'))return;if($('#age').textContent!=S.age){$('#age').classList.remove('tick');void $('#age').offsetWidth;$('#age').classList.add('tick')}$('#age').textContent=S.age;SK.crew={stage:stageOf(S.age),partner:S.partner,kids:S.kids};SK.season=S.age%4;SK.ringT=S.sc.id==='rule'&&!S.flags.ringGone?clamp((year()-2038)/14,0,1):0;if(S.worldEnd!=='reboot')SK.ringBroken=false;$('#yr').textContent=`西元 ${year()} · ${STAGE_ZH[stageOf(S.age)]}`;$('#where').textContent=S.cur.name+(S.cur!==S.c?`（生於${S.c.name}）`:'')+(S.urban?' · 城市':' · 鄉村');
  for(const k in STAT){$('#b-'+k).style.width=S[k]+'%';$('#v-'+k).textContent=Math.round(S[k])}
  const a=aiNow();$('#aib').style.width=a+'%';$('#aiu').style.left=clamp(acc(),0,99)+'%';$('#aiv').textContent=Math.round(rawNow());$('#kv').textContent=S.karma;
  SK.tt=clamp(S.age/88,0,.97);SK.aiT=a;AU.ai=a/100;AU.stage=S.age<13?'child':S.age<36?'young':S.age<60?'mid':'old'}
-function schedule(){clearTimeout(timer);if(!S||S.dead||paused||pending)return;timer=setTimeout(tick,1150/speed)}
-function tick(){
+function schedule(){clearTimeout(timer);if(!S||S.dead||paused||pending)return;timer=setTimeout(()=>document.hidden?schedule():tick(),(quiet?620:1250)/speed)}
+let quiet=false;
+function tick(){quiet=true;
  // survive this year? real life-table odds, shifted by health, AI medicine and upheaval
  const t=year()-2026,a=aiNow();const ag=Math.min(S.age,120);let q=(S.q50?lerp(S.q[ag],S.q50[ag],Math.min(1,t/24)):S.q[ag])*Math.exp((58-S.hp)/45);
  q*=1-.2*clamp((a-30)/70,0,1)*Math.min(1,t/40);if(S.sc.id==='frag')q*=1+.5*(g(year(),2044,5)+g(year(),2071,5));if(S.sc.id==='rule'&&year()>=2055&&!S.flags.offgrid)q*=.85;
@@ -696,7 +717,7 @@ function choose(i){const ev=pending,o=ev&&ev.opts&&ev.opts[i];if(!o||ev.res)retu
  const text=typeof r.x==='function'?r.x(S):r.x,chips=fx(r.f||{})+(r.do?'<span class="k">人生轉折</span>':'');ev.res=1;if(o.p)win?AU.good():AU.bad();else if(!(r.f&&r.f.deed))AU.click();hud();
  if(o.p)SK.burst(win?'good':'bad');else if(r.f&&r.f.deed)SK.burst('good');
  $('#cardSlot').innerHTML=`<div class="panel card stack${o.p&&!win?' shake':''}"><div class="art ${o.p?(win?'good':'bad'):''}">${artFor(ev,o.p?(win?'good':'bad'):(r.f&&r.f.deed>0?'good':''))}</div><p class="small dim">你選了：${o.t}</p><p class="q">${text}</p><div class="fx">${chips}</div><div class="row"><button type="button" class="primary" id="go">繼續</button></div></div>`;
- const done=()=>{log(text,o.p?(win?'good':'bad'):'');pending=null;$('#cardSlot').innerHTML='';$('#logPanel').style.display='';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight=''}schedule()};$('#go').onclick=done;$('#go').focus()}
+ const done=()=>{log(text,o.p?(win?'good':'bad'):'');pending=null;$('#cardSlot').innerHTML='';$('#logPanel').style.display='';{const sp=document.querySelector('.spacer');if(sp)sp.style.minHeight=''}schedule()};{let hit=false;const once=()=>{if(!hit){hit=true;done()}};$('#go').onclick=ev=>{ev.stopPropagation();once()};const t0=performance.now();$('#cardSlot .card').onclick=()=>{if(performance.now()-t0>450)once()}}$('#go').focus()}
 function causeOf(){const a=S.age,poor=S.cur.u5>30;if(a<5)return poor?'一場本來治得好的感染':'先天的疾病';if(a<40)return pick(poor?['瘧疾','一場交通事故','難產與感染','一場沒能及時送醫的急病']:['一場交通事故','一場意外','一場急病']);if(a<70)return pick(['心臟病','癌症','中風']);return pick(['心臟病','癌症','肺炎','老衰','老衰'])}
 function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.lantern(1);
  const a=S.age,avgJoy=a?S.joySum/a:S.joy,cause=causeOf();
@@ -709,7 +730,7 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
  const nLit=Object.keys(meta.lit).length;if(nLit>=5)A('lit5');if(nLit>=20)A('lit20');if(meta.lives.length+1>=10)A('lives10');if(Object.keys(meta.worlds).length>=SC.length)A('worlds4');
  const parts=[['一生行善',S.karma],['歲月',Math.floor(a/10)],['心境',avgJoy>=70?5:avgJoy>=50?2:0],['新成就',got.length*5]];if(a<15)parts.push(['來世補償',8]);
  const total=parts.reduce((s,p)=>s+p[1],0);meta.karma+=total;
- meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
+ meta.count=(meta.count||meta.lives.length)+1;meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
  S.end={title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}setTimeout(endScreen,a<5?900:1500);
 }
 
@@ -717,13 +738,13 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
 const ui=$('#ui');
 new MutationObserver(()=>document.body.classList.toggle('landing',!!ui.querySelector('.hero'))).observe(ui,{childList:true});
 const SITENAV=/(^|\.)tox\.tw$|^localhost$|\.github\.io$/.test(location.hostname)?'<nav class="sitenav" aria-label="其他版本"><a href="en.html" hreflang="en" lang="en">English</a><a href="kids.html" hreflang="zh-Hant" lang="zh-Hant">兒童版</a></nav>':'';
-function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
- const dl=meta.daily&&meta.daily.d===today()?meta.daily:null,n=meta.lives.length,lit=Object.keys(meta.lit).length;
+function titleScreen(){AUTO.set(false);S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
+ const dl=meta.daily&&meta.daily.d===today()?meta.daily:null,n=Math.max(meta.count||0,meta.lives.length),lit=Object.keys(meta.lit).length;
  ui.innerHTML=`<div class="hero">${SITENAV}<p class="lead gold">這一生，會活在怎樣的 AI 時代？</p><h1>生於 ${Y0}</h1>
  <p class="lead">出生在哪裡，可以交給機率，也可以自己選。<br>能用到多少 AI，多半看那個地方。<br>真正由你決定的，是這一生怎麼過。</p></div>
  <div class="spacer"></div>
  <div class="panel stack">
-  <div class="row between"><div class="row"><button class="primary" id="start" type="button">${n?'投胎，再活一世':'出生'}</button><button id="daily" type="button">今日投胎</button><button id="pickBtn" type="button">自選出生地</button></div>
+  <div class="row between"><div class="row"><button class="primary" id="start" type="button">${n?'投胎，再活一世':'出生'}</button><button id="daily" type="button">今日投胎</button><button id="autoStart" type="button">自動玩</button><button id="pickBtn" type="button">自選出生地</button></div>
    <div class="row"><span class="chip">功德 <b class="gold num">${meta.karma}</b></span><span class="chip">已活 <b class="num">${n}</b> 世</span><span class="chip">點亮 <b class="num">${lit}</b> / ${C.length} 地</span></div></div>
   <p class="small dim">今日投胎：今天每個人都從同一個出生點開始，家境、天賦和世界走向也一樣，比比看誰活得精彩。${dl?' <span class="gold">'+`你今天玩了 ${dl.n} 次，最好的一世：享年 ${dl.age} 歲，功德 +${dl.total}。`+'</span>':''}</p>
   <div class="menu">
@@ -732,14 +753,14 @@ function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={
    <button type="button" id="mLives"><b>前世簿</b><span class="small dim">活過的人生、成就、點亮的出生地</span></button>
    <button type="button" id="mAbout"><b>資料與方法</b><span class="small dim">數字從哪來，哪些是推演</span></button>
   </div>
-  <p class="small dim">一世約 2 到 4 分鐘。統計來自世界銀行公開資料；未來走向是情境推演，不是預言。</p>
+  <p class="small dim">一世約 2 到 4 分鐘，也可以按「自動玩」，看 AI 替你過完一生。統計來自世界銀行公開資料；未來走向是情境推演，不是預言。</p>
  </div>`;
- $('#start').onclick=()=>{AU.init();birthScreen()};$('#daily').onclick=()=>{AU.init();birthScreen('daily')};$('#pickBtn').onclick=()=>{AU.init();pickScreen()};$('#mAtlas').onclick=()=>{AU.init();atlasScreen()};$('#mShop').onclick=shopScreen;$('#mLives').onclick=livesScreen;$('#mAbout').onclick=aboutScreen;
+ $('#start').onclick=()=>{AU.init();birthScreen()};$('#autoStart').onclick=()=>{AU.init();birthScreen();AUTO.set(true)};$('#daily').onclick=()=>{AU.init();birthScreen('daily')};$('#pickBtn').onclick=()=>{AU.init();pickScreen()};$('#mAtlas').onclick=()=>{AU.init();atlasScreen()};$('#mShop').onclick=shopScreen;$('#mLives').onclick=livesScreen;$('#mAbout').onclick=aboutScreen;
 }
 function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};if(forced&&forced.a2)newLife(forced);else if(forced==='daily'){forced=null;dailyLife()}else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
  ui.innerHTML=`<div class="panel stack"><p class="small dim">此刻，地球上每秒約有 ${(TOTAL_BIRTHS/31557600).toFixed(1)} 個嬰兒出生。你是其中一個。</p><canvas id="map"></canvas><div class="spinname" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
- const cv=$('#map');let i=forced?20:0;const hops=20;
- (function hop(){const last=i===hops,c=last?S.c:drawCountry();drawMap(cv,{lit:meta.lit,hi:c});$('#spin').textContent=c.name;AU.tick();
+ const cv=$('#map');let i=forced?20:0;const hops=20;cv.onclick=()=>{i=hops};
+ (function hop(){if(!S||!cv.isConnected)return;const last=i>=hops,c=last?S.c:drawCountry();drawMap(cv,{lit:meta.lit,hi:c});$('#spin').textContent=c.name;AU.tick();
   if(last){AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
 }
 function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked||S.daily?0:(meta.stock.reroll||0);
@@ -757,7 +778,7 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
  </div>
  ${c.est?'<p class="small dim">＊這個地方有部分數字缺漏，以區域平均或概略值補上。</p>':''}
  ${S.picked?'<p class="small dim">這是你自己選的出生地，不會點亮地圖。家境、性別與世界走向仍然由不得你。</p>':''}<p class="small dim">這一世的世界會往哪裡走，你現在還不知道。</p>
- <div class="row"><button class="primary" id="live" type="button">開始這一生</button>${rr?`<button id="reroll" type="button">再抽一次（剩 ${rr}）</button>`:''}</div></div>`;
+ <div class="row stick"><button class="primary" id="live" type="button">開始這一生</button>${rr?`<button id="reroll" type="button">再抽一次（剩 ${rr}）</button>`:''}</div></div>`;
  $('#live').onclick=()=>{if(!S.daily)applyPerks();lifeScreen()};if(rr)$('#reroll').onclick=()=>{meta.stock.reroll--;save();birthScreen()};$('#live').focus();
 }
 function lifeScreen(){paused=false;pending=null;
@@ -769,10 +790,10 @@ function lifeScreen(){paused=false;pending=null;
   <div class="bars">${Object.keys(STAT).map(k=>`<div class="bar"><label><span>${STAT[k][0]}</span><span class="num" id="v-${k}"></span></label><i><b id="b-${k}" style="background:${STAT[k][1]}"></b></i></div>`).join('')}</div>
   <div class="aimeter" title="藍條是當地的 AI 資源，金線是你實際用得到的程度"><span>當地 AI 資源 <b class="num" id="aiv"></b></span><i><b id="aib"></b><u id="aiu"></u></i><span>金線：你用得到的</span></div>
   <div class="row between"><div class="row focus" role="group" aria-label="今年的重心"><span class="small dim" title="重心只會慢慢微調數值；真正改變人生走向的是抉擇">微調</span>${FOCUS.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="false">${f[1]}</button>`).join('')}</div>
-  <div class="row"><span class="chip">功德 <b class="gold num" id="kv">0</b></span><button type="button" id="pause">暫停</button><button type="button" id="spd">速度 1×</button></div></div>
+  <div class="row"><span class="chip">功德 <b class="gold num" id="kv">0</b></span><button type="button" id="autoBtn"${AUTO.on?' hidden':''}>自動玩</button><button type="button" id="pause">暫停</button><button type="button" id="spd">速度 1×</button></div></div>
  </div>`;
  document.querySelectorAll('.focus button').forEach(b=>b.onclick=()=>{S.focus=S.focus===b.dataset.f?null:b.dataset.f;document.querySelectorAll('.focus button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===S.focus));AU.click()});
- $('#pause').onclick=togglePause;$('#spd').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('#spd').textContent=`速度 ${speed}×`};$('#spd').textContent=`速度 ${speed}×`;
+ $('#autoBtn').onclick=()=>AUTO.set(true);$('#pause').onclick=togglePause;$('#spd').onclick=()=>{speed=speed===1?2:speed===2?4:1;meta.speed=speed;save();$('#spd').textContent=`速度 ${speed}×`};$('#spd').textContent=`速度 ${speed}×`;
  hud();log(`你出生了。${S.c.name}，西元 ${Y0} 年。`);schedule();
 }
 function togglePause(){if(!S||S.dead||!$('#pause'))return;paused=!paused;$('#pause').textContent=paused?'繼續':'暫停';schedule()}
@@ -817,7 +838,7 @@ function endScreen(){const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.
  <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>+${p[1]}</span>`).join('')}<span><b>這一世的功德</b></span><span class="gold"><b>+${e.total}</b></span></div>
  ${e.got.length?`<div class="row">${e.got.map(id=>`<span class="chip gold">成就：${ACH[id][0]}</span>`).join('')}</div>`:''}
  <p class="small dim">已點亮 ${Object.keys(meta.lit).length} / ${C.length} 個出生地 · 見過 ${Object.keys(meta.worlds).length} / ${SC.length} 種世界走向 · 功德共 ${meta.karma}</p>
- <div class="row"><button class="primary" id="again" type="button">下一世</button><button id="toShop" type="button">功德鋪</button><button id="toAtlas" type="button">看這條世界線</button><button id="mkCard" type="button">做成分享圖</button><button id="copy" type="button">複製這一生</button><button class="ghost" id="home" type="button">回渡口</button></div></div>`;
+ <div class="row stick"><button class="primary" id="again" type="button">下一世</button><button id="toShop" type="button">功德鋪</button><button id="toAtlas" type="button">看這條世界線</button><button id="mkCard" type="button">做成分享圖</button><button id="copy" type="button">複製這一生</button><button class="ghost" id="home" type="button">回渡口</button></div></div>`;
  const sc=S.sc,cc=S.cur;$('#again').onclick=()=>birthScreen();$('#mkCard').onclick=()=>shareCard(ep);$('#copy').onclick=()=>{const txt='【生於 '+Y0+'】'+e.title+'｜'+c.name+'，享年 '+a+' 歲（'+Y0+'–'+(Y0+a)+'）\n'+ep+'\n世界走向：'+sc.name+(S&&S.worldEnd?'，結局：'+ENDINGS[S.worldEnd][0]:'');navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='已複製'},()=>{$('#copy').textContent='無法複製，請手動選取文字'})};$('#toShop').onclick=shopScreen;$('#home').onclick=titleScreen;$('#toAtlas').onclick=()=>atlasScreen(sc,cc);$('#again').focus();
 }
 function pickScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class="row between"><h2>自選出生地</h2>${back}</div>
@@ -904,7 +925,7 @@ function atlasDraw(){const{sc,y,sel}=AT,v=c=>aiAt(c,y,sc);
 
 /* ================= boot ================= */
 function start(d){load();if(d&&d.meta&&d.meta.lives&&d.meta.lives.length>=meta.lives.length)meta=Object.assign(meta,d.meta);
- $('#sndBtn').textContent='聲音：'+(meta.sound?'開':'關');SK.build();SK.lantern(Math.min(30,3+meta.lives.length));for(const l of SK.lanterns)l.y=l.top+R()*60;
+ speed=[1,2,4].includes(meta.speed)?meta.speed:1;$('#sndBtn').textContent='聲音：'+(meta.sound?'開':'關');SK.build();SK.lantern(Math.min(30,3+meta.lives.length));for(const l of SK.lanterns)l.y=l.top+R()*60;
  requestAnimationFrame(t=>SK.frame(t));titleScreen()}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({meta}));
