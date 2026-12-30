@@ -24,6 +24,7 @@ body{background:var(--night);color:var(--text);font-family:var(--f-body);font-si
 #poster{position:fixed;inset:0;background:#0b0d1c url(img/hero.jpg) center 60%/cover no-repeat;opacity:0;transition:opacity 1.2s;pointer-events:none}
 #poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,24,.62),rgba(8,10,24,.12) 40%,rgba(8,10,24,.66))}
 body.landing #poster{opacity:1}
+.regimg{width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:12px;display:block;margin:2px 0 4px}
 .endimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;margin:6px 0 8px}
 #app{position:relative;height:100%;overflow-y:auto;display:flex;justify-content:center;padding:16px}
 .col{width:100%;max-width:580px;display:flex;flex-direction:column;gap:12px;min-height:100%}
@@ -698,7 +699,7 @@ new MutationObserver(()=>document.body.classList.toggle('landing',!!ui.querySele
 function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
  const n=meta.lives.length,lit=Object.keys(meta.lit).length;
  ui.innerHTML=`<div class="hero"><p class="lead gold">這一生，會活在怎樣的 AI 時代？</p><h1>生於 ${Y0}</h1>
- <p class="lead">出生在哪裡，不能選。<br>能用到多少 AI，也多半不是你能決定的。<br>能決定的，是這一生怎麼過。</p></div>
+ <p class="lead">出生在哪裡，可以交給機率，也可以自己選。<br>能用到多少 AI，多半看那個地方。<br>真正由你決定的，是這一生怎麼過。</p></div>
  <div class="spacer"></div>
  <div class="panel stack">
   <div class="row between"><div class="row"><button class="primary" id="start" type="button">${n?'投胎，再活一世':'出生'}</button><button id="pickBtn" type="button">自選出生地</button></div>
@@ -724,6 +725,7 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
  $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf()})}</div>
  <p class="lead" style="text-align:center">你出生在${c.name}的${S.urban?'城市':'鄉村'}，是個${S.sex==='M'?'男孩':'女孩'}。${first?'<span class="chip gold">新的出生地</span>':''}</p>
  <p class="small dim" style="text-align:center">全世界每 1,000 個新生兒，${share<.1?'不到 0.1':share.toFixed(1)} 個出生在這裡。</p>
+ <img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
  <div class="facts">
   <div class="fact"><span class="small dim">家境</span><b>${famLabel(S.pct)}</b><span class="small dim">在當地贏過 ${Math.round(S.pct*100)}% 的人，人均年所得約 $${fmt(S.inc)}（PPP）</span></div>
   <div class="fact"><span class="small dim">AI 資源</span><b>${Math.round(c.ai)} / 100 · 第 ${rank} 名</b><span class="small dim">網路使用率 ${c.net}%，電力普及 ${c.elec}%</span></div>
@@ -805,8 +807,8 @@ function aboutScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class=
  <h3>推算的部分</h3><p>逐年的死亡機率不是官方生命表，是用平均壽命與兒童死亡率校準出的一條曲線。家庭所得是用吉尼係數換算的對數常態分布抽出來的。缺漏的數字以區域平均補上。台灣不在世界銀行的資料表內，用的是官方統計的概略值，伺服器密度借用日本的數字。</p>
  <h3>AI 資源指數</h3><p>這是本遊戲自己組合的指標，不是任何機構的官方排名：連網（網路使用率、電力）30%、基礎設施（伺服器密度）25%、人才（高教入學、研究人員）25%、投入（研發經費）20%。它量不到晶片數量或模型能力，只能反映一個地方接住 AI 的底子。2026 年的數值介於 0 到 100；往後的年份不設上限，100 大約等於 2026 年最前沿國家的水準。</p>
  <h3>依真實趨勢推估的部分</h3><p>「照趨勢走」這條走向，是把每個國家同一組指標在十年前（2012–2015 年間最近一筆）與現在的差距換算成年成長率，往後延伸，並假設成長逐年放慢。壽命則採用世界銀行收錄的聯合國人口推估：2050 年各國男女平均壽命，遊戲裡的死亡機率會從現況逐年走向這個推估值，2050 年後維持不變。這些仍然是推估，不是事實。</p>
- <p>醫療資源：每千人醫師數、每千人病床數、每人醫療支出（PPP）來自世界銀行，各取最近一年。「醫療資源 0–100」是本遊戲自己合成的分數（醫師 40%、病床 20%、支出 40%），不是官方指數；它影響發燒、開刀、慢性病和健檢這幾個事件的成功機率，不另外改動生命表。缺漏的數字以區域中位數補上，台灣為概略值。</p><h3>純屬推演的部分</h3><p>2026 年之後的一切，包括其餘五種世界走向（含「AI 接管」）、新聞、AI 對壽命與工作的影響，都是為了遊戲寫的情境，不是預測。真實的未來不會剛好是其中任何一種。</p>
- <p class="small dim">靈感來自「出生不能選」這一類的人生模擬作品。本遊戲為獨立創作。進度只存在這台裝置的瀏覽器裡。</p></div>`;$('#back').onclick=titleScreen;}
+ <p>醫療資源：每千人醫師數、每千人病床數、每人醫療支出（PPP）來自世界銀行，各取最近一年。「醫療資源 0–100」是本遊戲自己合成的分數（醫師 40%、病床 20%、支出 40%），不是官方指數；它影響發燒、開刀、慢性病和健檢這幾個事件的成功機率，不另外改動生命表。缺漏的數字以區域中位數補上，台灣為概略值。</p><h3>靈感來源</h3><p>靈感來自《80 億分之一》（<a href="https://1in8b.life/zh/about/" target="_blank" rel="noopener" style="color:inherit">1in8b.life</a>）和《虛擬人生》。本作的程式、事件文字、美術和音樂都是另外製作的，與這兩個作品沒有隸屬關係。</p><h3>純屬推演的部分</h3><p>2026 年之後的一切，包括其餘五種世界走向（含「AI 接管」）、新聞、AI 對壽命與工作的影響，都是為了遊戲寫的情境，不是預測。真實的未來不會剛好是其中任何一種。</p>
+ <p class="small dim">進度只存在這台裝置的瀏覽器裡。</p></div>`;$('#back').onclick=titleScreen;}
 
 /* ---- atlas: AI resources by country, with a year slider and four futures ---- */
 let AT={sc:SC[0],y:2026,sel:null};

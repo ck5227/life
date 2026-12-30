@@ -210,7 +210,7 @@ function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.lengt
  let i=0;const hops=16;(function hop(){if(!$('#map'))return;const last=i===hops,c=last?dest:pick(C);drawMap($('#map'),c);$('#where').textContent=c.name;AU.tick();if(last){AU.yes();$('#where').textContent='飛往 '+c.name+'！';return dest===HOME?setTimeout(()=>arrive(dest),1100):fly($('#map'),HOME,dest,()=>arrive(dest))}i++;setTimeout(hop,70+Math.pow(i/hops,3)*380)})()}
 function arrive(c){if(!$('#map'))return;T={c,stars:0,hearts:0,qs:[makeQ(c)],step:0,skin:pick(SKINS[c.reg]),girl:R()<.5};let q2=makeQ(c),g=0;while(q2.q===T.qs[0].q&&g++<9)q2=makeQ(c);T.qs.push(q2);
  const bg=c.urb>60?'city':'village',line=`我們到${c.name}了！它在${REG[c.reg][0]}。這裡住著 ${people(c.pop)} 人。`;
- ui.innerHTML=`${topBar(true)}<div class="card"><div class="art">${ART.scene(bg,'balloon','child',{other:'robot',wave:true,skin:T.skin,long:T.girl,mood:'good',tint:'#5fd0ff'})}</div><h2>${c.name}</h2><div class="bubble">${line}<br>有一位小朋友跑過來跟我們打招呼！</div>
+ ui.innerHTML=`${topBar(true)}<div class="card"><img class="heroimg" src="img/kid-${c.reg}.jpg" alt=""><div class="art">${ART.scene(bg,'balloon','child',{other:'robot',wave:true,skin:T.skin,long:T.girl,mood:'good',tint:'#5fd0ff'})}</div><h2>${c.name}</h2><div class="bubble">${line}<br>有一位小朋友跑過來跟我們打招呼！</div>
  <div class="row between">${canSay?'<button type="button" id="say">唸給我聽</button>':'<span></span>'}<button class="big" id="next" type="button">認識新朋友</button></div></div>`;wire();
  if(canSay)$('#say').onclick=()=>say(line+'有一位小朋友跑過來跟我們打招呼！');$('#next').onclick=()=>quiz(0)}
 const people=p=>p>=1e8?(p/1e8).toFixed(1).replace('.0','')+' 億':p>=1e4?Math.round(p/1e4).toLocaleString('en-US')+' 萬':Math.round(p).toLocaleString('en-US');
@@ -251,7 +251,7 @@ function grown(){ui.innerHTML=`${topBar(true)}<div class="card"><h2>給大人看
  <p>題目的數字來自世界銀行公開資料（World Bank Open Data），2026-12-30 下載，各指標取最近一年：電力普及率、網路使用率、中學粗入學率、都市人口比例、總人口。為了讓孩子好懂，答案四捨五入成「10 個裡有幾個」，並附上原始百分比。台灣不在世界銀行資料裡，用的是官方統計的概略值。</p>
  <p>遊戲不會出現死亡、戰爭等內容。選擇題沒有錯的答案，只是比較體貼的做法會多一顆愛心。答錯猜謎也會得到星星。</p>
  <p>「唸給我聽」使用裝置內建的語音，有些裝置可能沒有聲音。進度只存在這台裝置的瀏覽器裡。</p>
- <p class="small dim">想讓大孩子或大人玩完整的人生模擬，可以玩「生於 2027」。</p></div>`;wire()}
+ <p class="small dim">靈感來自《80 億分之一》（1in8b.life）和《虛擬人生》。</p><p class="small dim">想讓大孩子或大人玩完整的人生模擬，可以玩「生於 2027」。</p></div>`;wire()}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save}));
 const boot=d=>{if(d&&d.save&&d.save.st&&Object.keys(d.save.st).length>=stCount())save=Object.assign(save,d.save);home()};
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});

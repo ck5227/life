@@ -24,6 +24,7 @@ body{background:var(--night);color:var(--text);font-family:var(--f-body);font-si
 #poster{position:fixed;inset:0;background:#0b0d1c url(img/hero.jpg) center 60%/cover no-repeat;opacity:0;transition:opacity 1.2s;pointer-events:none}
 #poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,24,.62),rgba(8,10,24,.12) 40%,rgba(8,10,24,.66))}
 body.landing #poster{opacity:1}
+.regimg{width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:12px;display:block;margin:2px 0 4px}
 .endimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;margin:6px 0 8px}
 #app{position:relative;height:100%;overflow-y:auto;display:flex;justify-content:center;padding:16px}
 .col{width:100%;max-width:580px;display:flex;flex-direction:column;gap:12px;min-height:100%}
@@ -708,7 +709,7 @@ new MutationObserver(()=>document.body.classList.toggle('landing',!!ui.querySele
 function titleScreen(){S=null;clearTimeout(timer);SK.tt=.93;SK.ringT=0;SK.crew={stage:'young'};if(SK.lanterns.length<3+Math.min(30,meta.lives.length))SK.lantern(3+Math.min(30,meta.lives.length)-SK.lanterns.length);SK.aiT=35;AU.stage='title';AU.ai=.3;
  const n=meta.lives.length,lit=Object.keys(meta.lit).length;
  ui.innerHTML=`<div class="hero"><p class="lead gold">What kind of AI age will this life see?</p><h1>Born in ${Y0}</h1>
- <p class="lead">Where you are born is not yours to choose.<br>How much AI you can reach is mostly not up to you either.<br>What is up to you is how you live this life.</p></div>
+ <p class="lead">Leave your birthplace to chance, or choose it yourself.<br>How much AI you can reach mostly depends on the place.<br>What is truly up to you is how you live this life.</p></div>
  <div class="spacer"></div>
  <div class="panel stack">
   <div class="row between"><div class="row"><button class="primary" id="start" type="button">${n?'Be reborn. Live again':'Be born'}</button><button id="pickBtn" type="button">Choose a birthplace</button></div>
@@ -734,6 +735,7 @@ function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c
  $('#birthInfo').innerHTML=`<div class="stack"><div class="art">${ART.scene(S.urban?'home':'village','star','baby',{other:'young',mood:'good',skin:skinOf()})}</div>
  <p class="lead" style="text-align:center">You are born in ${c.the}, in ${S.urban?'a city':'the countryside'}: a ${S.sex==='M'?'boy':'girl'}.${first?'<span class="chip gold">New birthplace</span>':''}</p>
  <p class="small dim" style="text-align:center">Of every 1,000 babies born in the world, ${share<.1?'fewer than 0.1':share.toFixed(1)} are born here.</p>
+ <img class="regimg" src="img/reg-${c.reg}.jpg" alt="">
  <div class="facts">
   <div class="fact"><span class="small dim">Family means</span><b>${cap(famLabel(S.pct))}</b><span class="small dim">Better off than ${Math.round(S.pct*100)}% of people here. Yearly income per person: about $${fmt(S.inc)} (PPP)</span></div>
   <div class="fact"><span class="small dim">AI resources</span><b>${Math.round(c.ai)} / 100 · No. ${rank}</b><span class="small dim">Internet use ${c.net}%, electricity access ${c.elec}%</span></div>
@@ -816,8 +818,8 @@ function aboutScreen(){S=null;ui.innerHTML=`<div class="panel stack"><div class=
  <h3>What is estimated</h3><p>The yearly chance of dying is not an official life table. It is a curve calibrated to life expectancy and child mortality. Household income is drawn from a log-normal distribution derived from the Gini index. Missing figures are filled with regional averages. Taiwan is not in the World Bank tables, so the game uses rough values from official statistics and borrows Japan’s figure for server density.</p>
  <h3>The AI resource index</h3><p>This is the game’s own composite, not an official ranking from any institution: connectivity (internet use, electricity) 30%, infrastructure (server density) 25%, talent (tertiary enrolment, researchers) 25%, investment (R&amp;D spending) 20%. It cannot measure chip counts or model capability. It only reflects how well a place is set up to catch AI when it arrives. Values for 2026 run from 0 to 100. Later years have no ceiling, and 100 is roughly the level of the leading countries in 2026.</p>
  <h3>What is projected from real trends</h3><p>The “On Trend” path takes each country’s change in the same indicators between ten years ago (the latest value from 2012–2015) and now, converts it to a yearly growth rate, and extends it forward, assuming growth slows a little every year. Life expectancy uses the UN population projections carried by the World Bank: male and female life expectancy by country in 2050. In the game, the chance of dying moves year by year from today’s level toward that projection, and stays there after 2050. These are still projections, not facts.</p>
- <p>Health care: doctors per 1,000 people, hospital beds per 1,000 people and health spending per person (PPP) come from the World Bank, latest year for each. The 0–100 health care score is this game’s own composite (doctors 40%, beds 20%, spending 40%), not an official index. It changes the odds in the fever, surgery, chronic illness and check-up events and does not otherwise alter the life tables. Missing figures use the regional median; Taiwan’s are approximate.</p><h3>What is pure conjecture</h3><p>Everything after 2026, including the other five world paths (“AI Takeover” among them), the news, and AI’s effect on lifespans and work, is a scenario written for the game, not a forecast. The real future will not be exactly any of them.</p>
- <p class="small dim">Inspired by life simulations built on the idea that you can’t choose where you are born. This game is an independent work. Progress is stored only in this device’s browser.</p></div>`;$('#back').onclick=titleScreen;}
+ <p>Health care: doctors per 1,000 people, hospital beds per 1,000 people and health spending per person (PPP) come from the World Bank, latest year for each. The 0–100 health care score is this game’s own composite (doctors 40%, beds 20%, spending 40%), not an official index. It changes the odds in the fever, surgery, chronic illness and check-up events and does not otherwise alter the life tables. Missing figures use the regional median; Taiwan’s are approximate.</p><h3>Inspiration</h3><p>Inspired by “1 in 8 Billion” (<a href="https://1in8b.life/zh/about/" target="_blank" rel="noopener" style="color:inherit">1in8b.life</a>) and “Virtual Life” (虛擬人生). The code, events, art and music here were made separately, and this game is not affiliated with either of them.</p><h3>What is pure conjecture</h3><p>Everything after 2026, including the other five world paths (“AI Takeover” among them), the news, and AI’s effect on lifespans and work, is a scenario written for the game, not a forecast. The real future will not be exactly any of them.</p>
+ <p class="small dim">Progress is stored only in this device’s browser.</p></div>`;$('#back').onclick=titleScreen;}
 
 /* ---- atlas: AI resources by country, with a year slider and four futures ---- */
 let AT={sc:SC[0],y:2026,sel:null};
