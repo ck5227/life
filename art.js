@@ -36,6 +36,12 @@ const ART = (() => {
 @keyframes a-inl{from{transform:translateX(-46px);opacity:0}}@keyframes a-inr{from{transform:translateX(46px);opacity:0}}
 @keyframes a-swg{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}@keyframes a-scn{from{transform:translateY(-10px)}to{transform:translateY(130px)}}
 @keyframes a-wvx{to{transform:translateX(-40px)}}@keyframes a-tko{0%{transform:translate(-270px,62px)}100%{transform:translate(80px,-80px)}}
+.a-br{animation:a-br 3.4s ease-in-out infinite;transform-origin:0 0}@keyframes a-br{50%{transform:scale(.994,1.022)}}
+.a-nod{animation:a-nod 5.2s ease-in-out infinite;transform-origin:0 12px}@keyframes a-nod{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.8deg)}}
+.a-stp{animation:a-stp .18s ease-in-out 5 alternate both}.a-stp.b{animation-name:a-stq;animation-iteration-count:6}@keyframes a-stp{from{transform:translate(-2.6px,-3.4px)}to{transform:none}}@keyframes a-stq{from{transform:none}50%{transform:none}to{transform:translate(2.6px,-3.4px)}}
+.a-ray{animation:a-ray 7s ease-in-out infinite}@keyframes a-ray{0%,100%{opacity:.25}50%{opacity:.75}}
+.a-conf{animation:a-conf 3.2s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes a-conf{0%{transform:translateY(-20px) rotate(0) scaleX(1);opacity:0}10%{opacity:1}50%{transform:translate(6px,60px) rotate(180deg) scaleX(.3)}85%{opacity:1}100%{transform:translate(-4px,140px) rotate(380deg) scaleX(1);opacity:0}}
+.new .an-e{animation:a-eye 3.4s linear 1s infinite;transform-box:fill-box;transform-origin:center}.new .an-c{animation:an-c 3.4s linear 1s infinite}@keyframes an-c{0%,92%,98%,100%{opacity:1}94%,96%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.art-svg *{animation:none!important}}`;
   try { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st) } catch (e) { }
 
@@ -110,7 +116,7 @@ const ART = (() => {
     const wrap = inner => `${defs}<g${o.enter ? ` class="a-in-${o.enter}"` : ''}><g transform="translate(${x} ${y}) scale(${o.flip ? -k : k} ${k})">${inner}</g></g>`;
     const [back, head] = headOf(id, stage, { ...o, v }, mood), B = `url(#${id}b)`, L = `url(#${id}l)`, K = `url(#${id}s)`, hs = HEAD[stage];
     const line = (d, c = '#3b2430', op = .3, wd = .7) => `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${wd}" stroke-linecap="round"/>`;
-    if (stage === 'baby') return wrap(`<ellipse cx="0" cy="0" rx="21" ry="4.6" fill="#1a1020" opacity=".26"/><g class="${good ? 'a-hop' : 'a-bob'}">
+    if (stage === 'baby') return wrap(`<ellipse cx="0" cy="0" rx="21" ry="4.6" fill="#1a1020" opacity=".26"/><g class="${good ? 'a-hop' : 'a-br'}">
       ${[-1, 1].map(d => `<g transform="scale(${d} 1)"><path d="M4 -10 C12 -14 19 -9 19 -4 C19 0 14 1 9 0 C5 -1 3 -5 4 -10Z" fill="${B}" ${INK}/><ellipse cx="16.6" cy="-4" rx="3.6" ry="4.2" fill="${K}" ${INK}/><circle cx="17.6" cy="-7.2" r=".9" fill="${sk[1]}"/><circle cx="19.2" cy="-5.8" r=".8" fill="${sk[1]}"/></g>`).join('')}
       <path d="M-9 -26 C-15 -20 -15 -6 -11 -2 C-6 1 6 1 11 -2 C15 -6 15 -20 9 -26Z" fill="${B}" ${INK}/><path d="M-6.4 -24 Q0 -14 6.4 -24 Q8 -14 0 -11.6 Q-8 -14 -6.4 -24Z" fill="#fff" opacity=".85"/><path d="M0 -13.6 c-2 -2.6 -4.6 0 0 3 c4.6 -3 2 -5.6 0 -3Z" transform="translate(0 -4.4)" fill="${w[2]}"/>${line('M-11 -10 q2 3 5 3.6 M11 -10 q-2 3 -5 3.6')}
       <g transform="scale(-1 1)"><path d="M8 -24 C14 -24 18 -19 18.6 -14 L14.6 -12.6 C13 -16 11 -18 8 -18Z" fill="${B}" ${INK}/><circle cx="17" cy="-11.6" r="3" fill="${K}" ${INK}/></g>
@@ -121,7 +127,7 @@ const ART = (() => {
     const skirt = girl && (stage === 'young' && v % 2 === 0 || old || kid), shoe = d => `<g transform="scale(${d} 1)"><path d="M1.4 -5.4 L6.6 -5.4 C7 -3.8 10.4 -3.2 10.6 -.6 L10.6 .4 L1.2 .4Z" fill="${w[5]}" ${INK}/><path d="M1.2 .3 H10.6" stroke="${stage === 'teen' || kid ? '#fff' : '#241a1e'}" stroke-width="1.2" stroke-linecap="round"/>${line('M4.8 -3.8 l2.6 .5 M4.6 -2.6 l3.4 .5', '#fff', .5, .5)}</g>`;
     const bare = d => `<g transform="scale(${d} 1)"><path d="M2 -20 L7.4 -20 C7.4 -13 6.6 -9 6.4 -5 L2 -5 C1.6 -10 1.8 -15 2 -20Z" fill="${K}" ${INK}/><path d="M1.9 -10 L6.6 -10 L6.5 -5 L1.9 -5Z" fill="${kid ? '#fffaf0' : w[4]}" ${INK}/></g>`;
     const trouser = d => `<g transform="scale(${d} 1)"><path d="M.2 -28 L9.4 -28 C9.8 -19 8.2 -11 7.6 -4 L1.4 -4 C1.4 -12 .6 -19 .2 -28Z" fill="${L}" ${INK}/>${line('M4.6 -24 C5 -17 4.6 -11 4.4 -5.6', '#fff', .16, .8)}${line('M1.6 -8 q2.4 1.2 5.4 .4 M2 -21 q2.4 1 4 3', '#120c18', .3, .6)}</g>`;
-    let legs = [-1, 1].map(d => (skirt && !old || kid ? bare(d) : trouser(d)) + shoe(d)).join('');
+    let legs = [-1, 1].map(d => { const g = (skirt && !old || kid ? bare(d) : trouser(d)) + shoe(d); return o.enter ? `<g class="a-stp${d > 0 ? ' b' : ''}">${g}</g>` : g; }).join('');
     if (kid && !girl) legs += `<path d="M-9.6 -28 L9.6 -28 L9 -15.6 L1.2 -15.6 L0 -20 L-1.2 -15.6 L-9 -15.6Z" fill="${L}" ${INK}/>${line('M-8.6 -17 h7 M1.6 -17 h7', '#fff', .35, .6)}`;
     // --- arms: a sleeve that narrows to a cuff, and a hand with fingers ---
     const cuff = stage === 'mid' ? '#fff' : w[1], sleeveShort = kid;
@@ -142,13 +148,13 @@ const ART = (() => {
     else if (stage === 'mid') top = `<path d="${torso}" fill="${w[2]}" ${INK}/>${girl ? `<path d="M-4.4 -50.6 Q0 -42.6 4.4 -50.6 L3 -51.6 H-3Z" fill="${K}"/><circle cx="0" cy="-45.6" r="1" fill="#e8c15a"/>${line('M-3.2 -50 Q0 -45.8 3.2 -50', '#e8c15a', 1, .6)}` : `<path d="M-1.6 -48 L1.6 -48 L1 -45.6 L2.2 -34 L0 -31.6 L-2.2 -34 L-1 -45.6Z" fill="${['#c4574f', '#d29a3a', '#3f7f8a', '#7a4f86'][v % 4]}" ${INK}/><path d="M-4.6 -51.4 L0 -48 L-3 -45Z M4.6 -51.4 L0 -48 L3 -45Z" fill="#fff" ${INK}/>`}<path d="M-6.4 -51 C-10.4 -50.4 -11.8 -48 -11.2 -43.6 C-10.6 -38 -10.6 -32 -10.8 -23.6 Q-5 -21.6 -.4 -22.8 L.2 -33 C-1.6 -38 -3.4 -44 -4.6 -50.4Z M6.4 -51 C10.4 -50.4 11.8 -48 11.2 -43.6 C10.6 -38 10.6 -32 10.8 -23.6 Q6 -21.6 1.4 -22.8 L.2 -33 C1.6 -38 3.4 -44 4.6 -50.4Z" fill="${B}" ${INK}/><path d="M-4.6 -50.8 L-8 -46.4 L-6 -45 L-7 -43.4 L.1 -33.4 C-1.8 -39 -3.6 -45 -4.6 -50.8Z M4.6 -50.8 L8 -46.4 L6 -45 L7 -43.4 L.3 -33.4 C1.8 -39 3.6 -45 4.6 -50.8Z" fill="${w[1]}" ${INK}/>${btn(1.6, [-30.6, -27], w[2])}<path d="M5.4 -40.6 l3.4 -.7 l.1 1.2 l-3.4 .7Z" fill="#fff" opacity=".85"/>` + shade;
     else if (old) top += (skirt ? `<path d="M-10 -31 Q0 -28 10 -31 C11.4 -22 12.8 -13 13.6 -5.6 Q0 -2 -13.6 -5.6 C-12.8 -13 -11.4 -22 -10 -31Z" fill="${L}" ${INK}/>${line('M-5 -29 C-5.6 -20 -6.8 -12 -7.6 -5 M0 -28.4 V-4 M5 -29 C5.6 -20 6.8 -12 7.6 -5', '#120c18', .28)}<path d="${torso}" fill="${B}" ${INK}/>` : '') + `<g stroke="#fff" stroke-opacity=".2" stroke-width=".6" fill="none">${[-44, -40, -36, -32].map(yy => `<path d="M-10.4 ${yy} l2 1 l2 -1 l2 1 l2 -1 M10.4 ${yy} l-2 1 l-2 -1 l-2 1 l-2 -1"/>`).join('')}</g><path d="M0 -47 V-24.4" stroke="${w[1]}" stroke-width="1.6"/>${btn(0, [-40, -35.6, -31.2, -27], '#f6e6c4')}<path d="M-8 -51 C-8.6 -47 -4 -44.6 0 -44.6 C4 -44.6 8.6 -47 8 -51 Q0 -47.4 -8 -51Z" fill="${w[2]}" ${INK}/><path d="M-5.6 -46 L-1.4 -45 L-2.2 -34 L-6.6 -34.8Z" fill="${w[2]}" ${INK}/>${line('M-6.4 -36.4 l4 .7 M-6.2 -38.4 l4 .7', '#fff', .55, .7)}` + shade;
     const hx = old ? 1.8 : 0, neckY = -52;
-    return wrap(`<ellipse cx="0" cy="0" rx="18" ry="4.2" fill="#1a1020" opacity=".3"/><g class="${good ? 'a-hop' : 'a-bob'}">
-      <g transform="translate(${hx} ${neckY}) scale(${hs}) translate(0 -12)${sad ? ' rotate(6 0 12)' : ''}">${back}</g>${legs}
+    return wrap(`<ellipse cx="0" cy="0" rx="18" ry="4.2" fill="#1a1020" opacity=".3"/><g class="${good ? 'a-hop' : 'a-br'}">
+      <g transform="translate(${hx} ${neckY}) scale(${hs}) translate(0 -12)${sad ? ' rotate(6 0 12)' : ''}"><g class="a-nod">${back}</g></g>${legs}
       ${old ? `<path d="M16 -30 C16 -34 21 -34 20.6 -30 L20 .2" fill="none" stroke="#6b4a30" stroke-width="2" stroke-linecap="round"/><path d="M19.8 -28 L19.5 -2" stroke="#b98a5a" stroke-width=".6"/>` : ''}
       ${old || !up ? down(1) : raise(1)}
       <path d="M-3.4 -54.4 H3.4 L4 -48.6 Q0 -45.6 -4 -48.6Z" fill="${sk[1]}"/>${top}<path d="M-3.4 -53 Q0 -49 3.6 -53 L3.5 -51 Q0 -47.6 -3.4 -51Z" fill="${sk[2]}" opacity=".55"/>
       ${good || (old && o.wave) ? raise(-1, true) : down(-1)}
-      <g transform="translate(${hx} ${neckY}) scale(${hs}) translate(0 -12)${sad ? ' rotate(6 0 12)' : ''}">${head}</g></g>`);
+      <g transform="translate(${hx} ${neckY}) scale(${hs}) translate(0 -12)${sad ? ' rotate(6 0 12)' : ''}"><g class="a-nod">${head}</g></g></g>`);
   }
   // Bobo, the hovering helper: a big round head with a glass visor, headphones, a small body with a heart light.
   function robot(u, x, y, s = 1, tint = '#7fd4ff', mood = '') {
@@ -351,12 +357,13 @@ const ART = (() => {
     const wet = prop === 'rain' || (prop === 'umbrella' && bg !== 'beach');
     if (P && wet) s += '<rect width="320" height="130" fill="#a3b4d0" style="mix-blend-mode:multiply"/><rect width="320" height="130" fill="#3a4a6b" opacity=".16"/>';
     if (wet) s += PROP.rain();
+    else if (P && mood !== 'sad' && ['park', 'farm', 'village', 'nature', 'beach', 'school'].includes(bg)) s += `<defs>${lin(u + 'ry', [[0, '#fff3c4', 0], [.5, '#fff3c4', .5], [1, '#fff3c4', 0]], 'x1="0" y1="0" x2="1" y2="0"')}</defs>${[[60, 34, 0], [120, 20, 2.4], [170, 46, 4.6]].map(([a, w, d]) => `<g transform="translate(${a} -30) rotate(-28)"><rect class="a-ray" style="animation-delay:-${d}s" width="${w}" height="210" fill="url(#${u}ry)"/></g>`).join('')}`;
     if (P) s += '<ellipse cx="' + (o.other ? 130 : 128) + '" cy="121" rx="' + (o.other ? 84 : 58) + '" ry="8" fill="#1a1020" opacity=".2"/><g transform="translate(148 119) scale(1.2) translate(-148 -112)">';
     if (o.other === 'robot') s += `<g class="a-in-l">${robot(u, 84, base - 4, .85, o.tint, mood === 'good' ? 'good' : mood === 'sad' ? 'sad' : '')}</g>`;
     else if (o.other) s += person(u, 92, base, o.other, { flip: true, long: o.otherLong ?? true, v: ((o.v ?? 0) + 5) % 12, hair: o.otherHair || o.hair, mood: mood === 'good' ? 'good' : '', skin: o.otherSkin ?? o.skin, enter: 'l', wave: o.wave });
     s += person(u, mx, base, stage, { long: o.long, v: o.v, hair: o.hair, mood, wave: o.wave, skin: o.skin, enter: 'r' });
     if (prop && prop !== 'rain' && PROP[prop]) s += `<g class="a-popin">${PROP[prop](px, base - 2)}</g>`;
-    if (mood === 'good') s += [[mx - 30, 40, 1.2, '#ffe08a', 0], [mx + 26, 30, 1, '#fff', .4], [mx + 4, 18, .8, '#ffd0e4', .8], [mx - 64, 34, .8, '#fff', .2], [px + 30, 50, 1, '#ffe08a', .6]].map(p => sparkle(...p)).join('') + motes('#ffe08a', 8, mx - 50, 50, 120, 50);
+    if (mood === 'good') s += [[mx - 30, 40, 1.2, '#ffe08a', 0], [mx + 26, 30, 1, '#fff', .4], [mx + 4, 18, .8, '#ffd0e4', .8], [mx - 64, 34, .8, '#fff', .2], [px + 30, 50, 1, '#ffe08a', .6]].map(p => sparkle(...p)).join('') + motes('#ffe08a', 8, mx - 50, 50, 120, 50) + Array.from({ length: 14 }, (_, i) => `<rect class="a-conf" style="animation-delay:-${(i * .73 % 3.2).toFixed(2)}s;animation-duration:${2.8 + i % 4 * .4}s" x="${12 + i * 61 % 296}" y="-4" width="4.4" height="2.8" rx=".6" fill="${['#ffd24a', '#ff7fa6', '#5fdcb8', '#6aabf1', '#b48cff'][i % 5]}"/>`).join('');
     if (mood === 'sad') { const top = base - 75 * SIZE[stage] - 20, low = Math.max(0, 26 - top); s += `<g transform="translate(${low ? 30 : 0} ${low})"><g class="a-drift" style="animation-duration:3s"><ellipse cx="${mx - 4}" cy="${top}" rx="18" ry="7" fill="#5d647e"/><circle cx="${mx - 12}" cy="${top - 4}" r="7" fill="#5d647e"/><circle cx="${mx + 2}" cy="${top - 7}" r="9" fill="#6b7390"/>${[-10, -2, 6].map((d, i) => `<path class="a-tear" style="animation-delay:-${i * .5}s" d="M${mx + d} ${top + 8} l-1.5 5" stroke="#9fd8ff" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g></g>` }
     s += P ? `</g><rect width="320" height="130" fill="url(#${u}vg)" opacity=".5"/></g></svg>` : `<rect width="320" height="130" fill="url(#${u}v)"/>${finish(u, 320, 130)}</g></svg>`;
     return s;
@@ -389,7 +396,7 @@ const ART = (() => {
   // Round animal faces for stickers, centred on (0, 0) with a radius of about 20.
   // ---- animal stickers: portraits around (0, 0) in a 52-unit box, with a white die-cut edge ----
   const two = s => s + `<g transform="scale(-1 1)">${s}</g>`;
-  const AEYE = (x, y, r = 3, iris = '#7a4a2a') => two(`<g transform="translate(${x} ${y})"><ellipse rx="${r}" ry="${r * 1.14}" fill="#21182a"/><ellipse cy="${r * .4}" rx="${r * .74}" ry="${r * .62}" fill="${iris}"/><ellipse cy="${r * .1}" rx="${r * .5}" ry="${r * .6}" fill="#120c18"/></g>`) + [-x, x].map(e => `<circle cx="${e - r * .32}" cy="${y - r * .42}" r="${r * .38}" fill="#fff"/><circle cx="${e + r * .36}" cy="${y + r * .48}" r="${r * .17}" fill="#fff" opacity=".9"/>`).join('');
+  const AEYE = (x, y, r = 3, iris = '#7a4a2a') => two(`<g transform="translate(${x} ${y})"><g class="an-e"><ellipse rx="${r}" ry="${r * 1.14}" fill="#21182a"/><ellipse cy="${r * .4}" rx="${r * .74}" ry="${r * .62}" fill="${iris}"/><ellipse cy="${r * .1}" rx="${r * .5}" ry="${r * .6}" fill="#120c18"/></g></g>`) + `<g class="an-c">` + [-x, x].map(e => `<circle cx="${e - r * .32}" cy="${y - r * .42}" r="${r * .38}" fill="#fff"/><circle cx="${e + r * .36}" cy="${y + r * .48}" r="${r * .17}" fill="#fff" opacity=".9"/>`).join('') + '</g>';
   const ASMILE = (y, w = 3, c = '#3a2430') => `<path d="M0 ${y - 1.8} V${y} M${-w} ${y - .4} Q${-w * .5} ${y + 1.9} 0 ${y} Q${w * .5} ${y + 1.9} ${w} ${y - .4}" fill="none" stroke="${c}" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"/>`;
   const ANOSE = (y, w = 2.4, c = '#33232c') => `<path d="M${-w} ${y - w * .45} Q0 ${y - w * .95} ${w} ${y - w * .45} Q${w * .8} ${y + w * .5} 0 ${y + w * .75} Q${-w * .8} ${y + w * .5} ${-w} ${y - w * .45}Z" fill="${c}"/><ellipse cx="${-w * .3}" cy="${y - w * .35}" rx="${w * .34}" ry="${w * .16}" fill="#fff" opacity=".7"/>`;
   const ABLUSH = (x, y, c = '#ff8f8a') => two(`<ellipse cx="${x}" cy="${y}" rx="2.7" ry="1.7" fill="${c}" opacity=".5"/>`);
@@ -430,5 +437,74 @@ const ART = (() => {
     lemur: [{ a: ['#eef0f6', '#b4b9c8', '#747a8e'], k: ['#5a566a', '#322e3e', '#1c1924'], e: ['#fff0a0', '#f5b02c', '#c97814'] }, u => two(`<path d="M7 -11 C9 -19 16 -22 20 -19 C21 -12.6 18 -6 13.6 -3Z" fill="#fff" ${INK}/><path d="M10 -11 C11.6 -15.6 15.4 -17.6 17.6 -16 C18 -12 16 -8 13.4 -6Z" fill="#c4c8d6"/>`) + AHEAD(u('a'), 15.6, -15, 13) + '<path d="M0 -8 C4 -12.6 13 -10.6 13.4 -3 C13.8 5 8 9 5 12 H-5 C-8 9 -13.8 5 -13.4 -3 C-13 -10.6 -4 -12.6 0 -8Z" fill="#fff"/>' + two(`<path d="M2 -3 C3 -9 11 -9.6 12.4 -3.6 C13 1.6 8.4 5 5 3.4 C2.6 2 1.6 0 2 -3Z" fill="${u('k')}"/><circle cx="7" cy="-2.4" r="4" fill="${u('e')}"/>`) + AEYE(6.9, -2.4, 2.1, '#5a3a1a') + `<path d="M0 3 C4.6 3 6.4 7.4 5.6 11.6 C5 15.4 2.6 17.4 0 17.4 C-2.6 17.4 -5 15.4 -5.6 11.6 C-6.4 7.4 -4.6 3 0 3Z" fill="${u('k')}" ${INK}/>` + ANOSE(7.4, 2, '#120c18') + '<path d="M-2.6 12.4 Q0 14.6 2.6 12.4" fill="none" stroke="#c4bccc" stroke-width=".9" stroke-linecap="round"/><path d="M-6 -14.4 Q0 -18.4 6 -14.4 L3 -10.4 Q0 -12 -3 -10.4Z" fill="#5a566a"/>'],
   };
   const animal = kind => { const k = ANIMAL[kind] ? kind : 'bear', [grads, draw] = ANIMAL[k], id = 'z' + (n++) + '_'; return `<svg viewBox="-28 -28 56 56" data-k="${k}" aria-hidden="true"><defs>${Object.keys(grads).map(g => rad(id + g, grads[g].map((c, i) => [[0, .5, 1][i], c]), 'cx=".4" cy=".28" r=".85"')).join('')}<filter id="${id}edge" x="-12%" y="-12%" width="124%" height="124%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feGaussianBlur in="d" stdDeviation=".35"/><feComponentTransfer result="s"><feFuncR type="linear" slope="0" intercept="1"/><feFuncG type="linear" slope="0" intercept="1"/><feFuncB type="linear" slope="0" intercept="1"/><feFuncA type="linear" slope="2.4"/></feComponentTransfer><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${id}edge)">${draw(g => `url(#${id}${g})`)}</g></svg>`; };
-  return { look, sprite, painted, scene, person, robot, strip, grow, animal, BG, PROP, ANIMAL };
+  // ---- a turning globe on a canvas: hand-simplified land, country dots, a pin or a beam of light, a plane ----
+  const LAND = [
+    [-168,66,-162,70,-156,71,-141,70,-128,70,-115,68,-108,68,-95,69,-94,72,-85,69,-82,67,-87,64,-94,60,-92,57,-82,55,-80,51,-78,56,-78,62,-70,61,-65,59,-60,55,-56,52,-60,50,-66,50,-65,48,-61,46,-66,44,-70,43,-71,41,-75,39,-76,35,-81,31,-80,26,-82,28,-84,30,-90,29,-95,29,-97,26,-98,20,-95,18,-91,19,-90,21,-87,21,-88,16,-84,16,-83,11,-80,9,-77,8,-80,7,-83,8,-86,11,-92,14,-96,16,-105,20,-107,25,-112,30,-115,31,-110,23,-113,27,-117,33,-121,35,-124,40,-124,47,-128,51,-134,57,-141,60,-150,60,-158,56,-164,55,-158,58,-165,61,-165,64],
+    [-55,60,-44,60,-40,65,-24,69,-20,75,-20,81,-33,83,-60,82,-72,78,-60,76,-54,70,-52,65],
+    [-77,8,-72,12,-62,11,-55,6,-50,1,-44,-2,-37,-5,-35,-8,-39,-14,-41,-22,-48,-26,-52,-32,-57,-35,-58,-38,-65,-41,-66,-46,-69,-51,-66,-55,-72,-54,-75,-48,-73,-40,-71,-30,-70,-18,-76,-14,-81,-6,-80,-1,-78,3],
+    [-17,15,-17,21,-10,30,-6,36,3,37,10,37,11,33,20,31,25,32,32,31,35,28,37,21,40,15,43,11,51,12,47,4,40,-3,39,-9,41,-15,35,-20,35,-25,32,-29,27,-34,20,-35,18,-32,15,-27,12,-17,13,-8,9,-1,9,4,4,6,-4,5,-8,4,-13,9],
+    [-9,37,-9,43,-2,44,-1,46,-5,48,2,51,8,54,8,57,11,56,10,54,20,55,24,59,30,60,22,60,21,63,25,66,18,62,17,57,13,56,11,59,6,58,5,62,14,68,25,71,41,67,33,66,44,66,45,68,60,69,68,69,68,73,80,73,104,78,114,74,130,71,140,73,160,70,180,69,180,65,177,62,164,60,163,57,157,51,156,57,163,62,155,59,142,59,135,54,141,52,140,48,132,43,128,40,129,36,126,34,126,38,121,39,118,38,122,37,119,35,122,31,120,26,115,23,110,21,108,21,106,19,109,13,105,9,102,13,100,13,100,8,104,2,101,3,98,9,98,16,94,16,91,22,87,21,80,15,80,11,77,8,73,17,72,21,67,25,57,26,51,30,48,30,52,25,56,25,59,22,55,17,44,12,39,21,35,28,34,31,36,36,30,36,26,38,27,41,36,42,41,42,37,46,33,45,28,42,24,40,22,37,20,40,14,45,13,43,18,40,16,38,12,42,9,44,3,42,0,39,-5,36],
+    [-5,50,1,51,1,53,-2,56,-3,58,-6,58,-5,55,-3,54,-5,52], [-10,52,-6,52,-6,55,-9,55], [-24,65,-19,63,-14,65,-16,66,-22,66],
+    [130,31,131,34,136,34,140,35,142,40,145,43,142,45,140,42,140,38,136,36,132,35], [120,22,122,25,121,25], [80,6,82,7,80,10], [109,19,111,20,109,20],
+    [95,5,98,4,104,-2,106,-6,102,-4,98,1], [105,-7,114,-7,114,-9,106,-8], [109,1,114,4,117,7,119,5,117,0,116,-4,110,-3], [119,-5,120,-3,123,-4,121,-1,124,1,120,1,119,-3], [120,14,120,18,122,18,124,13,126,7,122,7,123,11],
+    [131,-1,138,-2,146,-6,150,-10,144,-8,138,-8,133,-4],
+    [114,-22,114,-34,118,-35,124,-33,131,-32,136,-35,140,-38,146,-39,150,-37,153,-31,153,-26,146,-19,143,-11,141,-17,136,-15,136,-12,130,-12,126,-14,122,-18],
+    [145,-41,148,-41,147,-43], [173,-35,178,-38,174,-41], [173,-41,171,-46,167,-46], [44,-16,49,-12,50,-16,47,-25,44,-24], [-85,22,-80,23,-74,20,-78,20], [-74,18,-74,20,-69,19,-69,18], [-90,72,-80,73,-68,69,-62,66,-66,62,-74,65,-73,68,-84,70], [-120,72,-105,73,-105,69,-117,69], [-90,77,-75,79,-62,82,-75,83,-92,81], [52,71,58,75,68,77,56,72], [12,77,22,79,20,80,12,79],
+    [-180,-78,-150,-76,-120,-74,-100,-73,-75,-72,-60,-64,-60,-74,-30,-78,0,-70,40,-69,80,-67,110,-66,140,-66,165,-71,170,-78]
+  ].map(p => { const out = []; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length, a = [p[i], p[i + 1]], b = [p[j], p[j + 1]], k = Math.max(1, Math.ceil(Math.hypot(Math.abs(a[0] - b[0]) > 180 ? 0 : (a[0] - b[0]) * Math.cos(a[1] * .01745), a[1] - b[1]) / 6)); for (let t = 0; t < k; t++) out.push(vec(a[0] + (b[0] - a[0]) * t / k, a[1] + (b[1] - a[1]) * t / k)); } return out; });
+  function vec(lng, lat) { const a = lng * Math.PI / 180, b = lat * Math.PI / 180; return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)]; }
+  const THEME = {
+    day: { sea: ['#c9f1ff', '#62bdf2', '#2f7fd0'], land: '#8fd98a', edge: '#5cb468', grid: 'rgba(255,255,255,.22)', glow: 'rgba(255,255,255,.85)', shade: 'rgba(20,50,120,.42)', pin: '#ff5a7a' },
+    night: { sea: ['#3f6cb4', '#1c3568', '#0b1530'], land: '#41618f', edge: '#7f9fd0', grid: 'rgba(160,190,255,.1)', glow: 'rgba(120,170,255,.55)', shade: 'rgba(2,4,14,.72)', pin: '#ffd88a' }
+  };
+  // globe(canvas, {theme, points:[{lat,lng,r,c,a}]}) -> {spin(place, ms), land(place, ms), fly(from, to, ms)}
+  function globe(cv, o = {}) {
+    const T = THEME[o.theme || 'night'], still = matchMedia('(prefers-reduced-motion:reduce)').matches, pts = (o.points || []).map(p => ({ ...p, v: vec(p.lng, p.lat) }));
+    const cam = { lng: o.lng || 0, lat: o.lat || 12, z: 1 }, st = Array.from({ length: 46 }, (_, i) => [(i * 73 % 101) / 101, (i * 37 % 97) / 97, .4 + (i % 4) * .3, i]);
+    let anim = null, pin = null, pinT = 0, plane = null, raf = 0, last = 0;
+    const out = u => 1 - Math.pow(1 - u, 3), io = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, near = (a, b) => ((b - a + 540) % 360 + 360) % 360 - 180;
+    function draw(now) {
+      const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = Math.round(w * .62); if (!w) return;
+      if (cv.width !== Math.round(w * d)) { cv.style.height = h + 'px'; cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+      const x = cv.getContext('2d'), R = h * .425 * cam.z, cx = w / 2, cy = h / 2; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+      const A = cam.lng * Math.PI / 180, B = cam.lat * Math.PI / 180, sa = Math.sin(A), ca = Math.cos(A), sb = Math.sin(B), cb = Math.cos(B);
+      const P = (v, up = 1) => { const X = v[0] * ca - v[2] * sa, Z = v[0] * sa + v[2] * ca, Y = v[1] * cb - Z * sb; return [cx + X * R * up, cy - Y * R * up, v[1] * sb + Z * cb, X, Y]; };
+      if (o.theme !== 'day') for (const s of st) { x.globalAlpha = .35 + .35 * Math.sin(now / 700 + s[3]); x.fillStyle = '#fff'; x.beginPath(); x.arc((s[0] * w + cam.lng * .25 % w + w) % w, s[1] * h, s[2], 0, 7); x.fill(); } x.globalAlpha = 1;
+      let g = x.createRadialGradient(cx, cy, R * .94, cx, cy, R * 1.16); g.addColorStop(0, T.glow); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R * 1.16, 0, 7); x.fill();
+      g = x.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R); g.addColorStop(0, T.sea[0]); g.addColorStop(.55, T.sea[1]); g.addColorStop(1, T.sea[2]); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
+      x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip();
+      x.strokeStyle = T.grid; x.lineWidth = 1; x.beginPath();
+      for (let l = -180; l < 180; l += 30) for (let b = -80, on = 0; b <= 80; b += 8) { const q = P(vec(l, b)); if (q[2] > 0) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = 1; } else on = 0; }
+      for (let b = -60; b <= 60; b += 30) for (let l = -180, on = 0; l <= 180; l += 8) { const q = P(vec(l, b)); if (q[2] > 0) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = 1; } else on = 0; }
+      x.stroke(); x.beginPath();
+      for (const poly of LAND) { const q = poly.map(v => P(v)); if (!q.some(p => p[2] > 0)) continue; q.forEach((p, i) => { let a = p[0], b = p[1]; if (p[2] < 0) { const m = Math.hypot(p[3], p[4]) || 1; a = cx + p[3] / m * R * 1.02; b = cy - p[4] / m * R * 1.02; } i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); }
+      x.lineJoin = 'round'; x.fillStyle = T.land; x.fill(); x.strokeStyle = T.edge; x.lineWidth = 1.4; x.stroke();
+      for (const p of pts) { const q = P(p.v); if (q[2] < .05) continue; x.globalAlpha = (p.a ?? 1) * Math.min(1, q[2] * 3); x.fillStyle = p.c; x.beginPath(); x.arc(q[0], q[1], p.r * R / 100, 0, 7); x.fill(); } x.globalAlpha = 1;
+      g = x.createRadialGradient(cx - R * .4, cy - R * .45, R * .5, cx - R * .12, cy - R * .14, R * 1.22); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, T.shade); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2);
+      g = x.createRadialGradient(cx - R * .45, cy - R * .52, 0, cx - R * .45, cy - R * .52, R * .55); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2); x.restore();
+      if (pin) { const v = vec(pin.lng, pin.lat), q = P(v), u = still ? 1 : Math.min(1, (now - pinT) / 520), e = u < 1 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 1; if (q[2] > 0) {
+        const r = (now / 900) % 1; x.strokeStyle = T.pin; x.lineWidth = 2; x.globalAlpha = still ? .6 : 1 - r; x.beginPath(); x.ellipse(q[0], q[1], 5 + r * 20, (5 + r * 20) * .72, 0, 0, 7); x.stroke(); x.globalAlpha = 1;
+        if (o.theme === 'day') { const s = R / 105 * e, y = q[1] - (1 - u) * 26; x.save(); x.translate(q[0], y); x.scale(s, s); x.fillStyle = T.pin; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-13, -16, -11, -33, 0, -33); x.bezierCurveTo(11, -33, 13, -16, 0, 0); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, -21, 4.6, 0, 7); x.fill(); x.restore(); }
+        else { const L = h * .4 * out(u), b = x.createLinearGradient(0, q[1], 0, q[1] - L); b.addColorStop(0, 'rgba(255,226,160,.95)'); b.addColorStop(1, 'rgba(255,226,160,0)'); x.fillStyle = b; x.beginPath(); x.moveTo(q[0] - 2.5, q[1]); x.lineTo(q[0] - 8, q[1] - L); x.lineTo(q[0] + 8, q[1] - L); x.lineTo(q[0] + 2.5, q[1]); x.fill(); x.fillStyle = '#fff6dc'; x.shadowColor = '#ffd88a'; x.shadowBlur = 16; x.beginPath(); x.arc(q[0], q[1], 4.6 * e, 0, 7); x.fill(); x.shadowBlur = 0; } } }
+      if (plane) { const { a, b, t, om } = plane, at = k => { const m = om < 1e-4 ? [1 - k, k] : [Math.sin((1 - k) * om) / Math.sin(om), Math.sin(k * om) / Math.sin(om)]; return P([0, 1, 2].map(i => a[i] * m[0] + b[i] * m[1]), 1 + Math.sin(Math.PI * k) * .14); }, low = k => P([0, 1, 2].map(i => a[i] * Math.sin((1 - k) * om) + b[i] * Math.sin(k * om)).map(c => c / Math.sin(om)));
+        x.setLineDash([5, 6]); x.strokeStyle = '#fff'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); for (let k = 0, on = 0; k <= t; k += .02) { const q = at(k); if (q[2] > -.05) { on ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); on = 1; } else on = 0; } x.stroke(); x.setLineDash([]);
+        const q = at(t), k2 = Math.min(1, t + .02), k1 = k2 - .02, m = at(k1), n2 = at(k2), s = low(t), z = R / 88 * (1 + Math.sin(Math.PI * t) * .25); x.fillStyle = 'rgba(10,30,70,.22)'; x.beginPath(); x.ellipse(s[0], s[1] + 5, 11 * z, 5 * z, 0, 0, 7); x.fill();
+        const flip = n2[0] < m[0] ? -1 : 1; x.save(); x.translate(q[0], q[1] + (still ? 0 : Math.sin(now / 130) * 1.2)); x.rotate(Math.atan2(n2[1] - m[1], n2[0] - m[0])); x.scale(z * 1.1, z * 1.1 * flip); x.lineJoin = 'round'; x.strokeStyle = '#27375a'; x.lineWidth = 1.2;
+        const sh = (c, f) => { x.fillStyle = c; x.beginPath(); f(); x.closePath(); x.fill(); x.stroke(); };
+        sh('#ff7f9c', () => { x.moveTo(-15, -2); x.lineTo(-21, -12); x.lineTo(-15, -12); x.lineTo(-8, -3); }); sh('#ffffff', () => { x.moveTo(-18, -1); x.bezierCurveTo(-8, -8, 8, -8, 15, -3); x.bezierCurveTo(20, 1, 15, 5, 8, 5); x.lineTo(-10, 4); x.bezierCurveTo(-15, 3, -18, 1, -18, -1); });
+        x.fillStyle = '#ff7f9c'; x.fillRect(-13, 1.2, 25, 1.6); sh('#8fd8ff', () => { x.moveTo(7, -5.6); x.quadraticCurveTo(13, -5, 14.6, -2.4); x.lineTo(7, -2); }); x.fillStyle = '#4b7fc4'; for (const i of [-8, -3.5, 1]) { x.beginPath(); x.arc(i, -2.4, 1.3, 0, 7); x.fill(); } sh('#ffd24a', () => { x.moveTo(3, 1); x.lineTo(-9, 12); x.lineTo(-4, 12); x.lineTo(9, 2); }); x.restore(); }
+    }
+    function loop(now) { if (!cv.isConnected) { raf = 0; return; } if (anim) { const u = Math.min(1, Math.max(0, (now - anim.t0) / anim.ms)); anim.f(u); if (u >= 1) { anim = null; last = now; } } draw(now); raf = anim || now - last < 6000 ? requestAnimationFrame(loop) : 0; }
+    const run = (ms, f) => { last = performance.now(); if (still) { f(1); anim = null; draw(last); return; } anim = { t0: last, ms, f }; if (!raf) raf = requestAnimationFrame(loop); };
+    draw(performance.now());
+    return {
+      cam, draw,
+      spin(p, ms) { const l0 = cam.lng, b0 = cam.lat, dl = near(l0, p.lng) + 1080; pin = plane = null; run(ms, u => { const e = out(u); cam.lng = l0 + dl * e; cam.lat = b0 + (p.lat * .6 - b0) * e; }); },
+      land(p, ms = 500) { const l0 = cam.lng, b0 = cam.lat, dl = near(l0, p.lng); plane = null; pin = p; pinT = performance.now() + (still ? 0 : ms * .7); run(ms, u => { const e = io(u); cam.lng = l0 + dl * e; cam.lat = b0 + (p.lat * .75 - b0) * e; cam.z = 1 + .12 * e; }); },
+      fly(p, q, ms) { const a = vec(p.lng, p.lat), b = vec(q.lng, q.lat), om = Math.min(3.1, Math.max(1e-3, Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))))), l0 = cam.lng, b0 = cam.lat; pin = null; let hit = false;
+        run(ms, u => { const e = io(Math.min(1, u / .86)), v = [0, 1, 2].map(i => (a[i] * Math.sin((1 - e) * om) + b[i] * Math.sin(e * om)) / Math.sin(om)), lg = Math.atan2(v[0], v[2]) * 180 / Math.PI, lt = Math.asin(Math.max(-1, Math.min(1, v[1]))) * 180 / Math.PI, m = Math.min(1, u * 5);
+          cam.lng = l0 + near(l0, lg) * m; cam.lat = b0 + (lt * .75 - b0) * m; cam.z = 1 + .12 * Math.sin(Math.PI * e / 2); plane = { a, b, t: e, om }; if (e >= 1) { plane = null; if (!hit) { hit = true; pin = q; pinT = performance.now(); } } }); }
+    };
+  }
+  return { globe, look, sprite, painted, scene, person, robot, strip, grow, animal, BG, PROP, ANIMAL };
 })();

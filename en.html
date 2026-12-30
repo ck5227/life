@@ -898,7 +898,7 @@ function die(){S.dead=true;clearTimeout(timer);pending=null;AU.gong();AU.stage='
  const parts=[['Good deeds',S.karma],['Years',Math.floor(a/10)],['Peace of mind',avgJoy>=70?5:avgJoy>=50?2:0],['New achievements',got.length*5]];if(a<15)parts.push(['Amends for a short life',8]);
  {const sum=parts.reduce((s,p)=>s+p[1],0);if((S.autoN||0)*2>Object.keys(S.done).length)parts.push(['Auto-play (half merit)',-Math.floor(sum/2)])}const total=parts.reduce((s,p)=>s+p[1],0);meta.karma+=total;
  meta.count=(meta.count||meta.lives.length)+1;meta.lives.unshift({c:S.c.a2,sex:S.sex,age:a,title,k:total,sc:S.sc.id});meta.lives=meta.lives.slice(0,60);save();
- S.end={title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}setTimeout(endScreen,a<5?900:1500);
+ S.end={title,cause,parts,total,got,avgJoy};if(S.daily){const o=meta.daily&&meta.daily.d===S.daily?meta.daily:{d:S.daily,n:0,total:-1,age:0};o.n++;if(total>o.total){o.total=total;o.age=a}meta.daily=o;save()}const me=S;setTimeout(()=>{if(S===me)endScreen()},a<5?900:1500);
 }
 
 /* ================= screens ================= */
@@ -925,10 +925,10 @@ function titleScreen(){AUTO.set(false);S=null;clearTimeout(timer);SK.tt=.93;SK.r
  $('#start').onclick=()=>{AU.init();birthScreen()};$('#autoStart').onclick=()=>{AU.init();birthScreen();AUTO.set(true)};$('#daily').onclick=()=>{AU.init();birthScreen('daily')};$('#pickBtn').onclick=()=>{AU.init();pickScreen()};$('#mAtlas').onclick=()=>{AU.init();atlasScreen()};$('#mShop').onclick=shopScreen;$('#mLives').onclick=livesScreen;$('#mAbout').onclick=aboutScreen;
 }
 function birthScreen(forced){SK.ringT=0;SK.ringBroken=false;SK.crew={stage:'baby'};if(forced&&forced.a2)newLife(forced);else if(forced==='daily'){forced=null;dailyLife()}else{forced=null;newLife()}SK.tt=.02;SK.t=Math.min(SK.t,.3);SK.lanterns=[];AU.stage='child';
- ui.innerHTML=`<div class="panel stack"><p class="small dim">Right now, about ${(TOTAL_BIRTHS/31557600).toFixed(1)} babies are born on Earth every second. You are one of them.</p><canvas id="map"></canvas><div class="spinname" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
- const cv=$('#map');let i=forced?20:0;const hops=20;cv.onclick=()=>{i=hops};
- (function hop(){if(!S||!cv.isConnected)return;const last=i>=hops,c=last?S.c:drawCountry();drawMap(cv,{lit:meta.lit,hi:c});$('#spin').textContent=c.name;AU.tick();
-  if(last){AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
+ ui.innerHTML=`<div class="panel stack"><p class="small dim" style="padding-right:84px">Right now, about ${(TOTAL_BIRTHS/31557600).toFixed(1)} babies are born on Earth every second. You are one of them.</p><canvas id="map"></canvas><div class="spinname" id="spin" aria-live="polite">…</div><div id="birthInfo"></div></div><div class="spacer"></div>`;
+ const cv=$('#map'),W=ART.globe(cv,{lng:S.c.lng+150,points:C.map(c=>({lat:c.lat,lng:c.lng,r:1.3+Math.sqrt(c.births/1e6)*.7,c:meta.lit[c.a2]?'#e8c07a':'#bcd0f2',a:meta.lit[c.a2]?1:.6}))});let i=forced?20:0;const hops=20;cv.onclick=()=>{i=hops};if(!forced)W.spin(S.c,3300);
+ (function hop(){if(!S||!cv.isConnected)return;const last=i>=hops,c=last?S.c:drawCountry();$('#spin').textContent=c.name;AU.tick();
+  if(last){W.land(S.c,forced?900:450);AU.birth();SK.setPlace(S.c.lat*100+S.c.lng|0,S.c.reg);SK.aiT=aiEff(S.c.ai);return reveal()}i++;setTimeout(hop,60+Math.pow(i/hops,3)*420)})();
 }
 function reveal(){const c=S.c,share=c.births/TOTAL_BIRTHS*1000,first=!meta.lit[c.a2]&&!S.picked,rr=S.picked||S.daily?0:(meta.stock.reroll||0);
  const rank=[...C].sort((a,b)=>b.ai-a.ai).indexOf(c)+1;
