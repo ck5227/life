@@ -5,6 +5,7 @@ const ART = (() => {
   let n = 0;
   const css = `
 .art-svg{width:100%;height:auto;display:block}
+.a-ken{animation:a-ken 16s ease-out both;transform-origin:50% 80%}@keyframes a-ken{from{transform:scale(1.09)}to{transform:none}}
 .a-bob{animation:a-bob 2.6s ease-in-out infinite}.a-float{animation:a-flt 3.2s ease-in-out infinite}
 .a-pulse{animation:a-pls 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center!important}
 .a-spin{animation:a-spn 14s linear infinite}.a-drift{animation:a-drf 9s ease-in-out infinite alternate}
@@ -89,7 +90,7 @@ const ART = (() => {
     const id = u + 'r' + (n++), good = mood === 'good', sad = mood === 'sad';
     const eye = ex => good ? `<path d="M${ex - 3.6} -39 q3.6 -5 7.2 0" fill="none" stroke="${tint}" stroke-width="2.4" stroke-linecap="round"/>` : sad ? `<path d="M${ex - 3.4} ${ex < 0 ? -42 : -39.5} L${ex + 3.4} ${ex < 0 ? -39.5 : -42}" stroke="${tint}" stroke-width="2.4" stroke-linecap="round"/>` : `<g class="a-eye"><circle cx="${ex}" cy="-40.5" r="3.4" fill="${tint}"/><circle cx="${ex + 1}" cy="-41.6" r="1" fill="#fff"/></g>`;
     return `<defs>${rad(id + 'b', [[0, '#ffffff'], [.5, '#cfd8ea'], [1, '#7f8cab']])}${rad(id + 'g', [[0, tint, .9], [1, tint, 0]], 'cx=".5" cy=".5" r=".5"')}</defs>
-      <g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="15" ry="4" fill="#000" opacity=".22" class="a-pulse"/>
+      <g transform="translate(${x} ${y}) scale(${s})"><g opacity=".28"><ellipse cx="0" cy="0" rx="15" ry="4" fill="#1a1020" class="a-pulse"/></g>
       <g class="${good ? 'a-hop' : 'a-float'}"><circle cx="0" cy="-34" r="30" fill="url(#${id}g)" opacity=".5"/>
       <ellipse cx="0" cy="-17" rx="7" ry="3.5" fill="${tint}" opacity=".7" class="a-blink" style="animation-duration:.6s"/>
       <path d="M0 -56 v-9" stroke="#8b97b5" stroke-width="2"/><circle cx="0" cy="-66" r="3" fill="${tint}" class="a-blink"/>
@@ -245,20 +246,38 @@ const ART = (() => {
   const finish = (u, w, h) => `<rect width="${w}" height="${h}" fill="url(#${u}kl)" style="mix-blend-mode:soft-light"/><rect width="${w}" height="${h}" filter="url(#${u}gr)" opacity=".11" style="mix-blend-mode:overlay"/><rect width="${w}" height="${h}" fill="url(#${u}vg)"/>`;
   const sparkle = (x, y, s, c, d) => `<path class="a-twk" style="animation-delay:-${d}s;animation-duration:1.2s" d="M${x} ${y - 5 * s} l${1.4 * s} ${3.6 * s} l${3.6 * s} ${1.4 * s} l${-3.6 * s} ${1.4 * s} l${-1.4 * s} ${3.6 * s} l${-1.4 * s} ${-3.6 * s} l${-3.6 * s} ${-1.4 * s} l${3.6 * s} ${-1.4 * s}Z" fill="${c}"/>`;
 
+  // Painted backdrops. They load quietly after the page; until one has arrived the drawn backdrop is used instead.
+  const painted = {}, AMB = {
+    home: () => motes('#ffe2a0', 8, 30, 50, 120, 50), school: () => motes('#fff3cf', 7, 190, 30, 110, 60), work: () => motes('#fff3cf', 7, 40, 40, 140, 50),
+    city: () => birds(26) + motes('#ffd98a', 8, 10, 40, 300, 60), park: () => petals('#fff', 7) + birds(24, '#4a6a86'), street: () => petals('#ffc9d6', 8), village: () => birds(30) + petals('#ffd98a', 5),
+    clinic: () => motes('#eafff6', 6, 60, 30, 160, 60), festival: () => firework(86, 26, '#ffd866', 0) + firework(228, 22, '#ff9ecf', .8) + motes('#ffb86b', 9, 20, 40, 280, 60),
+    water: () => stars(10, 34) + motes('#ffd98a', 10, 20, 60, 280, 50), airport: () => motes('#fff1cf', 6, 40, 40, 240, 50), stage: () => motes('#ffe2a0', 12, 60, 20, 200, 80), hall: () => motes('#fff1cf', 10, 60, 20, 200, 80),
+    system: () => motes('#9fe8ff', 14, 30, 30, 260, 80) + '<circle cx="165" cy="14" r="45" fill="none" stroke="#9fe8ff" stroke-opacity=".35" stroke-width="1.5" class="a-pulse"/>', server: () => motes('#7fe3ff', 12, 20, 20, 280, 80),
+    farm: () => birds(26) + petals('#ffe08a', 5), beach: () => birds(24, '#4a6a86') + birds(36, '#4a6a86'), market: () => petals('#ffd0a8', 6), nature: () => motes('#f4ffb8', 14, 20, 20, 280, 80),
+  };
+  const load = () => { const L = Object.keys(AMB); let i = 0; const next = () => { if (i >= L.length) return; const k = L[i++], im = new Image(); im.onload = () => { painted[k] = im; next(); }; im.onerror = next; im.src = 'img/bg-' + k + '.jpg'; }; next(); next(); };
+  if (typeof window !== 'undefined' && typeof Image !== 'undefined') { if (document.readyState !== 'loading') setTimeout(load, 500); else document.addEventListener('DOMContentLoaded', () => setTimeout(load, 500)); }
+  const backdrop = (bg, u, still) => painted[bg] ? `<image href="img/bg-${bg}.jpg" x="-4" y="-54" width="328" height="184.5" preserveAspectRatio="xMidYMid slice" ${still ? '' : 'class="a-ken"'}/>${AMB[bg]()}` : (BG[bg] || BG.home)(u);
+
   // One picture: backdrop + main figure (+ second figure or robot) + prop. Everything is clipped to a rounded frame.
   // opts: other ('robot' or a life stage), long, sad, wave, tint, skin, otherSkin, mood ('good' | 'bad').
   function scene(bg = 'home', prop, stage = 'young', o = {}) {
     const u = 'a' + (n++) + '_', px = 196, base = 112, mood = o.mood === 'bad' ? 'sad' : o.mood || (o.sad ? 'sad' : ''), mx = o.other ? 136 : 124;
     let s = `<svg class="art-svg" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><defs><clipPath id="${u}c"><rect width="320" height="130" rx="10"/></clipPath>${lin(u + 'v', [[0, '#000', 0], [1, '#000', .2]])}${finDefs(u)}</defs><g clip-path="url(#${u}c)">`;
-    s += (BG[bg] || BG.home)(u);
-    if (prop === 'rain') s += PROP.rain();
+    if (!BG[bg]) bg = 'home';
+    const P = !!painted[bg]; s += backdrop(bg, u, !!o.mood);
+    // on a painting the figures stand a little larger and nearer, on a soft pool of shade
+    const wet = prop === 'rain' || (prop === 'umbrella' && bg !== 'beach');
+    if (P && wet) s += '<rect width="320" height="130" fill="#a3b4d0" style="mix-blend-mode:multiply"/><rect width="320" height="130" fill="#3a4a6b" opacity=".16"/>';
+    if (wet) s += PROP.rain();
+    if (P) s += '<ellipse cx="' + (o.other ? 130 : 128) + '" cy="121" rx="' + (o.other ? 84 : 58) + '" ry="8" fill="#1a1020" opacity=".2"/><g transform="translate(148 119) scale(1.2) translate(-148 -112)">';
     if (o.other === 'robot') s += `<g class="a-in-l">${robot(u, 84, base - 4, .85, o.tint, mood === 'good' ? 'good' : mood === 'sad' ? 'sad' : '')}</g>`;
     else if (o.other) s += person(u, 92, base, o.other, { flip: true, outfit: ['#f6a6b8', '#c95f7c'], long: true, mood: mood === 'good' ? 'good' : '', skin: o.otherSkin ?? o.skin, enter: 'l', wave: o.wave });
     s += person(u, mx, base, stage, { long: o.long, mood, wave: o.wave, skin: o.skin, enter: 'r' });
     if (prop && prop !== 'rain' && PROP[prop]) s += `<g class="a-popin">${PROP[prop](px, base - 2)}</g>`;
     if (mood === 'good') s += [[mx - 30, 40, 1.2, '#ffe08a', 0], [mx + 26, 30, 1, '#fff', .4], [mx + 4, 18, .8, '#ffd0e4', .8], [mx - 44, 70, .8, '#fff', .2], [px + 30, 50, 1, '#ffe08a', .6]].map(p => sparkle(...p)).join('') + motes('#ffe08a', 8, mx - 50, 50, 120, 50);
     if (mood === 'sad') { const top = base - 75 * SIZE[stage] - 20; s += `<g class="a-drift" style="animation-duration:3s"><ellipse cx="${mx - 4}" cy="${top}" rx="18" ry="7" fill="#5d647e"/><circle cx="${mx - 12}" cy="${top - 4}" r="7" fill="#5d647e"/><circle cx="${mx + 2}" cy="${top - 7}" r="9" fill="#6b7390"/>${[-10, -2, 6].map((d, i) => `<path class="a-tear" style="animation-delay:-${i * .5}s" d="M${mx + d} ${top + 8} l-1.5 5" stroke="#9fd8ff" stroke-width="1.5" stroke-linecap="round"/>`).join('')}</g>` }
-    s += `<rect width="320" height="130" fill="url(#${u}v)"/>${finish(u, 320, 130)}</g></svg>`;
+    s += P ? `</g><rect width="320" height="130" fill="url(#${u}vg)" opacity=".5"/></g></svg>` : `<rect width="320" height="130" fill="url(#${u}v)"/>${finish(u, 320, 130)}</g></svg>`;
     return s;
   }
   // A whole life at a glance: one figure per life stage reached, walking left to right along a path at dusk.
@@ -291,5 +310,5 @@ const ART = (() => {
     lion: () => face('#f6cf6b', `${Array.from({ length: 12 }, (_, i) => `<circle cx="${(Math.cos(i * Math.PI / 6) * 17).toFixed(1)}" cy="${(Math.sin(i * Math.PI / 6) * 17).toFixed(1)}" r="6.5" fill="#d98a2b"/>`).join('')}`, '<ellipse cx="0" cy="6" rx="6.5" ry="5" fill="#fff3c9"/><path d="M-1.8 2.6 h3.6 l-1.8 2.2Z" fill="#8a4a2a"/>'),
   };
   const animal = kind => `<svg viewBox="-26 -26 52 52" aria-hidden="true">${(ANIMAL[kind] || ANIMAL.bear)()}</svg>`;
-  return { scene, person, robot, strip, grow, animal, BG, PROP, ANIMAL };
+  return { painted, scene, person, robot, strip, grow, animal, BG, PROP, ANIMAL };
 })();

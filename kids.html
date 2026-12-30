@@ -103,6 +103,7 @@ button.right{background:#c9f5e6;box-shadow:0 5px 0 #7fd9bd} button.wrong{backgro
 <div id="app"><div class="col" id="ui"></div></div>
 <script src="wb-data.js"></script>
 <script src="art.js"></script>
+<script src="music.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),R=Math.random,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=a=>a[Math.floor(R()*a.length)];
@@ -129,7 +130,7 @@ const AU={ctx:null,step:0,next:0,
   const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter(),eg=c.createGain();dl.delayTime.value=.33;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=2200;eg.gain.value=.3;dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(eg);eg.connect(this.out);
   this.send=c.createGain();this.send.connect(rv);this.send.connect(dl);
   const nb=c.createBuffer(1,c.sampleRate*.1,c.sampleRate),nd=nb.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=R()*2-1;this.noise=nb;
-  this.next=c.currentTime+.1;setInterval(()=>this.sched(),100);document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})},
+  this.band=MUS.band(c,this.out,this.send);this.next=c.currentTime+.1;setInterval(()=>this.sched(),100);document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})},
  env(t,a,d,v){const g=this.ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g},
  osc(type,f,t,d,g,wet=0,pan=0){const c=this.ctx,o=c.createOscillator();o.type=type;o.frequency.value=f;o.connect(g);let dst=this.out;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;p.connect(this.out);dst=p}g.connect(dst);if(wet){const s=c.createGain();s.gain.value=wet;g.connect(s);s.connect(this.send)}o.start(t);o.stop(t+d+.1);return o},
  hz:m=>440*Math.pow(2,(m-69)/12),
@@ -139,16 +140,8 @@ const AU={ctx:null,step:0,next:0,
  pad(ms,t,d){const c=this.ctx;for(const m of ms)for(const det of[-5,6]){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.016,t+d*.3);g.gain.linearRampToValueAtTime(0,t+d*1.1);const o=this.osc('sine',this.hz(m),t,d*1.1,g,.6);o.detune.value=det}},
  shake(t,v){const c=this.ctx,s=c.createBufferSource(),hp=c.createBiquadFilter(),g=this.env(t,.002,.05,v);s.buffer=this.noise;hp.type='highpass';hp.frequency.value=6500;s.connect(hp);hp.connect(g);g.connect(this.out);s.start(t)},
  kick(t){const c=this.ctx,o=c.createOscillator(),g=this.env(t,.003,.16,.2);o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.3)},
- A:[76,0,79,0,81,79,76,0, 74,0,79,0,83,81,79,0, 84,0,81,0,79,76,81,0, 81,79,77,76,74,0,72,0],
- B:[77,0,81,84,0,81,77,0, 79,0,83,86,0,83,79,0, 76,0,79,83,0,79,76,0, 81,0,79,76,74,76,72,0],
- CH:{A:[[36,[60,64,67]],[43,[59,62,67]],[45,[60,64,69]],[41,[60,65,69]]],B:[[41,[60,65,69]],[43,[59,62,67]],[40,[59,64,67]],[45,[60,64,69]]]},
  sched(){const c=this.ctx;if(!c||c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;this.plan(c.currentTime+.3)},
- plan(until){while(this.next<until){const s=this.step%128,sec=Math.floor(s/32)===2?'B':'A',q=s%32,bar=Math.floor(q/8),ph=q%8,t=this.next,ch=this.CH[sec][bar],swing=ph%2?.018:0;
-   const n=this[sec][q];if(n)this.mar(n,t+swing,ph===0?.12:.095,ph%2?.25:-.25);
-   if(ph===0){this.pad(ch[1],t,1.9);this.bass(ch[0],t,.5);this.kick(t)}if(ph===4){this.bass(ch[0]+7,t,.3);this.kick(t)}if(ph===6)this.bass(ch[0],t,.25);
-   if(ph%2&&Math.floor(s/32)>0)this.mar(ch[1][[0,1,2,1][(ph-1)/2]]-0,t+swing,.028,ph>4?.4:-.4);
-   if(ph%2)this.shake(t+swing,ph===3||ph===7?.05:.028);
-   this.next+=.23;this.step++}},
+ plan(until){while(this.next<until)this.next+=MUS.kids(this.band,this.next,this.step++)},
  now(){return this.ctx?this.ctx.currentTime:0},
  tick(){this.mar(84+Math.floor(R()*5)*2,this.now(),.06)},
  yes(){const t=this.now();[72,76,79,84].forEach((m,k)=>this.mar(m,t+k*.08,.13))},

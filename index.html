@@ -40,6 +40,7 @@ body{background:var(--night);color:var(--text);font-family:var(--f-body);font-si
 #poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,24,.62),rgba(8,10,24,.12) 40%,rgba(8,10,24,.66))}
 body.landing #poster{opacity:1}
 .regimg{width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:12px;display:block;margin:2px 0 4px}
+.endimg.wide{aspect-ratio:21/9}.endimg[hidden]{display:none}@media (prefers-reduced-motion:no-preference){.fadein{animation:fadein .7s ease-out}}@keyframes fadein{from{opacity:.2}to{opacity:1}}
 .endimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;margin:6px 0 8px}
 #app{position:relative;height:100%;overflow-y:auto;display:flex;justify-content:center;padding:16px}
 .col{width:100%;max-width:580px;display:flex;flex-direction:column;gap:12px;min-height:100%}
@@ -164,6 +165,7 @@ body.auto #ui>.panel:first-child{margin-top:98px}
 <script src="wb-data.js"></script>
 <script src="health-data.js"></script>
 <script src="art.js"></script>
+<script src="music.js"></script>
 <script>
 'use strict';
 /* ================= helpers ================= */
@@ -259,7 +261,7 @@ const AU={ctx:null,stage:'title',ai:.3,step:0,next:0,motif:[],
    // a soft ping-pong echo, darker on every repeat
    {const dl=c.createDelay(1.5),dr=c.createDelay(1.5),f1=c.createGain(),f2=c.createGain(),lp=c.createBiquadFilter(),eg=c.createGain(),mk=p=>{if(!c.createStereoPanner)return eg;const n=c.createStereoPanner();n.pan.value=p;n.connect(eg);return n};dl.delayTime.value=.43;dr.delayTime.value=.645;f1.gain.value=.34;f2.gain.value=.34;lp.type='lowpass';lp.frequency.value=1700;eg.gain.value=.5;eg.connect(this.mus);
     this.echo=c.createGain();this.echo.connect(lp);lp.connect(dl);dl.connect(mk(-.7));dl.connect(f1);f1.connect(dr);dr.connect(mk(.7));dr.connect(f2);f2.connect(dl)}
-  this.next=c.currentTime+.2;this.newMotif();setInterval(()=>this.sched(),110);
+  this.band=MUS.band(c,this.mus,this.rev);this.next=c.currentTime+.2;this.newMotif();setInterval(()=>this.sched(),110);
   document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()});
  },
  setSound(on){meta.sound=on;save();if(this.ctx)this.out.gain.setTargetAtTime(on?.9:0,this.ctx.currentTime,.08);speed=[1,2,4].includes(meta.speed)?meta.speed:1;$('#sndBtn').textContent='聲音：'+(on?'開':'關')},
@@ -279,17 +281,9 @@ const AU={ctx:null,stage:'title',ai:.3,step:0,next:0,motif:[],
    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.028,t+dur*.35);gn.gain.linearRampToValueAtTime(0,t+dur*1.15);o.connect(lp);lp.connect(gn);gn.connect(this.mus);const s=c.createGain();s.gain.value=.5;gn.connect(s);s.connect(this.rev);o.start(t);o.stop(t+dur*1.2)}},
  conf(){return{title:{b:.62,d:.38,o:0,br:.6},child:{b:.3,d:.72,o:1,br:1.3},young:{b:.36,d:.62,o:0,br:1},mid:{b:.44,d:.5,o:0,br:.8},old:{b:.6,d:.36,o:-1,br:.5},end:{b:.8,d:.28,o:-1,br:.4}}[this.stage]},
  sched(){const c=this.ctx;if(!c||c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;this.plan(c.currentTime+.35)},
-  plan(until){
-   while(this.next<until){const k=this.conf(),s=this.step,t=this.next,ph=s%8,bar=Math.floor(s/8)%4;
-   if(s%16===0){let dk=false;try{dk=!!(S&&!S.dead&&(S.sc.id==='frag'||(S.sc.id==='rule'&&year()>=2055&&!S.flags.offgrid)))}catch(e){}this.dark=dk;this.scale=dk?[0,3,5,7,10]:[0,2,4,7,9];const ch=(dk?[[146.83,220,349.23,440],[116.54,174.61,293.66,349.23],[87.31,174.61,261.63,349.23],[110,164.81,261.63,329.63]]:[[146.83,220,329.63,369.99],[123.47,185,293.66,440],[98,146.83,246.94,369.99],[110,164.81,293.66,329.63]])[(s/16)%4];this.pad(ch,t,k.b*16);this.tone(ch[0]/2,t,k.b*10,.09,'sine',this.mus,.2,.4)}
-   if(s%8===0&&s%32===0&&R()<.6)this.newMotif();
-   // four-bar phrasing: statement, lifted echo, statement, an answer that walks down and rests
-    if(R()<k.d*(ph===0?1.7:ph===7?.12:ph%2?.8:1.1)){let i=this.motif[ph]+(bar===3?[0,-1,-2,-1,0,-2,-3,-5][ph]:bar===1&&ph>3?2:0);if(R()<.12)i+=pick([-1,1]);this.pluck(this.freq(i,k.o),t+R()*.02,(ph===0?.14:.095)+R()*.04,k.br,(ph%2?.4:-.4)*(.4+R()*.6))}
-    if(ph===0&&bar%2===0&&R()<(this.stage==='child'||this.stage==='young'?.22:.55))this.flute(this.freq(this.motif[0]+(bar?2:0),Math.max(k.o,0)+1),t,k.b*6.5,.03);
-   // a quiet digital shimmer that grows with the country's AI level
-   if(this.stage!=='title'&&this.stage!=='end'&&this.ai>.25&&s%2===0&&R()<this.ai*.7)this.tone(this.freq(this.motif[(s*3)%8]+5,1),t+k.b/2,.12,.018*this.ai,'square',this.mus,.6);
-   this.next+=k.b;this.step++}
- },
+  plan(until){const G=S&&this.stage!=='title';let dk=false;try{dk=!!(G&&!S.dead&&(S.sc.id==='frag'||(S.sc.id==='rule'&&year()>=2055&&!S.flags.offgrid)))}catch(e){}this.dark=dk;this.scale=dk?[0,3,5,7,10]:[0,2,4,7,9];
+   while(this.next<until){if(this.was!==this.stage){if(this.was&&(this.stage==='title'||this.stage==='end'||this.was==='title'||this.was==='end'))this.step=0;else this.step-=this.step%8;this.was=this.stage}
+    this.next+=MUS.life(this.band,this.next,this.step++,{stage:this.stage,ai:this.ai,dark:dk,reg:G?S.cur.reg:'',hush:!!pending})}},
  now(){return this.ctx?this.ctx.currentTime:0},
  tick(){if(this.ctx)this.tone(900+R()*300,this.now(),.05,.05,'sine',this.sfx,.1)},
  click(){if(this.ctx)this.tone(520,this.now(),.09,.08,'triangle',this.sfx,.2)},
@@ -994,7 +988,7 @@ function endScreen(){const e=S.end,c=S.c,a=S.age,a0=c.ai,a1=aiAt(S.cur,year(),S.
  <div class="art">${ART.scene('water',a<18?'star':'lantern',stageOf(a),{long:S.sex==='F',skin:skinOf(),wave:true})}</div>
  <p class="epitaph">${ep}</p>
  <div class="art">${ART.strip(stageOf(a),Object.values(STAGE_ZH),{long:S.sex==='F',skin:skinOf()})}</div>
- <div class="fact"><span class="small dim">這一世的世界走向</span><b style="color:${S.sc.color}">${S.sc.name}</b><span class="small dim">${S.sc.desc}${S.cur.name}的 AI 資源從 ${Math.round(S.cur===c?a0:S.cur.ai)} 走到 ${Math.round(a1)}。</span>${S.sc.id==='rule'?(S.worldEnd?`<b style="margin-top:6px">世界的結局：${ENDINGS[S.worldEnd][0]}</b><img class="endimg" src="img/end-${S.worldEnd}.jpg" alt="" loading="lazy"><span class="small dim">${ENDINGS[S.worldEnd][1]}（已看過 ${Object.keys(meta.endings).length} / 6 種結局）</span>`:'<span class="small dim" style="display:block;margin-top:6px">你沒能活到 2082 年，沒看到這個世界最後的決定。</span>'):''}</div>
+ <div class="fact"><span class="small dim">這一世的世界走向</span><b style="color:${S.sc.color}">${S.sc.name}</b>${S.worldEnd?'':`<img class="endimg wide" src="img/world-${S.sc.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`}<span class="small dim">${S.sc.desc}${S.cur.name}的 AI 資源從 ${Math.round(S.cur===c?a0:S.cur.ai)} 走到 ${Math.round(a1)}。</span>${S.sc.id==='rule'?(S.worldEnd?`<b style="margin-top:6px">世界的結局：${ENDINGS[S.worldEnd][0]}</b><img class="endimg" src="img/end-${S.worldEnd}.jpg" alt="" loading="lazy"><span class="small dim">${ENDINGS[S.worldEnd][1]}（已看過 ${Object.keys(meta.endings).length} / 6 種結局）</span>`:'<span class="small dim" style="display:block;margin-top:6px">你沒能活到 2082 年，沒看到這個世界最後的決定。</span>'):''}</div>
  ${(S.turns||[]).length?`<div class="fact"><span class="small dim">改變這一生的抉擇</span><div class="stack" style="gap:2px;margin-top:4px">${S.turns.slice(0,8).map(t=>`<span class="small"><span class="num dim">${t[0]} 歲</span>　${t[1]}${t[2]?'':'<span class="dim">（沒有成功）</span>'}</span>`).join('')}</div></div>`:''}
  <div class="kv">${e.parts.filter(p=>p[1]).map(p=>`<span class="dim">${p[0]}</span><span>${p[1]>0?'+':''}${p[1]}</span>`).join('')}<span><b>這一世的功德</b></span><span class="gold"><b>+${e.total}</b></span></div>
  ${e.got.length?`<div class="row">${e.got.map(id=>`<span class="chip gold">成就：${ACH[id][0]}</span>`).join('')}</div>`:''}
@@ -1041,7 +1035,7 @@ let AT={sc:SC[0],y:2026,sel:null};
 function atlasScreen(sc,sel){S=null;if(sc)AT.sc=sc;if(sel)AT.sel=sel;if(!AT.sel)AT.sel=BY.TW||C[0];SK.tt=.86;
  ui.innerHTML=`<div class="panel stack" style="position:relative"><div class="row between"><h2>世界 AI 版圖</h2>${back}</div>
  <div class="row tabs" role="group" aria-label="未來走向">${SC.map(s=>`<button type="button" data-s="${s.id}"><span class="sw" style="background:${s.color}"></span>${s.name}</button>`).join('')}</div>
- <p class="small dim" id="scDesc"></p>
+ <img class="endimg wide" id="scImg" alt="" onerror="this.hidden=true"><p class="small dim" id="scDesc"></p>
  <canvas id="atlasMap"></canvas>
  <div class="row between small dim"><span class="row">低 <span class="ramp" style="width:120px"></span> 高　AI 資源指數（2026 年最前沿約 100）</span><span>點的大小：每年出生人數</span></div>
  <label class="stack" style="gap:2px" for="yrIn"><span class="row between"><b class="num" id="yrLab" style="font-size:22px"></b><span class="small dim" id="gap"></span></span><input type="range" id="yrIn" min="2026" max="2100" step="1" value="${AT.y}"></label>
@@ -1054,7 +1048,7 @@ function atlasScreen(sc,sel){S=null;if(sc)AT.sc=sc;if(sel)AT.sel=sel;if(!AT.sel)
  atlasDraw();
 }
 function atlasDraw(){const{sc,y,sel}=AT,v=c=>aiAt(c,y,sc);
- ui.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sc.id));$('#scDesc').textContent=(y>2026?'情境推演：':'')+sc.desc;
+ ui.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sc.id));{const w='img/world-'+sc.id+'.jpg',m=$('#scImg');if(m.getAttribute('src')!==w){m.hidden=false;m.src=w;m.classList.remove('fadein');void m.offsetWidth;m.classList.add('fadein')}}$('#scDesc').textContent=(y>2026?'情境推演：':'')+sc.desc;
  $('#yrLab').textContent=y+' 年'+(y===2026?'（現況）':'');$('#rankYr').textContent=y===2026?'依現況':`${sc.name}情境下的 ${y} 年`;
  drawMap($('#atlasMap'),{value:v,hi:sel});
  const sorted=[...C].sort((a,b)=>v(b)-v(a)),mx=v(sorted[0]),avg=a=>a.reduce((s,c)=>s+v(c),0)/a.length,t=avg(sorted.slice(0,20)),b=avg(sorted.slice(-20));
