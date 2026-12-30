@@ -92,6 +92,7 @@ button.right{background:#c9f5e6;box-shadow:0 5px 0 #7fd9bd} button.wrong{backgro
 .sitenav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 4px}.sitenav a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:999px;background:#fff;color:#2f56a8;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 0 rgba(40,80,140,.18)}.sitenav a:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
 #autoBar{position:fixed;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;font-size:14px;font-weight:700}
 #autoBar{left:50%;bottom:14px;transform:translateX(-50%);background:#fff;color:#2f56a8;box-shadow:0 6px 18px rgba(30,60,120,.3);white-space:nowrap}#autoBar button{min-height:44px}body.auto{padding-bottom:84px}.will{outline:4px solid #ffb020;outline-offset:2px}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:460px;margin:6px auto 12px}.mem button{aspect-ratio:1;padding:4px;display:flex;align-items:center;justify-content:center;font-size:30px;min-width:0}.mem button.on{background:#fff}.mem button.ok{box-shadow:0 0 0 4px #67c46b}.mem .mb{width:100%}.mem .mb[hidden],.mem .mf[hidden]{display:none}.mem svg{width:100%;height:auto;display:block}@media(max-width:420px){.mem{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -207,7 +208,25 @@ const KIND=[
  {bg:'park',prop:'bike',q:'新朋友還不會騎腳踏車，摔了一跤。',o:[['扶他起來，再試一次',2,'這一次，他騎了好遠！'],['幫他扶著後座',2,'你放手的時候，他都沒有發現。'],['先陪他休息一下',1,'你們坐在樹下喝水。']]},
  {bg:'airport',prop:'letter',q:'要回家了。新朋友有點捨不得你。',o:[['寫一封信給他',2,'他把信放在枕頭旁邊。'],['約好下次再來',2,'你們打了勾勾。'],['送他一張我畫的圖',2,'他把圖貼在牆上。']]},
  {bg:'school',prop:'chip',q:'新朋友第一次看到會說話的 AI，覺得很神奇。',o:[['教他怎麼問波波問題',2,'他問波波：星星為什麼會亮？'],['一起問波波一個問題',2,'你們學到了一件新的事。'],['告訴他，不懂的也可以問大人',1,'他說，那我兩個都問！']]},
+ {bg:'school',prop:'book',q:`新朋友想看書架最上面的那本書，可是拿不到。`,o:[[`請大人幫忙拿`,2,`大人把書拿下來，還推薦了另一本。`],[`先一起看下面的書`,1,`原來下面的書也很好看！`],[`拿到以後，兩個人一起看`,2,`你們頭靠著頭，看完了整本。`]]},
+ {bg:'park',prop:'balloon',q:`新朋友的氣球飛走了，他一直看著天空。`,o:[[`陪他一起跟氣球說再見`,2,`你們揮手揮了好久。`],[`把我的氣球給他`,2,`他把線綁在你們兩個的手上。`],[`猜猜氣球飛去哪裡`,1,`他說，一定是去找月亮玩！`]]},
+ {bg:'nature',prop:'sprout',q:`森林的小路上，有人丟了好多垃圾。`,o:[[`和波波一起撿起來`,2,`小路變乾淨了，小鳥也來唱歌。`],[`做一個「請愛護森林」的牌子`,2,`後來的人都看到了牌子。`],[`把自己的垃圾帶回家`,1,`從自己做起，很棒！`]]},
+ {bg:'school',prop:'heart',q:`班上來了一位新同學，他一個人坐在角落。`,o:[[`過去說：「要不要一起玩？」`,2,`他笑了，原來他跳繩超厲害！`],[`坐在他旁邊吃點心`,2,`他分你一塊家鄉的餅乾。`],[`對他笑一笑`,1,`他也對你笑了。`]]},
+ {bg:'home',prop:'cake',q:`餐桌上只剩一塊蛋糕，可是有三個人想吃。`,o:[[`切成三小塊`,2,`每個人都吃到了，剛剛好！`],[`讓給最小的弟弟`,2,`弟弟吃得滿臉都是奶油。`],[`下次再一起做一個大的`,1,`你們開始畫蛋糕的設計圖。`]]},
+ {bg:'village',prop:'dog',q:`新朋友的狗狗不見了，他好著急。`,o:[[`一起沿路喊狗狗的名字`,2,`狗狗從草叢裡跑出來了！`],[`畫一張尋狗海報`,2,`鄰居看到海報，把狗狗帶回來了。`],[`陪他等狗狗回家`,1,`有人陪，就沒那麼害怕了。`]]},
+ {bg:'clinic',prop:'cross',q:`新朋友要打針，手心都是汗。`,o:[[`牽著他的手`,2,`「咦，已經打完了嗎？」`],[`講一個笑話給他聽`,2,`他笑到護理師也笑了。`],[`告訴他打針可以保護身體`,1,`他勇敢地點點頭。`]]},
+ {bg:'beach',prop:'umbrella',q:`你們堆的沙堡被海浪沖倒了。`,o:[[`往後退一點，再蓋一座`,2,`這一座有四個塔！`],[`改成挖一個大水池`,2,`小螃蟹跑進來游泳了。`],[`跟海浪說：你贏了`,1,`海浪嘩啦啦，好像在笑。`]]},
+ {bg:'farm',prop:'star',q:`農場的小羊剛出生，站不太穩。`,o:[[`安靜地在旁邊看`,2,`小羊自己站起來了，好棒！`],[`幫忙鋪軟軟的稻草`,2,`小羊躺在上面睡著了。`],[`幫小羊取名字`,1,`你們叫牠「小棉花」。`]]},
+ {bg:'city',prop:'house',q:`新朋友剛搬家，找不到回家的路。`,o:[[`一起去問警察或店員`,2,`店員阿姨帶你們走到門口。`],[`請波波看地圖`,2,`波波說，轉彎就到了！`],[`陪他記住附近的招牌`,1,`「看到大西瓜招牌，就到家了！」`]]},
+ {bg:'stage',prop:'guitar',q:`新朋友說的話你聽不懂，你說的他也聽不懂。`,o:[[`用手比一比、畫一畫`,2,`你們畫了滿滿一張紙，什麼都懂了！`],[`學他說「你好」`,2,`他開心得一直跟你說「你好」！`],[`一起唱歌`,2,`唱歌不用翻譯。`]]},
+ {bg:'market',prop:'gift',q:`你撿到一個錢包，裡面有照片和錢。`,o:[[`馬上交給大人或警察`,2,`錢包的主人找到了，他一直說謝謝。`],[`和大人一起在原地等主人`,2,`一位爺爺跑回來，鬆了一口氣。`],[`請老闆幫忙廣播`,2,`大家都聽到了，主人馬上就來。`]]},
+ {bg:'park',prop:'bike',q:`弟弟妹妹也想玩盪鞦韆，可是你還沒玩夠。`,o:[[`再盪十下就換他們`,2,`大家一起幫你數到十！`],[`教他們怎麼輪流`,2,`每個人都玩到了。`],[`幫他們輕輕推`,2,`他們笑得好大聲。`]]},
+ {bg:'school',prop:'brush',q:`你不小心把新朋友的畫弄髒了。`,o:[[`說對不起，一起想辦法`,2,`那個污點變成了一隻小貓！`],[`幫他畫一張新的`,2,`新的畫裡，有你們兩個人。`],[`老實告訴他`,2,`他說：「沒關係，謝謝你告訴我。」`]]},
+ {bg:'nature',prop:'bulb',q:`天黑了，新朋友有點怕黑。`,o:[[`一起找星星`,2,`你們找到了一顆最亮的。`],[`請波波亮起小燈`,1,`波波的肚子亮亮的，像月亮。`],[`告訴他，我有時候也會怕`,2,`他說：「那我們一起，就不怕了。」`]]},
+ {bg:'festival',prop:'trophy',q:`比賽結束了，新朋友得了最後一名。`,o:[[`幫他拍手：你跑完了！`,2,`他抬起頭，笑了。`],[`約他明天一起練習`,2,`你們每天都跑得比昨天遠一點。`],[`陪他喝水休息`,1,`他說，跑步其實很好玩。`]]},
+ {bg:'home',prop:'chip',q:`波波今天好累，電池快沒電了。`,o:[[`幫波波充電，讓它休息`,2,`波波說：「嗶嗶，謝謝你。」`],[`自己動手收玩具`,2,`波波醒來，嚇了一跳：好整齊！`],[`放下螢幕，去外面玩`,2,`太陽暖暖的，風也涼涼的。`]]},
 ];
+let kindBag=[];
 /* ---- screens ---- */
 const ui=$('#ui');let T=null;
 const stCount=()=>Object.keys(save.st).length;
@@ -229,8 +248,8 @@ function home(){AUTO.set(false);T=null;const next=GEAR.find(g=>save.stars<g[0]);
  <div class="bubble center">嗨！我是波波。我們一起去認識世界各地的朋友吧！</div>
  <div class="row center"><button class="big" id="go" type="button">出發！</button><button type="button" id="autoStart">看波波自動玩</button></div>
  ${next?`<p class="small dim center">再拿到 ${next[0]-save.stars} 顆星星，波波就有「${next[1]}」。</p>`:'<p class="small dim center">波波已經拿到全部的裝扮了！</p>'}
- <div class="row center"><button type="button" id="album">我的貼紙簿</button><button type="button" id="grown">給大人看的說明</button></div></div>${SITENAV}`;
- wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown;$('#autoStart').onclick=()=>{AU.init();AUTO.set(true);spin()}}
+ <div class="row center"><button type="button" id="album">我的貼紙簿</button><button type="button" id="mem">翻牌配對</button><button type="button" id="grown">給大人看的說明</button></div></div>${SITENAV}`;
+ wire();$('#go').onclick=()=>{AU.init();spin()};$('#album').onclick=album;$('#grown').onclick=grown;$('#mem').onclick=()=>{AU.init();memory()};$('#autoStart').onclick=()=>{AU.init();AUTO.set(true);spin()}}
 function spin(){const pool=C.filter(c=>!save.st[c.a2]&&c.pop>2e5),src=pool.length?pool:C;
  // lean toward places with more people, but give every place a real chance
  const tot=src.reduce((s,c)=>s+Math.sqrt(c.pop),0);const draw=()=>{let x=R()*tot;for(const c of src){x-=Math.sqrt(c.pop);if(x<=0)return c}return src[0]};const dest=draw();
@@ -256,13 +275,22 @@ function quiz(i){const c=T.c,Q=T.qs[i],text=Q.q.q(c);
   <div class="bubble" style="background:#e4f6ff">波波說：${bobo}</div>
   <div class="row between">${canSay?'<button type="button" id="say2">唸給我聽</button>':'<span></span>'}<button class="big" id="next" type="button">下一個</button></div>`;
   if(canSay)$('#say2').onclick=()=>say(tell+bobo);$('#next').onclick=()=>i===0?quiz(1):kind();$('#next').focus()})}
-function kind(){const k=pick(KIND);
+function kind(){if(!kindBag.length)kindBag=shuffle(KIND.slice());const k=kindBag.pop();
  const kart=m=>ART.scene(k.bg,k.prop,'child',{other:'child',otherSkin:T.skin,mood:m});
  ui.innerHTML=`${topBar(true)}<div class="card"><div class="art" id="kart">${kart('')}</div><h2>${k.q}</h2><p class="dim">你想怎麼做呢？</p>
  <div class="opts words">${k.o.map((o,i)=>`<button type="button" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="after">${canSay?'<button type="button" id="say">唸給我聽</button>':''}</div></div>`;wire();
  if(canSay)$('#say').onclick=()=>say(k.q+'你想怎麼做呢？'+k.o.map(o=>o[0]).join('。'));
  ui.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=k.o[+b.dataset.i];T.hearts+=o[1];AU.yes();FX.burst(30);$('#kart').innerHTML=kart('good');ui.querySelectorAll('[data-i]').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('wrong');else x.classList.add('right')});
   $('#after').innerHTML=`<div class="bubble">${o[2]} <span style="color:#e0457a">${'♥'.repeat(o[1])}</span></div><div class="row" style="justify-content:flex-end"><button class="big" id="next" type="button">拿貼紙！</button></div>`;$('#next').onclick=reward;$('#next').focus()})}
+/* ---- find the pairs: region animals ---- */
+const PAIR={EAS:[`熊貓住在東亞的竹林裡。`,'熊貓'],ECS:[`棕熊住在歐洲和中亞的山林裡。`,'棕熊'],LCN:[`紅眼樹蛙這類青蛙住在拉丁美洲的雨林裡。`,'樹蛙'],MEA:[`沙漠貓住在北非和中東的沙漠裡，腳底有厚厚的毛。`,'沙漠貓'],NAC:[`浣熊住在北美洲，手很靈巧。`,'浣熊'],SAS:[`老虎住在南亞的森林裡，很會游泳。`,'老虎'],SSF:[`獅子住在非洲的大草原，會一家人住在一起。`,'獅子']};
+function memory(){T=null;let open=[],found=0,tries=0,busy=false;const regs=shuffle(Object.keys(PAIR)).slice(0,6),deck=shuffle([...regs,...regs]);
+ ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">找出一樣的動物</h2><div class="mem">${deck.map((r,i)=>`<button type="button" data-m="${i}" aria-label="第 ${i+1} 張卡片"><span class="mf">?</span><span class="mb" hidden>${ART.animal(ANI[r])}</span></button>`).join('')}</div><div class="bubble center" id="memSay" aria-live="polite">翻開兩張卡片，看看是不是一樣！</div></div>`;wire();
+ const bs=[...ui.querySelectorAll('[data-m]')],show=(i,v)=>{const b=bs[i];b.classList.toggle('on',v);b.querySelector('.mf').hidden=v;b.querySelector('.mb').hidden=!v;b.setAttribute('aria-label',v?PAIR[deck[i]][1]:'第 '+(i+1)+' 張卡片')};
+ bs.forEach((b,i)=>b.onclick=()=>{if(busy||b.classList.contains('on'))return;AU.init();AU.tick();show(i,true);open.push(i);if(open.length<2)return;tries++;const[x,y]=open;open=[];
+  if(deck[x]===deck[y]){found++;AU.yes();FX.burst(24);bs[x].classList.add('ok');bs[y].classList.add('ok');$('#memSay').innerHTML=PAIR[deck[x]][0];
+   if(found===regs.length){const st=tries<=10?3:tries<=15?2:1;save.stars+=st;store();setTimeout(()=>{if(!$('#memSay'))return;AU.win();FX.burst(90);const d=document.createElement('div');d.className='stackend';d.innerHTML='<h2 class="center">全部找到了！ '+'★'.repeat(st)+'</h2><div class="row center"><button class="big" id="memAgain" type="button">再玩一次</button></div>';$('#memSay').after(d);$('#memAgain').onclick=memory;$('#memAgain').focus();d.scrollIntoView({block:'nearest'})},700)}}
+  else{busy=true;setTimeout(()=>{busy=false;if(!bs[x].isConnected)return;show(x,false);show(y,false)},950)}})}
 function reward(){const c=T.c,before=GEAR.filter(g=>save.stars>=g[0]).length;save.stars+=T.stars;save.hearts+=T.hearts;save.st[c.a2]=1;store();const now=GEAR.filter(g=>save.stars>=g[0]).length;AU.win();FX.burst(110);
  ui.innerHTML=`${topBar(true)}<div class="card"><h2 class="center">拿到${c.name}的貼紙了！</h2>${sticker(c,'new')}<div class="art">${ART.scene('festival','trophy','child',{other:'child',otherSkin:T.skin,mood:'good'})}</div>
  <p class="center">這一趟拿到 <b>★ ${T.stars}</b> 和 <b style="color:#e0457a">♥ ${T.hearts}</b></p>
