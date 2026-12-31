@@ -60,6 +60,7 @@ button.pink{background:var(--pink);color:#fff;box-shadow:0 5px 0 #d9547f} button
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top .row{flex-wrap:nowrap;gap:6px}.top button{padding:9px 13px;font-size:15px;border-radius:14px;white-space:nowrap}.top .pill{white-space:nowrap}
 .art{border-radius:20px;overflow:hidden;line-height:0}
 .art-svg{width:100%;height:auto;display:block;aspect-ratio:320/130}
+.meadow{position:relative;aspect-ratio:340/196;border-radius:20px;overflow:hidden;margin-bottom:12px;background:#cfeec0}.meadow .hab{position:absolute;inset:0;width:100%;height:100%}.cn{position:absolute;padding:0!important;background:none!important;box-shadow:none!important;min-width:0;transform:translate(-50%,-50%);border-radius:50%}.cn:active{transform:translate(-50%,-50%) scale(.93)}.cn svg{width:100%;height:auto;aspect-ratio:1;display:block}.cn.ct svg{animation:hop .6s cubic-bezier(.2,1.6,.4,1)}.cn b{position:absolute;right:-2%;top:-4%;min-width:26px;height:26px;padding:0 4px;border-radius:13px;background:var(--sun);color:var(--ink);font-size:16px;font-weight:900;line-height:26px;text-align:center;box-shadow:0 2px 0 #d9a514}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .opts button{font-size:26px;font-weight:900;padding:16px 6px}
 .opts.words{grid-template-columns:1fr}.opts.words button{font-size:19px;text-align:left;padding:14px 18px}
@@ -430,7 +431,7 @@ const keepNext=()=>{const n=$('#next');setTimeout(()=>{if(n.isConnected)n.scroll
 /* ---- the second stop of a trip: a different little game each time ---- */
 const ZN=a=>PAIR[a][1],EN=ZN;
 let actBag=[],lastAct='';const bags={};
-function activity(){T.phase='one';if(ALL.duo){T.turn=1-T.first;passStar(T.first,T.turn)}const lv=small()?'small':'big';actBag=bags[lv]||[];if(!actBag.length){actBag=shuffle(lv==='small'?['shadow','lights','stars','compare']:['shadow','compare','lights','stars','quiz','where','order']);if(actBag[actBag.length-1]===lastAct)actBag.reverse();bags[lv]=actBag}lastAct=actBag.pop();({shadow,compare,lights,where,order,stars:()=>catchStars(false),quiz:()=>quiz(1)})[lastAct]()}
+function activity(){T.phase='one';if(ALL.duo){T.turn=1-T.first;passStar(T.first,T.turn)}const lv=small()?'small':'big';actBag=bags[lv]||[];if(!actBag.length){actBag=shuffle(lv==='small'?['shadow','lights','stars','compare','count']:['shadow','compare','lights','stars','quiz','where','order','count']);if(actBag[actBag.length-1]===lastAct)actBag.reverse();bags[lv]=actBag}lastAct=actBag.pop();({shadow,compare,lights,where,order,count,stars:()=>catchStars(false),quiz:()=>quiz(1)})[lastAct]()}
 // big kids: read the globe
 function where(){const big=C.filter(x=>x.pop>1.2e7&&x!==T.c),d=pick(big),o=shuffle([d,...shuffle(Object.keys(REG).filter(r=>r!==d.reg)).slice(0,2).map(r=>pick(big.filter(x=>x.reg===r))||HOME)]),q=`圖釘插在哪一個地方？`;
  ui.innerHTML=`${actHead(q)}<canvas id="map"></canvas><div class="opts pics">${o.map(x=>`<button type="button" data-v="${x.a2}"><i class="dot" style="background:${REG[x.reg][1]}"></i><span>${x.name}</span></button>`).join('')}</div><div id="after">${sayBtn}</div></div>`;wire();if(canSay)$('#say').onclick=()=>say(q);const W=world($('#map'));setTimeout(()=>{if($('#map'))W.land(d,900)},150);
@@ -445,6 +446,12 @@ function actEnd(html,talk){$('#after').innerHTML=`<div class="bubble">${html}</d
 function choose3(ok,after){T.right=String(ok);ui.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const good=b.dataset.v===T.right;ui.querySelectorAll('[data-v]').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.v===T.right?'right':'wrong')});if(!good)b.classList.add('tried');starUp(b,good?2:1);T.stars+=good?2:1;if(good){AU.yes();FX.burst(40)}else AU.no();after(good)})}
 const praise=g=>g?'答對了！★★':'差一點點！沒關係，還是給你 ★';
 // whose shadow is it? the animal is the one that lives here
+// count the animals of the place; tapping one gives it the next number
+function count(){const a=aniOf(T.c),lil=small(),n=lil?2+(Math.random()*4|0):5+(Math.random()*5|0),cols=lil?3:5,slots=shuffle(Array.from({length:cols*2},(_,i)=>i)).slice(0,n).sort((x,y)=>x-y),lo=Math.max(1,n-(Math.random()*3|0)),q=`數一數，有幾隻${ZN(a)}？點一點牠們，邊點邊數。`;let k=0,fin=false;
+ const tap=b=>{if(b.dataset.n)return;b.dataset.n=++k;b.insertAdjacentHTML('beforeend','<b>'+k+'</b>');b.classList.add('ct')};
+ ui.innerHTML=`${actHead(q)}<div class="meadow"><svg class="hab" viewBox="0 0 340 196" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${HAB[HABOF[a]||'hill']}</svg>${slots.map(s=>`<button type="button" class="cn" aria-label="${ZN(a)}" style="left:${((s%cols+.5)/cols*100+(Math.random()-.5)*(lil?7:4)).toFixed(1)}%;top:${((s<cols?(lil?30:36):(lil?73:76))+(Math.random()-.5)*8).toFixed(1)}%;width:${lil?23:17}%">${ART.animal(a)}</button>`).join('')}</div><div class="opts">${[lo,lo+1,lo+2].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div><div id="after">${sayBtn}</div></div>`;wire();if(canSay)$('#say').onclick=()=>say(q);
+ ui.querySelectorAll('.cn').forEach(b=>b.onclick=()=>{if(b.dataset.n||fin)return;AU.init();tap(b);AU.go('lamp',k-1)});
+ choose3(n,g=>{fin=true;[...ui.querySelectorAll('.cn')].filter(b=>!b.dataset.n).forEach((b,i)=>calm()?tap(b):setTimeout(()=>tap(b),i*110));const t=`一共有 ${n} 隻${ZN(a)}。`;actEnd(praise(g)+'<br>'+t,t)})}
 function shadow(){const c=T.c,a=aniOf(c),o=shuffle([a,...shuffle(Object.keys(PAIR).filter(x=>x!==a)).slice(0,2)]),q=`誰躲在影子裡？`;
  ui.innerHTML=`${actHead(q)}${stage(a)}<div class="opts pics">${o.map(k=>`<button type="button" data-v="${k}">${ART.animal(k)}<span>${ZN(k)}</span></button>`).join('')}</div><div id="after">${sayBtn}</div></div>`;wire();if(canSay)$('#say').onclick=()=>say(q);
  choose3(a,g=>{$('#shade').classList.add('lit');AU.go('animal',a,.5);actEnd(praise(g)+'<br>'+`是${ZN(a)}！`,`是${ZN(a)}！`)})}
