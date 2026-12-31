@@ -674,5 +674,14 @@ const ART = (() => {
           cam.lng = l0 + near(l0, lg) * m; cam.lat = b0 + (lt * .75 - b0) * m; cam.z = 1 + .12 * Math.sin(Math.PI * e / 2); plane = { a, b, t: e, om }; if (e >= 1) { plane = null; if (!hit) { hit = true; pin = q; pinT = performance.now(); } } }); }
     };
   }
+  // Animations inside an SVG repaint the whole picture on every frame. Drive them here at about 20 frames a second,
+  // which looks the same for these slow movements and leaves the phone time for everything else. Pictures marked .still rest.
+  (() => { if (!document.getAnimations || matchMedia('(prefers-reduced-motion:reduce)').matches) return; let list = [], scan = -1e9, last = 0;
+    const tick = ts => { requestAnimationFrame(tick); if (ts - last < 46) return; const dt = Math.min(ts - last, 250); last = ts;
+      if (ts - scan > 320) { scan = ts; list = []; const seen = new Map(), H = innerHeight, on = el => { let s = el.ownerSVGElement; while (s.ownerSVGElement) s = s.ownerSVGElement; let v = seen.get(s); if (v == null) { const b = s.getBoundingClientRect(); v = b.width > 0 && b.bottom > -60 && b.top < H + 60; seen.set(s, v); } return v; }; for (const an of document.getAnimations()) { const el = an.effect && an.effect.target; if (!el || !el.ownerSVGElement) continue;
+        if (an.playState === 'running' && !an.pending) { try { an.pause(); an._art = 1; } catch (e) { } }
+        if (an._art && an.playState === 'paused' && !el.closest('.still') && on(el)) list.push(an); } }
+      for (const an of list) { const c = an.currentTime; if (c != null) an.currentTime = c + dt; } };
+    requestAnimationFrame(tick); })();
   return { globe, look, sprite, painted, scene, person, robot, strip, grow, animal, BG, PROP, ANIMAL };
 })();

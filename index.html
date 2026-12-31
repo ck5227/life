@@ -205,7 +205,7 @@ body.auto #ui>.panel:first-child{margin-top:98px}
  .meds .mi .ray{animation:none}
  .moment{animation:moment 3.4s cubic-bezier(.2,.9,.3,1) both}@keyframes moment{0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.86)}12%{opacity:1;transform:translateX(-50%)}80%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%) translateY(-24px)}}
 }
-.chip[hidden]{display:none}.evbook{display:grid;gap:7px}.evrow{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr auto;gap:10px;align-items:center;font-size:14px}.evrow i{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.evrow b{display:block;height:100%;background:#8fb6ee;border-radius:3px}.evrow.full b{background:#e8c07a}.evrow.full span:first-child{color:#e8c07a}
+.chip[hidden]{display:none}@media (max-width:760px),(pointer:coarse){.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,23,40,.93)}}.evbook{display:grid;gap:7px}.evrow{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr auto;gap:10px;align-items:center;font-size:14px}.evrow i{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.evrow b{display:block;height:100%;background:#8fb6ee;border-radius:3px}.evrow.full b{background:#e8c07a}.evrow.full span:first-child{color:#e8c07a}
 .choices .odds{white-space:normal;text-align:right}
 .res.risk .art{position:relative;perspective:600px}.res.risk .art::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font:700 72px/1 Georgia,serif;color:#e8c07a;background:radial-gradient(circle at 50% 45%,#2c3a5e,#0e1526 75%);animation:veil .78s cubic-bezier(.5,0,.4,1) forwards;pointer-events:none;z-index:3}
 .res.risk>:not(.art){animation:rvl .35s .7s backwards}.res.risk.shake{animation:shk .45s .7s}
@@ -1060,7 +1060,7 @@ function tick(){quiet=true;
  if(S.age===Math.round(S.le))log(`你活到了${S.c.name}${S.sex==='M'?'男':'女'}性的平均壽命：${S.le} 歲。往後的每一年都是多得的。`,'data');
  if(S.age===6&&!S.done.school){}
  hud();
- if(grew&&TRAITQ[st])S.traitDue=st;if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>　${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good')}
+ if(grew&&TRAITQ[st])S.traitDue=st;if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>　${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good');setTimeout(()=>document.querySelectorAll('.growart:not(.still)').forEach(e=>e.classList.add('still')),9000)}
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
  let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>S.wish&&!S.wishDone&&NEEDS[S.wish[0]]===e.id&&ok(e))||EV.find(e=>e.pri&&ok(e)):null);
@@ -1084,6 +1084,25 @@ function artFor(ev,mood,gain){let a=ARTMAP[ev.id]||['home'];if(ev.id==='love'&&m
 const TRAITS=[{"s":"child","id":"curious","n":"好奇寶寶","e":{"wis":0.5},"luck":0},{"s":"child","id":"wild","n":"野孩子","e":{"hp":0.3},"luck":0},{"s":"child","id":"sunny","n":"愛笑","e":{"joy":0.4},"luck":0},{"s":"child","id":"helper","n":"小幫手","e":{"bond":0.4},"luck":0},{"s":"child","id":"piggy","n":"愛存錢","e":{"wealth":0.4},"luck":0},{"s":"teen","id":"book","n":"書蟲","e":{"wis":0.7,"bond":-0.2},"luck":0},{"s":"teen","id":"ring","n":"孩子王","e":{"bond":0.6,"wis":-0.15},"luck":0},{"s":"teen","id":"dare","n":"膽子大","e":{"hp":-0.1},"luck":0.06},{"s":"teen","id":"sport","n":"運動健將","e":{"hp":0.4,"wis":-0.1},"luck":0},{"s":"teen","id":"dream","n":"夢想家","e":{"joy":0.5,"wealth":-0.2},"luck":0},{"s":"young","id":"work","n":"拼命三郎","e":{"wealth":0.7,"hp":-0.3},"luck":0},{"s":"young","id":"slow","n":"慢慢來","e":{"joy":0.5,"wealth":-0.25},"luck":0},{"s":"young","id":"loyal","n":"重義氣","e":{"bond":0.6,"wealth":-0.15},"luck":0},{"s":"young","id":"learn","n":"終身學習","e":{"wis":0.5},"luck":0},{"s":"young","id":"bet","n":"敢賭一把","e":{"joy":-0.15},"luck":0.08},{"s":"mid","id":"health","n":"養生","e":{"hp":0.5,"joy":-0.1},"luck":0},{"s":"mid","id":"family","n":"顧家","e":{"bond":0.5,"joy":0.2,"wealth":-0.2},"luck":0},{"s":"mid","id":"thrift","n":"精打細算","e":{"wealth":0.5,"joy":-0.15},"luck":0},{"s":"mid","id":"play","n":"老頑童","e":{"joy":0.5},"luck":0},{"s":"mid","id":"mentor","n":"帶人的前輩","e":{"bond":0.3,"wis":0.3},"luck":0},{"s":"old","id":"content","n":"知足","e":{"joy":0.6},"luck":0},{"s":"old","id":"doting","n":"含飴弄孫","e":{"bond":0.6},"luck":0},{"s":"old","id":"walk","n":"天天散步","e":{"hp":0.5},"luck":0},{"s":"old","id":"study","n":"活到老學到老","e":{"wis":0.5,"joy":0.2},"luck":0},{"s":"old","id":"tales","n":"說故事的人","e":{"bond":0.3,"wis":0.3},"luck":0}],TRAITQ={"child":"你長成了什麼樣的孩子？","teen":"少年的你，最像哪一種？","young":"二十幾歲，你打算怎麼過？","mid":"人到中年，你把力氣放在哪裡？","old":"老了以後，你想怎麼過日子？"};
 Object.assign(ARTMAP,{trait_child:['park','star'],trait_teen:['school','star'],trait_young:['city','key'],trait_mid:['home','heart'],trait_old:['beach','fish']});
 const traitTx=t=>Object.keys(t.e).map(k=>STAT[k][0]+(t.e[k]>=.5?' ↑↑':t.e[k]>0?' ↑':' ↓')).concat(t.luck?['冒險成功率 +'+Math.round(t.luck*100)+'%']:[]).join('、');
+/* ---- small surprises: light moments that can turn up in any life ---- */
+EV.push(
+{id:'pup',a:[8,60],rare:.5,q:()=>"下雨天，一隻濕答答的小狗一路跟著你回家。",
+ o:[{t:"留下牠",y:{x:"牠睡在你的鞋子上。往後十幾年，每天都有人在門口等你。",f:{joy:6,bond:3,wealth:-2}}},{t:"幫牠找一個家",y:{x:"你問了一整條街。最後，巷口的阿婆把牠抱走了。",f:{deed:3,joy:2}}}]},
+{id:'sing',a:[16,50],rare:.5,q:()=>"聚會上，朋友把麥克風塞到你手裡，前奏已經開始了。",
+ o:[{t:"豁出去，唱！",p:s=>.35+s.joy/250,y:{x:"全場跟著你一起唱。那天之後，他們都叫你歌王。",f:{joy:8,bond:5}},n:{x:"你走音走到天邊。大家笑到流眼淚，你也是。",f:{joy:3,bond:4}}},{t:"把麥克風傳給下一個人",y:{x:"你坐在角落打拍子。這樣也不錯。",f:{joy:1,wis:1}}}]},
+{id:'toybox',a:[30,70],rare:.5,q:()=>"整理舊家時，你翻出一箱小時候的玩具。",
+ o:[{t:"坐在地上玩一整個下午",y:{x:"腿麻了，天也黑了。你好久沒有這麼專心。",f:{joy:7,hp:-1}}},{t:"送給鄰居的孩子",y:{x:"他們搶成一團。其中一個說，這是他看過最酷的東西。",f:{deed:3,bond:3}}}]},
+{id:'aiNote',a:[18,60],rare:.5,w:()=>acc()>30,q:()=>"你惹最好的朋友生氣了。AI 說，它可以幫你寫一封完美的道歉信。",
+ o:[{t:"用 AI 寫的那封",p:s=>.5,y:{x:"朋友回你一個笑臉。事情就這樣過去了。",f:{bond:4}},n:{x:"「這不像你會說的話。」朋友更生氣了。",f:{bond:-5,joy:-2,wis:2}}},{t:"自己寫，寫得很醜也沒關係",y:{x:"你寫了三行，錯了兩個字。朋友把它貼在冰箱上。",f:{bond:6,wis:2}}}]},
+{id:'run42',a:[20,55],rare:.5,q:()=>"一時衝動，你報名了半年後的馬拉松。",
+ o:[{t:"認真練，跑完全程",p:s=>.2+s.hp/140,y:{x:"最後一公里你是用走的。過終點的時候，你哭了。",f:{hp:7,joy:7},do:s=>s.flags.fit=1},n:{x:"練到第三個月，膝蓋受傷了。你在路邊替別人加油。",f:{hp:-4,bond:2}}},{t:"改報五公里",y:{x:"你跑完了，還拿到一根香蕉。",f:{hp:3,joy:3}}}]},
+{id:'lostkid',a:[15,75],rare:.5,q:()=>"市場裡，一個小孩抓著你的衣角哭。他找不到媽媽了。",
+ o:[{t:"牽著他一攤一攤找",y:{x:"找到的時候，他媽媽的眼睛也是紅的。她塞給你一袋橘子。",f:{deed:5,joy:3}}},{t:"帶他去服務台廣播",y:{x:"廣播才唸到一半，他媽媽就跑過來了。",f:{deed:4,wis:1}}}]},
+{id:'bow2',a:[10,80],rare:.5,q:()=>"回家路上，天空出現兩道彩虹。路上的人都在趕路。",
+ o:[{t:"停下來，看到它消失",y:{x:"你站了十分鐘。那天晚上，你睡得特別好。",f:{joy:6}}},{t:"拍下來傳給家人",y:{x:"家裡的群組熱鬧了一整晚，每個人都說自己那邊也看到了。",f:{bond:5,joy:2}}}]},
+{id:'feast',a:[22,60],rare:.5,q:()=>"今年過節，輪到你下廚煮一大桌菜。",
+ o:[{t:"挑戰外婆的拿手菜",p:s=>.3+s.wis/200,y:{x:"外婆吃了一口，沒說話，又夾了一塊。",f:{bond:8,joy:4}},n:{x:"鍋底焦了。大家還是吃光了，還吵著明年要再吃。",f:{bond:4,joy:2}}},{t:"煮你最有把握的家常菜",y:{x:"很普通的一桌菜。吃到最後，沒有人想離開。",f:{bond:5,joy:3}}}]});
+Object.assign(ARTMAP,{pup:['street','dog'],sing:['stage','mic','young'],toybox:['home','gift'],aiNote:['home','letter','robot'],run42:['park','trophy'],lostkid:['market','heart','child'],bow2:['nature','star'],feast:['home','cake','old']});
 function traitEv(st){const pool=TRAITS.filter(t=>t.s===st);for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
  return{id:'trait_'+st,trait:1,a:[0,130],q:()=>TRAITQ[st],o:pool.slice(0,3).map(t=>({t:t.n,note:traitTx(t),tr:t,y:{x:'從這一年起，你是「'+t.n+'」。',f:{}}}))}}
 function traitHud(){const el=$('#traits');if(!el)return;const a=S.traits||[];el.hidden=!a.length;el.textContent='特質：'+a.map(t=>t.n).join('・')}
