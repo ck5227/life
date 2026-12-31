@@ -1060,7 +1060,7 @@ function tick(){quiet=true;
  if(S.age===Math.round(S.le))log(`你活到了${S.c.name}${S.sex==='M'?'男':'女'}性的平均壽命：${S.le} 歲。往後的每一年都是多得的。`,'data');
  if(S.age===6&&!S.done.school){}
  hud();
- if(grew&&TRAITQ[st])S.traitDue=st;if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>　${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good');setTimeout(()=>document.querySelectorAll('.growart:not(.still)').forEach(e=>e.classList.add('still')),9000)}
+ if(grew&&TRAITQ[st])S.traitDue=st;if(grew){document.querySelectorAll('.growart').forEach(e=>e.classList.add('still'));log(`<b class="gold">${STAGE_ZH[st]}</b>　${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good');setTimeout(()=>document.querySelectorAll('.growart:not(.still)').forEach(e=>e.classList.add('still')),6000)}
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
  let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>S.wish&&!S.wishDone&&NEEDS[S.wish[0]]===e.id&&ok(e))||EV.find(e=>e.pri&&ok(e)):null);
@@ -1151,7 +1151,7 @@ const TITLES=[
  ['plain','平凡完整','平平凡凡過完一生',(a,avgJoy)=>true]];
 const backTitles=()=>{const had=meta.titles||(meta.titles={});meta.lives.forEach(l=>{const t=TITLES.find(t=>t[1]===l.title);if(t)had[t[0]]=1})};
 function causeOf(){const a=S.age,poor=S.cur.u5>30;if(a<5)return poor?'一場本來治得好的感染':'先天的疾病';if(a<40)return pick(poor?['瘧疾','一場交通事故','難產與感染','一場沒能及時送醫的急病']:['一場交通事故','一場意外','一場急病']);if(a<70)return pick(['心臟病','癌症','中風']);return pick(['心臟病','癌症','肺炎','老衰','老衰'])}
-function die(){S.dead=true;delete meta.pending;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.gone=1;document.body.classList.add('passing');SK.lantern(1);
+function die(){S.dead=true;document.querySelectorAll('.growart').forEach(e=>e.classList.add('still'));delete meta.pending;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.gone=1;document.body.classList.add('passing');SK.lantern(1);
  const a=S.age,avgJoy=a?S.joySum/a:S.joy,cause=causeOf();
  // of every title this life earned, prefer one not collected yet, then one not used lately
  backTitles();const won=a<5?[TITLES[0]]:a<18?[TITLES[1]]:TITLES.slice(2).filter(t=>t[3](a,avgJoy)),had=meta.titles||(meta.titles={}),late=meta.lives.slice(0,4).map(l=>l.title),tt=won.find(t=>!had[t[0]]&&t[0]!=='plain')||won.find(t=>!late.includes(t[1]))||won[0],title=tt[1],newTitle=!had[tt[0]];had[tt[0]]=1;meta.recent=Object.keys(S.done);if(S.echo&&S.done[S.echo])meta.lastEcho=S.echo;if(a>=15)meta.prev={c:S.cur.a2,job:S.job,partner:!!S.partner,tree:!!S.flags.tree,deeds:S.deeds,sk:skinOf(),look:lookOf(),sx:S.sex};

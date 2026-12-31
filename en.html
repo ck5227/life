@@ -1071,7 +1071,7 @@ function tick(){quiet=true;
  if(S.age===Math.round(S.le))log(`You have reached the life expectancy in ${S.c.the}${S.sex==='M'?' for men':' for women'}: ${S.le} years. Every year from here on is extra.`,'data');
  if(S.age===6&&!S.done.school){}
  hud();
- if(grew&&TRAITQ[st])S.traitDue=st;if(grew){log(`<b class="gold">${STAGE_ZH[st]}</b>&ensp;${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good');setTimeout(()=>document.querySelectorAll('.growart:not(.still)').forEach(e=>e.classList.add('still')),9000)}
+ if(grew&&TRAITQ[st])S.traitDue=st;if(grew){document.querySelectorAll('.growart').forEach(e=>e.classList.add('still'));log(`<b class="gold">${STAGE_ZH[st]}</b>&ensp;${STAGE_LINE[st]}<div class="art growart">${ART.grow(stageOf(S.age-1),st,{long:S.sex==='F',skin:skinOf(),...lookOf()})}</div>`,'data');AU.grow();SK.burst('good');setTimeout(()=>document.querySelectorAll('.growart:not(.still)').forEach(e=>e.classList.add('still')),6000)}
  // a decision this year?
  const ok=e=>!S.done[e.id]&&S.age>=e.a[0]&&S.age<=e.a[1]&&(!e.w||e.w(S));
  let ev=EV.find(e=>e.must&&e.a[0]===S.age&&ok(e))||(R()<.5?EV.find(e=>S.wish&&!S.wishDone&&NEEDS[S.wish[0]]===e.id&&ok(e))||EV.find(e=>e.pri&&ok(e)):null);
@@ -1162,7 +1162,7 @@ const TITLES=[
  ['plain','Ordinary and Whole','Lived an ordinary life',(a,avgJoy)=>true]];
 const backTitles=()=>{const had=meta.titles||(meta.titles={});meta.lives.forEach(l=>{const t=TITLES.find(t=>t[1]===l.title);if(t)had[t[0]]=1})};
 function causeOf(){const a=S.age,poor=S.cur.u5>30;if(a<5)return poor?'an infection that could have been treated':'a condition present from birth';if(a<40)return pick(poor?['malaria','a road accident','an infection that went untreated','a sudden illness that didn’t reach a hospital in time']:['a road accident','an accident','a sudden illness']);if(a<70)return pick(['heart disease','cancer','a stroke']);return pick(['heart disease','cancer','pneumonia','old age','old age'])}
-function die(){S.dead=true;delete meta.pending;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.gone=1;document.body.classList.add('passing');SK.lantern(1);
+function die(){S.dead=true;document.querySelectorAll('.growart').forEach(e=>e.classList.add('still'));delete meta.pending;clearTimeout(timer);pending=null;AU.gong();AU.stage='end';SK.tt=1;SK.gone=1;document.body.classList.add('passing');SK.lantern(1);
  const a=S.age,avgJoy=a?S.joySum/a:S.joy,cause=causeOf();
  // of every title this life earned, prefer one not collected yet, then one not used lately
  backTitles();const won=a<5?[TITLES[0]]:a<18?[TITLES[1]]:TITLES.slice(2).filter(t=>t[3](a,avgJoy)),had=meta.titles||(meta.titles={}),late=meta.lives.slice(0,4).map(l=>l.title),tt=won.find(t=>!had[t[0]]&&t[0]!=='plain')||won.find(t=>!late.includes(t[1]))||won[0],title=tt[1],newTitle=!had[tt[0]];had[tt[0]]=1;meta.recent=Object.keys(S.done);if(S.echo&&S.done[S.echo])meta.lastEcho=S.echo;if(a>=15)meta.prev={c:S.cur.a2,job:S.job,partner:!!S.partner,tree:!!S.flags.tree,deeds:S.deeds,sk:skinOf(),look:lookOf(),sx:S.sex};
